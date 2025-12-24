@@ -3,27 +3,19 @@ package me.swpie.impat.foundation.utils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
-public enum MaterialGrade {
-    D("Scrap", ChatFormatting.DARK_GRAY),
-    C("Standard", ChatFormatting.WHITE),
-    B("Refined", ChatFormatting.AQUA),
-    A("High-Spec", ChatFormatting.GOLD),
-    S("Perfect", ChatFormatting.LIGHT_PURPLE);
+import net.minecraft.util.StringRepresentable;
 
-    private final String displayName;
-    private final ChatFormatting colour;
+public enum MaterialGrade implements StringRepresentable {
+    D, C, B, A, S;
 
-    MaterialGrade(String displayName, ChatFormatting colour) {
-        this.displayName = displayName;
-        this.colour = colour;
+    @Override
+    public String getSerializedName() {
+        // what gets written to disk / sent over network in the CODEC
+        return name().toLowerCase(); // "d", "c", ...
     }
 
-    public Component getTooltip() {
-        return Component.literal("Grade: " + this.name() + " (" + displayName + ")")
-                .withStyle(this.colour);
-    }
-
-    public String getSuffix() {
-        return "_" + this.name().toLowerCase();
+    public int modelIndex() {
+        return ordinal(); // 0..4
     }
 }
+

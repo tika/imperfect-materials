@@ -54,16 +54,21 @@ public class ImperfectMaterials {
 
 
     // Register your graded item:
-    public static final DeferredItem<Item> S_GRADED_MATERIAL =
-            ITEMS.register("copper_ingot_s",
-                    () -> new GradedItem(new Item.Properties().setId(ResourceKey.create(
-                            Registries.ITEM,
-                            ResourceLocation.tryBuild(ImperfectMaterials.MODID, "copper_ingot_s")
-                )), MaterialGrade.S));
+//    public static final DeferredItem<Item> S_GRADED_MATERIAL =
+//            ITEMS.register("copper_ingot_s",
+//                    () -> new GradedItem(new Item.Properties().setId(ResourceKey.create(
+//                            Registries.ITEM,
+//                            ResourceLocation.tryBuild(ImperfectMaterials.MODID, "copper_ingot_s")
+//                )), MaterialGrade.S));
+
+    public static final DeferredItem<GradedItem> COPPER_INGOT =
+            ITEMS.registerItem("copper_ingot", GradedItem::new,
+                    () -> new Item.Properties().stacksTo(64));
 
     // Creates a new food item with the id "impmat:example_id", nutrition 1 and saturation 2
     public static final DeferredItem<Item> EXAMPLE_ITEM = ITEMS.registerSimpleItem("example_item", p -> p.food(new FoodProperties.Builder()
             .alwaysEdible().nutrition(1).saturationModifier(2f).build()));
+
 
     // Creates a creative tab with the id "impmat:example_tab" for the example item, that is placed after the combat tab
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder()
