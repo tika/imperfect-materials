@@ -1,0 +1,14 @@
+{
+  "itemGroup.impmat": "Example Mod Tab",
+  "block.impmat.example_block": "Example Block",
+  "item.impmat.example_item": "Example Item",
+  "item.impmat.copper_ingot_s": "Copper Ingot",
+
+  "impmat.configuration.title": "Imperfect Materials Configs",
+  "impmat.configuration.section.impmat.common.toml": "Imperfect Materials Configs",
+  "impmat.configuration.section.impmat.common.toml.title": "Imperfect Materials Configs",
+  "impmat.configuration.items": "Item List",
+  "impmat.configuration.logDirtBlock": "Log Dirt Block",
+  "impmat.configuration.magicNumberIntroduction": "Magic Number Text",
+  "impmat.configuration.magicNumber": "Magic Number"
+}
