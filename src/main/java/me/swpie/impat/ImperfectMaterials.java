@@ -1,5 +1,7 @@
 package me.swpie.impat;
 
+import me.swpie.impat.foundation.ModDataComponents;
+import me.swpie.impat.foundation.item.GradeStacks;
 import me.swpie.impat.foundation.item.GradedItem;
 import me.swpie.impat.foundation.utils.MaterialGrade;
 import net.minecraft.resources.ResourceKey;
@@ -46,7 +48,6 @@ public class ImperfectMaterials {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
     // Create a Deferred Register to hold CreativeModeTabs which will all be registered under the "impmat" namespace
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
-
     // Creates a new Block with the id "impmat:example_block", combining the namespace and path
     public static final DeferredBlock<Block> EXAMPLE_BLOCK = BLOCKS.registerSimpleBlock("example_block", p -> p.mapColor(MapColor.STONE));
     // Creates a new BlockItem with the id "impmat:example_block", combining the namespace and path
@@ -77,6 +78,11 @@ public class ImperfectMaterials {
             .icon(() -> EXAMPLE_ITEM.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
                 output.accept(EXAMPLE_ITEM.get()); // Add the example item to the tab. For your own tabs, this method is preferred over the event
+                for (MaterialGrade grade : MaterialGrade.values()) {
+                    ItemStack stack = new ItemStack(COPPER_INGOT.get());
+                    GradeStacks.setGrade(stack, grade); // IMPORTANT: sets grade component (and CMD mirror if you do that)
+                    output.accept(stack);
+                }
             }).build());
 
     // The constructor for the mod class is the first code that is run when your mod is loaded.
@@ -91,6 +97,8 @@ public class ImperfectMaterials {
         ITEMS.register(modEventBus);
         // Register the Deferred Register to the mod event bus so tabs get registered
         CREATIVE_MODE_TABS.register(modEventBus);
+
+        ModDataComponents.register(modEventBus);
 
         // Register ourselves for server and other game events we are interested in.
         // Note that this is necessary if and only if we want *this* class (ImperfectMaterials) to respond directly to events.

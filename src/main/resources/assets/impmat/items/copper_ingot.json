@@ -9,7 +9,7 @@
       { "threshold": 3.0, "model": { "type": "minecraft:model", "model": "impmat:item/copper_ingot_a" } },
       { "threshold": 2.0, "model": { "type": "minecraft:model", "model": "impmat:item/copper_ingot_b" } },
       { "threshold": 1.0, "model": { "type": "minecraft:model", "model": "impmat:item/copper_ingot_c" } },
-      { "threshold": 0.0, "model": { "type": "minecraft:model", "model": "impmat:item/copper_ingot_d" } },
+      { "threshold": 0.0, "model": { "type": "minecraft:model", "model": "impmat:item/copper_ingot_d" } }
     ]
   }
 }

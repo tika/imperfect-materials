@@ -12,11 +12,14 @@ public final class GradeStacks {
     private GradeStacks() {}
 
     public static void setGrade(ItemStack stack, MaterialGrade grade) {
-        // Gameplay truth:
         stack.set(ModDataComponents.GRADE.get(), grade);
 
-        // Visual truth (drives assets/<modid>/items/copper_ingot.json range_dispatch):
-        stack.set(DataComponents.CUSTOM_MODEL_DATA, customModelDataFor(grade));
+        // Renders correctly
+        stack.set(DataComponents.CUSTOM_MODEL_DATA,
+                new CustomModelData(
+                        List.of((float) grade.modelIndex()),
+                        List.of(), List.of(), List.of()
+                ));
     }
 
     private static CustomModelData customModelDataFor(MaterialGrade grade) {

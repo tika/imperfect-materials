@@ -2,7 +2,7 @@
   "itemGroup.impmat": "Example Mod Tab",
   "block.impmat.example_block": "Example Block",
   "item.impmat.example_item": "Example Item",
-  "item.impmat.copper_ingot_s": "Copper Ingot",
+  "item.impmat.copper_ingot": "Copper Ingot",
 
   "impmat.configuration.title": "Imperfect Materials Configs",
   "impmat.configuration.section.impmat.common.toml": "Imperfect Materials Configs",
