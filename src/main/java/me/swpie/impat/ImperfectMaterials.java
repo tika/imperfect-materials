@@ -5,9 +5,13 @@ import me.swpie.impat.foundation.block.AssayBlock;
 import me.swpie.impat.foundation.item.GradeStacks;
 import me.swpie.impat.foundation.item.GradedItem;
 import me.swpie.impat.foundation.utils.MaterialGrade;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.ItemLore;
 import org.slf4j.Logger;
+
+import java.util.Arrays;
 
 import com.mojang.logging.LogUtils;
 
@@ -58,6 +62,17 @@ public class ImperfectMaterials {
     public static final DeferredItem<BlockItem> EXAMPLE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("example_block", EXAMPLE_BLOCK);
 
 
+    private static final DeferredItem<Item> RAW_MALACHITE = registerCopperMaterial(
+            "raw_malachite", "oxidized", "malachite");
+    private static final DeferredItem<Item> RAW_CHALCOPYRITE = registerCopperMaterial(
+            "raw_chalcopyrite", "sulfurous", "chalcopyrite");
+    private static final DeferredItem<Item> RAW_NATIVE_COPPER = registerCopperMaterial(
+            "raw_native_copper", "native", "native_copper");
+    private static final DeferredItem<Item> ROASTED_COPPER_DUST = registerCopperMaterial(
+            "roasted_copper_dust", "sulfur_free", "roasting_oven");
+    public static final DeferredItem<Item> COPPER_BLOOM = registerCopperMaterial(
+            "copper_bloom", "bloomery");
+
     public static final DeferredItem<GradedItem> COPPER_INGOT =
             ITEMS.registerItem("copper_ingot", GradedItem::new,
                     () -> new Item.Properties().stacksTo(64));
@@ -75,12 +90,26 @@ public class ImperfectMaterials {
             .displayItems((parameters, output) -> {
                 output.accept(EXAMPLE_BLOCK_ITEM.get());
                 output.accept(EXAMPLE_ITEM.get());
+                output.accept(RAW_MALACHITE.get());
+                output.accept(RAW_CHALCOPYRITE.get());
+                output.accept(RAW_NATIVE_COPPER.get());
+                output.accept(ROASTED_COPPER_DUST.get());
+                ItemStack bloom = new ItemStack(COPPER_BLOOM.get());
+                bloom.set(ModDataComponents.PURITY.get(), 0.912F);
+                output.accept(bloom);
                 for (MaterialGrade grade : MaterialGrade.values()) {
                     ItemStack stack = new ItemStack(COPPER_INGOT.get());
                     GradeStacks.setGrade(stack, grade); // IMPORTANT: sets grade component (and CMD mirror if you do that)
                     output.accept(stack);
                 }
             }).build());
+
+    private static DeferredItem<Item> registerCopperMaterial(String id, String... tooltipKeys) {
+        return ITEMS.registerSimpleItem(id, properties -> properties.component(DataComponents.LORE,
+                new ItemLore(Arrays.stream(tooltipKeys)
+                        .<Component>map(key -> Component.translatable("tooltip.impmat." + key))
+                        .toList())));
+    }
 
     // The constructor for the mod class is the first code that is run when your mod is loaded.
     // FML will recognize some parameter types like IEventBus or ModContainer and pass them in automatically.

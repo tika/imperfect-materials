@@ -8,13 +8,13 @@ These are the proposed gameplay grades for stackable finished goods. Exact measu
 
 | Grade | Name | Proposed purity |
 | --- | --- | --- |
-| D | Dirty | 0–60% |
-| C | Standard | 60–85% |
-| B | Refined | 85–95% |
-| A | High-Spec | 95–99% |
+| D | Dirty | 0% to below 60% |
+| C | Standard | 60% to below 85% |
+| B | Refined | 85% to below 95% |
+| A | High-Spec | 95% to below 99.9% |
 | S | Perfect | 99.9% and above |
 
-Shared endpoints and the interval above 99% and below 99.9% need a decision before implementing purity binning. The 99.9% threshold for S and 99.9999% for the endgame power lines are separate targets.
+Copper Bloom uses these ranges. A sample at a shared boundary takes the higher grade, and A covers the interval from 99% up to the S threshold. The 99.9% threshold for S and 99.9999% for the endgame power lines are separate targets.
 
 - Show the exact grade in the hover tooltip and in the bottom-left of item slots while Shift is held in a GUI. Use familiar silhouettes and subtle material cues such as a clean bevel, oxide film, pitting, or entrained slag. Reserve distinct silhouettes for distinct forms such as ore clusters, blooms, wire, and plates.
 - Surface condition and bulk chemistry are different measurements. The first sprites use casting finish as a gameplay cue. Future process simulation can track finish and defects independently of grade. Patina can form on pure copper. The color of a surface cannot tell a player whether the bulk is 99% or 99.9% copper.
@@ -43,6 +43,8 @@ The first powered furnace and its overheated wire establish the starting problem
 ## Ore and machine progression
 
 [The original ore and machine notes](materials-and-machines-notes.md) cover Malachite, Chalcopyrite, Native Copper, Hematite, Magnetite, Bog Iron, Global Loot Modifiers, and a parallel progression through the Roasting Oven, Bloomery, and Trip Hammer to the Thermal Excavator. Keep this progression in view alongside the copper wire slice. The two notes propose different MVP endpoints. The copper wire loop is the first implementation target and the excavator is a separate milestone.
+
+The three copper clusters, roasted copper dust, and copper bloom are available in the creative tab. Copper Bloom calculates its tooltip grade from the stored purity fraction. The tab includes a 91.2% sample, and a bloom without a measurement shows Unassayed. Roasted Copper Dust displays the game’s idealized 0% sulfur for the completed roast.
 
 Use the supplied malachite image as a reference for irregular teal-green mineral crust on brown host rock. Malachite is a basic copper carbonate and an ore mineral. Chalcopyrite is copper iron sulfide. Check the chemistry of each step before treating the draft penalties, byproducts, depth ranges, or glow effects as real metallurgy. Keep actual composition, yield, and casting defects separately observable as the simulation grows.
 
