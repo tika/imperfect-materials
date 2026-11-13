@@ -2,6 +2,8 @@
 
 NeoForge mod for Minecraft Java 26.3. The Imperfect Materials creative tab contains five grades of copper ingot and the Copper Assay Block. The assay block uses the original `impmat:example_block` registry ID. Place it and right-click with an empty hand to hear its copper tap.
 
+See the [design notes](docs/design.md) for the gameplay loop, purity model, and material progression.
+
 ## Run locally
 
 Use JDK 25 and the checked-in Gradle wrapper.
