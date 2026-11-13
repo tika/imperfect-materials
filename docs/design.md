@@ -16,7 +16,7 @@ These are the proposed gameplay grades for stackable finished goods. Exact measu
 
 Shared endpoints and the interval above 99% and below 99.9% need a decision before implementing purity binning. The 99.9% threshold for S and 99.9999% for the endgame power lines are separate targets.
 
-- Keep inventory grades in the hover tooltip. Use familiar silhouettes and subtle material cues such as a clean bevel, oxide film, pitting, or entrained slag. Reserve distinct silhouettes for distinct forms such as ore clusters, blooms, wire, and plates.
+- Show the exact grade in the hover tooltip and in the bottom-left of item slots while Shift is held in a GUI. Use familiar silhouettes and subtle material cues such as a clean bevel, oxide film, pitting, or entrained slag. Reserve distinct silhouettes for distinct forms such as ore clusters, blooms, wire, and plates.
 - Surface condition and bulk chemistry are different measurements. The first sprites use casting finish as a gameplay cue. Future process simulation can track finish and defects independently of grade. Patina can form on pure copper. The color of a surface cannot tell a player whether the bulk is 99% or 99.9% copper.
 - Put exact batch composition in the world-placed silo and liquid tanks. Preserve values such as 91.2% through storage. When compatible batches mix, compute the mass-weighted composition so the amounts of copper and each impurity are conserved. This lets players rescue a bad batch by blending it with a cleaner one.
 - The crucible and tank display temperature, exact purity and measured impurities. Example display from the notes is `Molten Copper: 1400°C | Purity: 91.4% (Sulfur: 5%, Iron: 3%)`. Any remainder needs accounting if the UI presents a complete composition.
