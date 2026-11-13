@@ -44,7 +44,7 @@ The first powered furnace and its overheated wire establish the starting problem
 
 [The original ore and machine notes](materials-and-machines-notes.md) cover Malachite, Chalcopyrite, Native Copper, Hematite, Magnetite, Bog Iron, Global Loot Modifiers, and a parallel progression through the Roasting Oven, Bloomery, and Trip Hammer to the Thermal Excavator. Keep this progression in view alongside the copper wire slice. The two notes propose different MVP endpoints. The copper wire loop is the first implementation target and the excavator is a separate milestone.
 
-The three copper clusters, roasted copper dust, and copper bloom are available in the creative tab. Copper Bloom calculates its tooltip grade from the stored purity fraction. The tab includes a 91.2% sample, and a bloom without a measurement shows Unassayed. Roasted Copper Dust displays the game’s idealized 0% sulfur for the completed roast.
+The three copper clusters, roasted copper dust, and copper bloom are available in the creative tab. Copper Bloom calculates its tooltip grade from the stored purity fraction. The tab includes a 91.2% sample, and a bloom without a measurement shows Unassayed. The completed roast models sulfur as removed. Technical tooltips are optional and show the real-world compound and formula of each raw copper mineral.
 
 Use the supplied malachite image as a reference for irregular teal-green mineral crust on brown host rock. Malachite is a basic copper carbonate and an ore mineral. Chalcopyrite is copper iron sulfide. Check the chemistry of each step before treating the draft penalties, byproducts, depth ranges, or glow effects as real metallurgy. Keep actual composition, yield, and casting defects separately observable as the simulation grows.
 

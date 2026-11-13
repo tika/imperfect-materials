@@ -11,21 +11,15 @@
   "item.impmat.copper_bloom": "Copper Bloom",
   "tooltip.impmat.grade": "Grade: %s",
   "tooltip.impmat.grade_unassayed": "Grade: Unassayed",
-  "tooltip.impmat.oxidized": "State: Oxidized",
-  "tooltip.impmat.sulfurous": "State: Sulfurous",
-  "tooltip.impmat.native": "State: Native",
   "tooltip.impmat.malachite": "Basic copper carbonate · Cu₂CO₃(OH)₂",
   "tooltip.impmat.chalcopyrite": "Copper iron sulfide · CuFeS₂",
   "tooltip.impmat.native_copper": "Naturally occurring metallic copper · Cu",
-  "tooltip.impmat.sulfur_free": "Sulfur: 0%",
-  "tooltip.impmat.roasting_oven": "Roasting Oven · Smelting feedstock",
-  "tooltip.impmat.bloomery": "Bloomery · Porous copper mass",
-
   "impmat.configuration.title": "Imperfect Materials Configs",
   "impmat.configuration.section.impmat-local.toml": "Imperfect Materials Configs",
   "impmat.configuration.section.impmat-local.toml.title": "Imperfect Materials Configs",
   "impmat.configuration.items": "Item List",
   "impmat.configuration.logDirtBlock": "Log Dirt Block",
   "impmat.configuration.magicNumberIntroduction": "Magic Number Text",
-  "impmat.configuration.magicNumber": "Magic Number"
+  "impmat.configuration.magicNumber": "Magic Number",
+  "impmat.configuration.technicalTooltips": "Show mineral compounds"
 }
