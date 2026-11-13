@@ -1,12 +1,11 @@
 package me.swpie.impat;
 
 import me.swpie.impat.foundation.ModDataComponents;
+import me.swpie.impat.foundation.block.AssayBlock;
 import me.swpie.impat.foundation.item.GradeStacks;
 import me.swpie.impat.foundation.item.GradedItem;
 import me.swpie.impat.foundation.utils.MaterialGrade;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.*;
 import org.slf4j.Logger;
 
@@ -16,11 +15,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
-import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
@@ -48,19 +44,19 @@ public class ImperfectMaterials {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
     // Create a Deferred Register to hold CreativeModeTabs which will all be registered under the "impmat" namespace
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
-    // Creates a new Block with the id "impmat:example_block", combining the namespace and path
-    public static final DeferredBlock<Block> EXAMPLE_BLOCK = BLOCKS.registerSimpleBlock("example_block", p -> p.mapColor(MapColor.STONE));
+    private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, MODID);
+    private static final DeferredHolder<SoundEvent, SoundEvent> ASSAY_TAP = SOUNDS.register(
+            "block.assay_block.tap", SoundEvent::createVariableRangeEvent
+    );
+
+    // Keep the original registry ID so placed blocks and inventory stacks can still load.
+    public static final DeferredBlock<AssayBlock> EXAMPLE_BLOCK = BLOCKS.registerBlock(
+            "example_block", properties -> new AssayBlock(properties, ASSAY_TAP),
+            properties -> properties.mapColor(MapColor.TERRACOTTA_ORANGE).strength(1.5F).noOcclusion()
+    );
     // Creates a new BlockItem with the id "impmat:example_block", combining the namespace and path
     public static final DeferredItem<BlockItem> EXAMPLE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("example_block", EXAMPLE_BLOCK);
 
-
-    // Register your graded item:
-//    public static final DeferredItem<Item> S_GRADED_MATERIAL =
-//            ITEMS.register("copper_ingot_s",
-//                    () -> new GradedItem(new Item.Properties().setId(ResourceKey.create(
-//                            Registries.ITEM,
-//                            ResourceLocation.tryBuild(ImperfectMaterials.MODID, "copper_ingot_s")
-//                )), MaterialGrade.S));
 
     public static final DeferredItem<GradedItem> COPPER_INGOT =
             ITEMS.registerItem("copper_ingot", GradedItem::new,
@@ -75,9 +71,10 @@ public class ImperfectMaterials {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.impmat")) //The language key for the title of your CreativeModeTab
             .withTabsBefore(CreativeModeTabs.COMBAT)
-            .icon(() -> EXAMPLE_ITEM.get().getDefaultInstance())
+            .icon(() -> COPPER_INGOT.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
-                output.accept(EXAMPLE_ITEM.get()); // Add the example item to the tab. For your own tabs, this method is preferred over the event
+                output.accept(EXAMPLE_BLOCK_ITEM.get());
+                output.accept(EXAMPLE_ITEM.get());
                 for (MaterialGrade grade : MaterialGrade.values()) {
                     ItemStack stack = new ItemStack(COPPER_INGOT.get());
                     GradeStacks.setGrade(stack, grade); // IMPORTANT: sets grade component (and CMD mirror if you do that)
@@ -92,6 +89,7 @@ public class ImperfectMaterials {
         modEventBus.addListener(this::commonSetup);
 
         // Register the Deferred Register to the mod event bus so blocks get registered
+        SOUNDS.register(modEventBus);
         BLOCKS.register(modEventBus);
         // Register the Deferred Register to the mod event bus so items get registered
         ITEMS.register(modEventBus);
@@ -109,7 +107,7 @@ public class ImperfectMaterials {
         modEventBus.addListener(this::addCreative);
 
         // Register our mod's ModConfigSpec so that FML can create and load the config file for us
-        modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        modContainer.registerConfig(ModConfig.Type.LOCAL, Config.SPEC);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {

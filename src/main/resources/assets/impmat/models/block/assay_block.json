@@ -1,0 +1,122 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "impmat:block/assay_side",
+    "base": "impmat:block/assay_base",
+    "side": "impmat:block/assay_side",
+    "rim": "impmat:block/assay_rim",
+    "top": "impmat:block/assay_top",
+    "base_edge": "impmat:block/assay_base_edge",
+    "rim_edge": "impmat:block/assay_rim_edge"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 1],
+      "to": [15, 3, 15],
+      "faces": {
+        "north": {
+          "texture": "#base_edge",
+          "uv": [1, 0, 15, 3]
+        },
+        "south": {
+          "texture": "#base_edge",
+          "uv": [1, 0, 15, 3]
+        },
+        "east": {
+          "texture": "#base_edge",
+          "uv": [1, 0, 15, 3]
+        },
+        "west": {
+          "texture": "#base_edge",
+          "uv": [1, 0, 15, 3]
+        },
+        "up": {
+          "texture": "#base",
+          "uv": [1, 1, 15, 15]
+        },
+        "down": {
+          "texture": "#base",
+          "uv": [1, 1, 15, 15]
+        }
+      }
+    },
+    {
+      "from": [3, 3, 3],
+      "to": [13, 11, 13],
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "uv": [3, 4, 13, 12]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [3, 4, 13, 12]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [3, 4, 13, 12]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [3, 4, 13, 12]
+        }
+      }
+    },
+    {
+      "from": [2, 11, 2],
+      "to": [14, 13, 14],
+      "faces": {
+        "north": {
+          "texture": "#rim_edge",
+          "uv": [2, 0, 14, 2]
+        },
+        "south": {
+          "texture": "#rim_edge",
+          "uv": [2, 0, 14, 2]
+        },
+        "east": {
+          "texture": "#rim_edge",
+          "uv": [2, 0, 14, 2]
+        },
+        "west": {
+          "texture": "#rim_edge",
+          "uv": [2, 0, 14, 2]
+        },
+        "up": {
+          "texture": "#rim",
+          "uv": [2, 2, 14, 14]
+        },
+        "down": {
+          "texture": "#rim",
+          "uv": [2, 2, 14, 14]
+        }
+      }
+    },
+    {
+      "from": [4, 13, 4],
+      "to": [12, 15, 12],
+      "faces": {
+        "north": {
+          "texture": "#rim_edge",
+          "uv": [4, 3, 12, 5]
+        },
+        "south": {
+          "texture": "#rim_edge",
+          "uv": [4, 3, 12, 5]
+        },
+        "east": {
+          "texture": "#rim_edge",
+          "uv": [4, 3, 12, 5]
+        },
+        "west": {
+          "texture": "#rim_edge",
+          "uv": [4, 3, 12, 5]
+        },
+        "up": {
+          "texture": "#top",
+          "uv": [4, 4, 12, 12]
+        }
+      }
+    }
+  ]
+}

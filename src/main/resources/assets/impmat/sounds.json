@@ -1,0 +1,8 @@
+{
+  "block.assay_block.tap": {
+    "subtitle": "subtitles.impmat.assay_tap",
+    "sounds": [
+      "impmat:block/assay_tap"
+    ]
+  }
+}
