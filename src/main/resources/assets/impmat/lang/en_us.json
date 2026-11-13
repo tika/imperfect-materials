@@ -4,6 +4,7 @@
   "subtitles.impmat.assay_tap": "Copper rings",
   "item.impmat.example_item": "Example Item",
   "item.impmat.copper_ingot": "Copper Ingot",
+  "tooltip.impmat.grade": "Grade: %s",
 
   "impmat.configuration.title": "Imperfect Materials Configs",
   "impmat.configuration.section.impmat-local.toml": "Imperfect Materials Configs",

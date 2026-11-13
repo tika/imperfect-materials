@@ -57,10 +57,10 @@ def stage(port):
         "time set noon",
         "weather clear",
     ))
-    for slot, (grade, index) in enumerate(zip("sabcd", (4, 3, 2, 1, 0))):
+    for slot, grade in enumerate("sabcd"):
         commands.append(
             f'item replace entity @s hotbar.{slot} with '
-            f'impmat:copper_ingot[impmat:grade="{grade}",minecraft:custom_model_data={{floats:[{index}.0f]}}]'
+            f'impmat:copper_ingot[impmat:grade="{grade}"]'
         )
     commands.extend(("item replace entity @s hotbar.8 with minecraft:air", "tp @s 0.5 81 -2.8 0 17"))
     for command in commands:

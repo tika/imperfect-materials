@@ -1,7 +1,6 @@
 package me.swpie.impat.registry;
 
 import me.swpie.impat.ImperfectMaterials;
-import me.swpie.impat.foundation.item.GradePurity;
 import me.swpie.impat.foundation.item.GradeStacks;
 import me.swpie.impat.foundation.item.GradedItem;
 import me.swpie.impat.foundation.utils.MaterialGrade;
@@ -18,10 +17,9 @@ public class ClientEvents {
     public static void onTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
 
-        if (stack.getItem() instanceof GradedItem gradedItem) {
+        if (stack.getItem() instanceof GradedItem) {
             MaterialGrade grade = GradeStacks.getGrade(stack);
-            event.getToolTip().add(Component.literal("Grade: " + grade));
-            event.getToolTip().add(Component.literal("Purity: " + GradePurity.band(grade)));
+            event.getToolTip().add(Component.translatable("tooltip.impmat.grade", grade.name()));
         }
     }
 }
