@@ -15,9 +15,9 @@ Use JDK 25 and the checked-in Gradle wrapper.
 
 The mod JAR is in `build/libs`. In the dev client, create a Creative world with commands enabled and use `/give @s impmat:example_block` or open the Imperfect Materials tab.
 
-## Find graded copper
+## Find rich copper pockets
 
-Mine vanilla copper ore or deepslate copper ore to get a graded mineral sample alongside the usual raw copper. Adjacent blocks tend to give similar samples. Hold Shift in an inventory to see the ore grade, or compare the specimens in the Imperfect Materials creative tab. Bring the samples to the bloomery for processing.
+Copper ore and deepslate copper ore show warmer, denser copper flecks in rich pockets. Mine a natural block to get a mineral sample alongside the usual raw copper. Rich pockets give two samples instead of one. Malachite, chalcopyrite, and native copper each stack normally and have one inventory texture.
 
 ## Run the copper machines
 

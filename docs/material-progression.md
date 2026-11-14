@@ -4,11 +4,11 @@ The player starts by looking for a good piece of rock. They end by making reliab
 
 ## Give the vein a shape
 
-Copper and deepslate copper ore keep vanilla placement and ordinary drops. Mining either with a suitable tool adds one graded mineral sample. A continuous field seeded by the world and sampled in three dimensions gives adjacent blocks similar grades. A separate field selects malachite, chalcopyrite, or native copper, so mineral type and deposit richness can vary independently. Fortune affects ordinary raw copper. Silk Touch returns the block. Ore placed through normal block placement only gives ordinary drops when mined again.
+Copper and deepslate copper ore retain their vanilla IDs, placement, and base drops. Rich pockets use brighter, denser copper flecks on the ore block itself. Adjacent positions tend to share the same appearance. The rendering and loot both use the same three-dimensional position field, which repeats across world seeds. A separate world-seeded field selects malachite, chalcopyrite, or native copper.
 
-Ore grade describes the deposit's richness. It is separate from the purity of recovered metal and the condition of a worked part. The prototype records the grade on the drop. The effect on recovered mass is a separate balancing step. Real copper ores can have much lower copper contents than the refined metal. [USGS deposit model](https://pubs.usgs.gov/of/1998/of98-038/pdf/manuscript.pdf)
+Ordinary ore gives one mineral sample alongside vanilla raw copper, and rich ore gives two. Fortune affects the vanilla drops. Silk Touch returns the block. Ore placed through normal block placement gives ordinary drops when mined again. The texture follows its new location.
 
-Each mineral uses one inventory item ID and five textures. A poor sample shows more host rock. A rich one has more connected mineral and brighter exposed faces. Teal malachite, brassy chalcopyrite, and warm native copper keep their own palettes. Hold Shift in an inventory to see the letter. The original sprites are the middle grade and the fallback for older ungraded stacks. The first pass applies those cues to the drops. A vein-density cue on the ore block itself is a later option.
+Richness represents how much copper-bearing mineral the player recovers. Finished metal purity and part condition are separate properties. Each raw mineral has one texture and no letter grade, so samples of the same mineral can stack. Previously graded samples shed their old grade when carried. [USGS deposit model](https://pubs.usgs.gov/of/1998/of98-038/pdf/manuscript.pdf)
 
 Zinc is the first candidate when a new metal earns a recipe. Sphalerite sets up brass for pump fittings and valves, and zinc can later galvanize exposed iron or steel. Start with one zinc feedstock and an alloy job that uses it. Vanilla iron, clay, and quartz cover the other immediate needs. [USGS on zinc and sphalerite](https://pubs.usgs.gov/fs/2011/3016/pdf/fs_2011_3016.pdf), [Copper Development Association on brasses](https://archive.copper.org/publications/newsletters/innovations/2000/01/brasses.html)
 
@@ -44,7 +44,7 @@ Add-ons should be able to consume the same material components and common tags. 
 
 ## Tests for the later electrical milestone
 
-1. Mine two adjacent pockets from a vanilla copper vein. Verify that stacks are easy to tell apart and that the result repeats for the same world seed and location.
+1. Mine two adjacent pockets from a vanilla copper vein. Verify that the blocks read as two different pockets and that the richer texture predicts the extra mineral sample.
 2. Run equal masses through the existing copper workshop and compare recovered copper. Split one sulfide sample between direct firing and roasting to produce two wire batches for identical lamps.
 3. Put the two samples under the same electrical load. Give the player a way to fix the weak run without mining again, then test how quickly they can explain the fix.
 4. Build the smallest crucible that can display and verify one mass-weighted blend. Use it to save the off-spec batch and collect the result in the same form used by the workshop.

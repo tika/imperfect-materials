@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "impmat:item/raw_native_copper_c"
-  }
-}

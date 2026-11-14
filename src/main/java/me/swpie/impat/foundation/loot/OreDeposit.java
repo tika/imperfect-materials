@@ -1,24 +1,19 @@
 package me.swpie.impat.foundation.loot;
 
-import me.swpie.impat.foundation.utils.MaterialGrade;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.RandomSupport;
 
-/** Samples a continuous grade field at vanilla ore positions without changing chunk generation. */
-final class OreDeposit {
-    private static final long COPPER_GRADE_SALT = 0x9E3779B97F4A7C15L;
+/** Samples mineral pockets without changing vanilla ore placement. */
+public final class OreDeposit {
+    private static final long COPPER_RICHNESS_SALT = 0x9E3779B97F4A7C15L;
     private static final long COPPER_MINERAL_SALT = 0xD1B54A32D192ED03L;
 
     private OreDeposit() {}
 
-    static MaterialGrade copperGrade(long seed, BlockPos pos) {
-        float richness = sample(seed ^ COPPER_GRADE_SALT, pos, 12);
-        if (richness >= 0.90F) return MaterialGrade.S;
-        if (richness >= 0.76F) return MaterialGrade.A;
-        if (richness >= 0.57F) return MaterialGrade.B;
-        if (richness >= 0.34F) return MaterialGrade.C;
-        return MaterialGrade.D;
+    // Position alone lets both sides resolve the same pocket without sending the world seed.
+    public static boolean isRichCopper(BlockPos pos) {
+        return sample(COPPER_RICHNESS_SALT, pos, 12) >= 0.60F;
     }
 
     static float copperMineralogy(long seed, BlockPos pos) {

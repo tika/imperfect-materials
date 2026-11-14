@@ -8,6 +8,7 @@ import me.swpie.impat.foundation.block.TripHammerBlock;
 import me.swpie.impat.foundation.block.TripHammerEntity;
 import me.swpie.impat.foundation.item.GradeStacks;
 import me.swpie.impat.foundation.item.GradedItem;
+import me.swpie.impat.foundation.item.CopperMineralItem;
 import me.swpie.impat.foundation.loot.CopperOreLoot;
 import me.swpie.impat.foundation.loot.PlacedCopperOre;
 import me.swpie.impat.foundation.utils.MaterialGrade;
@@ -108,9 +109,9 @@ public class ImperfectMaterials {
     public static final DeferredItem<BlockItem> EXAMPLE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("example_block", EXAMPLE_BLOCK);
 
 
-    public static final DeferredItem<Item> RAW_MALACHITE = ITEMS.registerSimpleItem("raw_malachite");
-    public static final DeferredItem<Item> RAW_CHALCOPYRITE = ITEMS.registerSimpleItem("raw_chalcopyrite");
-    public static final DeferredItem<Item> RAW_NATIVE_COPPER = ITEMS.registerSimpleItem("raw_native_copper");
+    public static final DeferredItem<Item> RAW_MALACHITE = ITEMS.registerItem("raw_malachite", CopperMineralItem::new);
+    public static final DeferredItem<Item> RAW_CHALCOPYRITE = ITEMS.registerItem("raw_chalcopyrite", CopperMineralItem::new);
+    public static final DeferredItem<Item> RAW_NATIVE_COPPER = ITEMS.registerItem("raw_native_copper", CopperMineralItem::new);
     public static final DeferredItem<Item> ROASTED_COPPER_DUST = ITEMS.registerSimpleItem("roasted_copper_dust");
     public static final DeferredItem<Item> COPPER_BLOOM = ITEMS.registerSimpleItem("copper_bloom");
 
@@ -134,13 +135,9 @@ public class ImperfectMaterials {
                 output.accept(ROASTING_OVEN_ITEM.get());
                 output.accept(BLOOMERY_ITEM.get());
                 output.accept(TRIP_HAMMER_ITEM.get());
-                for (Item mineral : new Item[] {RAW_MALACHITE.get(), RAW_CHALCOPYRITE.get(), RAW_NATIVE_COPPER.get()}) {
-                    for (MaterialGrade grade : MaterialGrade.values()) {
-                        ItemStack sample = new ItemStack(mineral);
-                        sample.set(ModDataComponents.GRADE.get(), grade);
-                        output.accept(sample);
-                    }
-                }
+                output.accept(RAW_MALACHITE.get());
+                output.accept(RAW_CHALCOPYRITE.get());
+                output.accept(RAW_NATIVE_COPPER.get());
                 output.accept(ROASTED_COPPER_DUST.get());
                 ItemStack bloom = new ItemStack(COPPER_BLOOM.get());
                 bloom.set(ModDataComponents.PURITY.get(), 0.912F);

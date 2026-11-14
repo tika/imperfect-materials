@@ -4,7 +4,6 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import me.swpie.impat.ImperfectMaterials;
-import me.swpie.impat.foundation.ModDataComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.player.Player;
@@ -46,9 +45,7 @@ public final class CopperOreLoot extends LootModifier {
         Item mineral = mineralogy >= 0.86F ? ImperfectMaterials.RAW_NATIVE_COPPER.get()
                 : mineralogy >= 0.49F ? ImperfectMaterials.RAW_CHALCOPYRITE.get()
                 : ImperfectMaterials.RAW_MALACHITE.get();
-        ItemStack sample = new ItemStack(mineral);
-        sample.set(ModDataComponents.GRADE.get(), OreDeposit.copperGrade(seed, pos));
-        loot.add(sample);
+        loot.add(new ItemStack(mineral, OreDeposit.isRichCopper(pos) ? 2 : 1));
         return loot;
     }
 
