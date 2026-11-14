@@ -56,6 +56,8 @@ The first copper loop is ore → bloomery → trip hammer. Players may fire chal
 
 The trip hammer turns a visible bloom into an ingot in four crank strikes. A lit campfire beside or below the anvil enables the timing cycle. Hot strikes contribute positively to the finished grade and cold strikes contribute negatively. The sign of the total changes the output by up to one grade. This models usable finishing quality rather than a change in chemical composition. Nominal bloom purities for unmeasured malachite, native copper, and roasted dust are 55%, 98%, and 88%.
 
+See the [workshop roadmap](workshop-roadmap.md) for the first survival milestone and the planned materials and processes.
+
 See the [mod design references](mod-design-references.md) for machine faces, in-world feedback, and GUI conventions.
 
 ## Mod compatibility
