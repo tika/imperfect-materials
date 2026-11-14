@@ -29,16 +29,33 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.Map;
+
 public final class CopperFurnaceBlock extends PairedMachineBlock {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
-    private static final VoxelShape OVEN_SHAPE = Shapes.or(
+    public static final BooleanProperty READY = BooleanProperty.create("ready");
+    private static final Map<Direction, VoxelShape> OVEN_SHAPE = Shapes.rotateHorizontal(Shapes.or(
             Block.box(1, 0, 1, 15, 2, 15),
             Block.box(2, 2, 2, 14, 12, 14),
             Block.box(1, 12, 1, 15, 14, 15),
-            Block.box(6, 14, 6, 10, 16, 10));
-    private static final VoxelShape BLOOMERY_SHAPE = Shapes.or(
-            Block.box(1, 0, 1, 15, 5, 15),
-            Block.box(2, 5, 2, 14, 16, 14));
+            Block.box(6, 14, 6, 10, 16, 10),
+            Block.box(3, 3, 1, 13, 11, 2),
+            Block.box(4, 4, 0.5, 12, 10, 1),
+            Block.box(11.25, 8, 0, 13, 9, 0.75)));
+    private static final Map<Direction, VoxelShape> BLOOMERY_SHAPE = Shapes.rotateHorizontal(Shapes.or(
+            Block.box(1, 0, 1, 15, 2, 15),
+            Block.box(2, 2, 4, 14, 7, 14),
+            Block.box(2, 7, 2, 14, 16, 14),
+            Block.box(2, 2, 2, 5, 7, 4),
+            Block.box(11, 2, 2, 14, 7, 4),
+            Block.box(5, 2, 1, 11, 3, 4),
+            Block.box(3, 3, 0.5, 5, 6, 2),
+            Block.box(12, 0, 0, 15, 2.75, 1),
+            Block.box(13, 2.75, 0.5, 14, 4, 2)));
+    private static final Map<Direction, VoxelShape> OVEN_OUTPUT =
+            Shapes.rotateHorizontal(Block.box(5, 2, 0.5, 11, 4, 2));
+    private static final Map<Direction, VoxelShape> BLOOMERY_OUTPUT =
+            Shapes.rotateHorizontal(Block.box(5, 3, 1, 10, 5.25, 4));
     private static final VoxelShape SHAFT_SHAPE = Shapes.or(
             Block.box(2, 0, 2, 14, 5, 14),
             Block.box(3, 5, 3, 13, 13, 13),
@@ -49,7 +66,8 @@ public final class CopperFurnaceBlock extends PairedMachineBlock {
 
     public CopperFurnaceBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false).setValue(EXTENSION, false));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false)
+                .setValue(EXTENSION, false).setValue(READY, false));
     }
 
     @Override
@@ -73,7 +91,7 @@ public final class CopperFurnaceBlock extends PairedMachineBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, LIT, EXTENSION);
+        builder.add(FACING, LIT, EXTENSION, READY);
     }
 
     private boolean completeShaft(Level level, BlockPos pos, BlockState state, ServerPlayer player) {
@@ -89,7 +107,11 @@ public final class CopperFurnaceBlock extends PairedMachineBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return isRoaster(state) ? OVEN_SHAPE : state.getValue(EXTENSION) ? SHAFT_SHAPE : BLOOMERY_SHAPE;
+        if (state.getValue(EXTENSION) && !isRoaster(state)) return SHAFT_SHAPE;
+        Direction facing = state.getValue(FACING);
+        VoxelShape body = (isRoaster(state) ? OVEN_SHAPE : BLOOMERY_SHAPE).get(facing);
+        if (!state.getValue(READY)) return body;
+        return Shapes.or(body, (isRoaster(state) ? OVEN_OUTPUT : BLOOMERY_OUTPUT).get(facing));
     }
 
     @Override
@@ -114,7 +136,7 @@ public final class CopperFurnaceBlock extends PairedMachineBlock {
             BlockPos base = controllerPos(pos, state);
             BlockState baseState = level.getBlockState(base);
             if (level.getBlockEntity(base) instanceof CopperFurnaceEntity machine && completeShaft(level, base, baseState, serverPlayer)) {
-                machine.inspectOrCollect(serverPlayer, baseState);
+                machine.inspectOrCollect(serverPlayer, baseState, !state.getValue(EXTENSION));
             }
         }
         return InteractionResult.SUCCESS;

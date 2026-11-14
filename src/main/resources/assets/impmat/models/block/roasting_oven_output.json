@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#tray",
+    "bloom": "impmat:block/hammer_bloom_cold",
+    "tray": "impmat:block/workshop_iron_edge",
+    "dust": "minecraft:block/raw_copper_block"
+  },
+  "elements": [
+    {"from": [5, 2, 0.5], "to": [11, 2.75, 2], "faces": {"north": {"texture": "#tray", "uv": [5.0, 7.625, 11.0, 8.375]}, "south": {"texture": "#tray", "uv": [5.0, 7.625, 11.0, 8.375]}, "west": {"texture": "#tray", "uv": [7.25, 7.625, 8.75, 8.375]}, "east": {"texture": "#tray", "uv": [7.25, 7.625, 8.75, 8.375]}, "up": {"texture": "#tray", "uv": [5.0, 7.25, 11.0, 8.75]}, "down": {"texture": "#tray", "uv": [5.0, 7.25, 11.0, 8.75]}}},
+    {"from": [6, 2.75, 0.75], "to": [10, 4, 1.75], "faces": {"north": {"texture": "#dust", "uv": [6.0, 7.375, 10.0, 8.625]}, "south": {"texture": "#dust", "uv": [6.0, 7.375, 10.0, 8.625]}, "west": {"texture": "#dust", "uv": [7.5, 7.375, 8.5, 8.625]}, "east": {"texture": "#dust", "uv": [7.5, 7.375, 8.5, 8.625]}, "up": {"texture": "#dust", "uv": [6.0, 7.5, 10.0, 8.5]}, "down": {"texture": "#dust", "uv": [6.0, 7.5, 10.0, 8.5]}}}
+  ]
+}

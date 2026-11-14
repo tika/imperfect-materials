@@ -1,64 +1,24 @@
 {
-  "variants": {
-    "extension=false,facing=north,lit=false": {
-      "model": "impmat:block/bloomery_brick"
-    },
-    "extension=false,facing=north,lit=true": {
-      "model": "impmat:block/bloomery_brick_lit"
-    },
-    "extension=true,facing=north,lit=false": {
-      "model": "impmat:block/bloomery_shaft"
-    },
-    "extension=true,facing=north,lit=true": {
-      "model": "impmat:block/bloomery_shaft"
-    },
-    "extension=false,facing=east,lit=false": {
-      "model": "impmat:block/bloomery_brick",
-      "y": 90
-    },
-    "extension=false,facing=east,lit=true": {
-      "model": "impmat:block/bloomery_brick_lit",
-      "y": 90
-    },
-    "extension=true,facing=east,lit=false": {
-      "model": "impmat:block/bloomery_shaft",
-      "y": 90
-    },
-    "extension=true,facing=east,lit=true": {
-      "model": "impmat:block/bloomery_shaft",
-      "y": 90
-    },
-    "extension=false,facing=south,lit=false": {
-      "model": "impmat:block/bloomery_brick",
-      "y": 180
-    },
-    "extension=false,facing=south,lit=true": {
-      "model": "impmat:block/bloomery_brick_lit",
-      "y": 180
-    },
-    "extension=true,facing=south,lit=false": {
-      "model": "impmat:block/bloomery_shaft",
-      "y": 180
-    },
-    "extension=true,facing=south,lit=true": {
-      "model": "impmat:block/bloomery_shaft",
-      "y": 180
-    },
-    "extension=false,facing=west,lit=false": {
-      "model": "impmat:block/bloomery_brick",
-      "y": 270
-    },
-    "extension=false,facing=west,lit=true": {
-      "model": "impmat:block/bloomery_brick_lit",
-      "y": 270
-    },
-    "extension=true,facing=west,lit=false": {
-      "model": "impmat:block/bloomery_shaft",
-      "y": 270
-    },
-    "extension=true,facing=west,lit=true": {
-      "model": "impmat:block/bloomery_shaft",
-      "y": 270
-    }
-  }
+  "multipart": [
+    {"when": {"extension": "false", "facing": "north", "lit": "false"}, "apply": {"model": "impmat:block/bloomery_brick"}},
+    {"when": {"extension": "false", "facing": "north", "lit": "true"}, "apply": {"model": "impmat:block/bloomery_brick_lit"}},
+    {"when": {"extension": "true", "facing": "north", "lit": "false"}, "apply": {"model": "impmat:block/bloomery_shaft"}},
+    {"when": {"extension": "true", "facing": "north", "lit": "true"}, "apply": {"model": "impmat:block/bloomery_shaft"}},
+    {"when": {"extension": "false", "facing": "east", "lit": "false"}, "apply": {"model": "impmat:block/bloomery_brick", "y": 90}},
+    {"when": {"extension": "false", "facing": "east", "lit": "true"}, "apply": {"model": "impmat:block/bloomery_brick_lit", "y": 90}},
+    {"when": {"extension": "true", "facing": "east", "lit": "false"}, "apply": {"model": "impmat:block/bloomery_shaft", "y": 90}},
+    {"when": {"extension": "true", "facing": "east", "lit": "true"}, "apply": {"model": "impmat:block/bloomery_shaft", "y": 90}},
+    {"when": {"extension": "false", "facing": "south", "lit": "false"}, "apply": {"model": "impmat:block/bloomery_brick", "y": 180}},
+    {"when": {"extension": "false", "facing": "south", "lit": "true"}, "apply": {"model": "impmat:block/bloomery_brick_lit", "y": 180}},
+    {"when": {"extension": "true", "facing": "south", "lit": "false"}, "apply": {"model": "impmat:block/bloomery_shaft", "y": 180}},
+    {"when": {"extension": "true", "facing": "south", "lit": "true"}, "apply": {"model": "impmat:block/bloomery_shaft", "y": 180}},
+    {"when": {"extension": "false", "facing": "west", "lit": "false"}, "apply": {"model": "impmat:block/bloomery_brick", "y": 270}},
+    {"when": {"extension": "false", "facing": "west", "lit": "true"}, "apply": {"model": "impmat:block/bloomery_brick_lit", "y": 270}},
+    {"when": {"extension": "true", "facing": "west", "lit": "false"}, "apply": {"model": "impmat:block/bloomery_shaft", "y": 270}},
+    {"when": {"extension": "true", "facing": "west", "lit": "true"}, "apply": {"model": "impmat:block/bloomery_shaft", "y": 270}},
+    {"when": {"extension": "false", "facing": "north", "ready": "true"}, "apply": {"model": "impmat:block/bloomery_brick_output"}},
+    {"when": {"extension": "false", "facing": "east", "ready": "true"}, "apply": {"model": "impmat:block/bloomery_brick_output", "y": 90}},
+    {"when": {"extension": "false", "facing": "south", "ready": "true"}, "apply": {"model": "impmat:block/bloomery_brick_output", "y": 180}},
+    {"when": {"extension": "false", "facing": "west", "ready": "true"}, "apply": {"model": "impmat:block/bloomery_brick_output", "y": 270}}
+  ]
 }

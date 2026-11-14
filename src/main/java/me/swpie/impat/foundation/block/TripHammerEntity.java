@@ -24,8 +24,6 @@ import net.minecraft.world.level.storage.ValueOutput;
 public final class TripHammerEntity extends BlockEntity {
     private static final int STRIKES = 4;
     private static final int HOT_FROM = 16;
-    private static final int HOT_UNTIL = 44;
-    private static final int COOLING_TICKS = 16;
     private static final MaterialGrade[] GRADES = MaterialGrade.values();
     private static final int STRIKE_TICKS = 6;
 
@@ -40,7 +38,11 @@ public final class TripHammerEntity extends BlockEntity {
         super(ImperfectMaterials.TRIP_HAMMER_ENTITY.get(), pos, state);
     }
 
-    void load(ServerPlayer player, ItemStack held) {
+    void load(ServerPlayer player, ItemStack held, boolean anvil) {
+        if (!anvil) {
+            message(player, "load_anvil");
+            return;
+        }
         if (!((TripHammerBlock) getBlockState().getBlock()).hasExtension(player.level(), worldPosition, getBlockState())) {
             message(player, "incomplete");
             return;
@@ -53,31 +55,41 @@ public final class TripHammerEntity extends BlockEntity {
         held.consume(1, player);
         strikes = quality = heat = cooldown = 0;
         setChanged();
-        message(player, "loaded");
+        if (level instanceof ServerLevel server) {
+            BlockPos bed = bedPos(getBlockState());
+            server.playSound(null, bed, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.45F, 1.35F);
+            if (!hasHeat(server, bed)) message(player, "needs_heat");
+        }
     }
 
-    void crank(ServerLevel level, ServerPlayer player, boolean anvil) {
+    private boolean hasIngot() {
+        return workpiece.is(ImperfectMaterials.COPPER_INGOT.get());
+    }
+
+    void useAnvil(ServerPlayer player) {
         if (workpiece.isEmpty()) {
-            message(player, "empty");
-            return;
-        }
-        if (workpiece.is(ImperfectMaterials.COPPER_INGOT.get()) || player.isShiftKeyDown()) {
+            message(player, "load_anvil");
+        } else if (hasIngot() || player.isShiftKeyDown()) {
             player.getInventory().placeItemBackInInventory(workpiece, Prediction.SERVER_ONLY);
             workpiece = ItemStack.EMPTY;
+            cooldown = 0;
             setChanged();
-            message(player, "collected");
+        } else {
+            message(player, "use_crank");
+        }
+    }
+
+    void crank(ServerLevel level, ServerPlayer player) {
+        if (workpiece.isEmpty() || hasIngot()) {
+            message(player, workpiece.isEmpty() ? "load_anvil" : "collect_anvil");
             return;
         }
         if (!((TripHammerBlock) getBlockState().getBlock()).hasExtension(level, worldPosition, getBlockState())) {
             message(player, "incomplete");
             return;
         }
-        if (anvil) {
-            message(player, "use_crank");
-            return;
-        }
         BlockPos bed = bedPos(getBlockState());
-        if (!hasHeat(level, bed)) {
+        if (!isHot() && !hasHeat(level, bed)) {
             message(player, "needs_heat");
             return;
         }
@@ -88,7 +100,6 @@ public final class TripHammerEntity extends BlockEntity {
         quality += hot ? 1 : -1;
         strikes++;
         cooldown = STRIKE_TICKS;
-        heat = 0;
         level.playSound(null, bed, hot ? SoundEvents.ANVIL_LAND : SoundEvents.ANVIL_HIT,
                 SoundSource.BLOCKS, 0.48F, hot ? 1.38F : 0.75F);
         level.sendParticles(hot ? ParticleTypes.LAVA : ParticleTypes.SMOKE, bed.getX() + 0.5,
@@ -101,10 +112,8 @@ public final class TripHammerEntity extends BlockEntity {
             MaterialGrade grade = GRADES[Math.clamp(baseline.ordinal() + adjustment, 0, GRADES.length - 1)];
             workpiece = new ItemStack(ImperfectMaterials.COPPER_INGOT.get());
             GradeStacks.setGrade(workpiece, grade);
-            message(player, "ready", grade.name());
-        } else {
-            message(player, hot ? "hot_strike" : "cold_strike", strikes, STRIKES);
         }
+        if (!hot) message(player, "cold_strike");
         setChanged();
     }
 
@@ -116,22 +125,16 @@ public final class TripHammerEntity extends BlockEntity {
         int stage = 0;
         boolean striking = cooldown > 0;
         if (!workpiece.isEmpty()) {
-            if (workpiece.is(ImperfectMaterials.COPPER_INGOT.get())) {
+            if (hasIngot()) {
                 stage = 5;
             } else {
-                if (cooldown == 0) {
-                    boolean wasHot = isHot();
-                    heat = hasHeat(level, bed) ? (heat + 1) % (HOT_UNTIL + COOLING_TICKS) : 0;
-                    if (!wasHot && isHot()) {
-                        level.playSound(null, bed, SoundEvents.COPPER_BULB_TURN_ON, SoundSource.BLOCKS, 0.65F, 1.15F);
-                    }
-                }
-                stage = cooldown > 0 ? (hotStrike ? 4 : 3) : (isHot() ? 2 : 1);
+                heat = hasHeat(level, bed) ? Math.min(heat + 1, HOT_FROM * 2) : Math.max(heat - 1, 0);
+                stage = isHot() ? 2 : 1;
             }
             if (cooldown > 0) cooldown--;
         }
 
-        int renderedStage = stage == 5 && striking ? (hotStrike ? 4 : 3) : stage;
+        int renderedStage = striking && stage != 0 ? (hotStrike ? 4 : 3) : stage;
         if (state.getValue(TripHammerBlock.STAGE) != renderedStage) {
             level.setBlock(pos, state.setValue(TripHammerBlock.STAGE, renderedStage), Block.UPDATE_CLIENTS);
         }
@@ -142,7 +145,7 @@ public final class TripHammerEntity extends BlockEntity {
     }
 
     private boolean isHot() {
-        return heat >= HOT_FROM && heat < HOT_UNTIL;
+        return heat >= HOT_FROM;
     }
 
     private BlockPos bedPos(BlockState state) {

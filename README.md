@@ -19,11 +19,11 @@ The mod JAR is in `build/libs`. In the dev client, create a Creative world with 
 
 The machines are in the Imperfect Materials creative tab and have shaped crafting recipes. JEI is installed in the Gradle dev client. Search by machine name, press **R** to see how to craft it, and open the information tab for the processing steps.
 
-- **Bloomery** — place it with a free block above the base. Load malachite, native copper, chalcopyrite, or roasted copper dust, then add charcoal. A batch produces a copper bloom in about 16 seconds. Sneak-right-click with an empty hand while firing to work the bellows and speed up the batch.
-- **Trip Hammer** — place it with a free block behind the crank. Light a campfire beside or below the anvil, then right-click with a copper bloom to set it on the anvil. Right-click the crank four times. Wait for the bloom to glow and the timing click before each strike to improve the finished grade. Cold strikes can lower it. Right-click the finished workpiece with an empty hand to collect it.
-- **Roasting Oven** — optional for chalcopyrite. Roast it with coal or charcoal for about 10 seconds before putting the dust in the bloomery. Direct firing skips that step and reduces purity by 15 percentage points in the game.
+- **Bloomery** — place it with a free block above the base. Load malachite, native copper, chalcopyrite, or roasted copper dust, then add charcoal. Right-click the bloom at the hearth when the smoke stops. Sneak-right-click the base with an empty hand while firing to work the bellows.
+- **Trip Hammer** — place it with a free block behind the crank. Light a campfire beside or below the anvil and right-click the anvil with a copper bloom. Once the bloom glows, right-click the copper crank four times, then take the ingot from the anvil. The bloom stays hot while the fire supplies heat. Cold strikes can crack it and lower the finished ingot’s grade.
+- **Roasting Oven** — an optional step for chalcopyrite. Add chalcopyrite and coal or charcoal, then collect the dust from the tray. Direct firing in the bloomery reduces purity by 15 percentage points in the game.
 
-On the furnaces, right-click with an empty hand to check progress or collect a batch. Sneak and right-click with an empty hand to unload a charge before firing. The hammer also lets you retrieve the workpiece with sneak and right-click.
+Right-click a furnace to check progress. Sneak-right-click with an empty hand to unload a charge before firing or retrieve a bloom from the anvil. Blooms carry their measured purity. Letter grades describe the finished ingot.
 
 To see chemical names and formulas on raw minerals, enable **Show mineral compounds** in the Imperfect Materials config screen.
 

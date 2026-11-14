@@ -14,7 +14,7 @@ These are the proposed gameplay grades for stackable finished goods. Exact measu
 | A | High-Spec | 95% to below 99.9% |
 | S | Perfect | 99.9% and above |
 
-Copper Bloom uses these ranges. A sample at a shared boundary takes the higher grade, and A covers the interval from 99% up to the S threshold. The 99.9% threshold for S and 99.9999% for the endgame power lines are separate targets.
+The trip hammer uses these ranges to calculate a baseline for the finished ingot. A sample at a shared boundary takes the higher grade, and A extends up to the S threshold. The 99.9% threshold for S and 99.9999% for the endgame power lines are separate targets.
 
 - Show the exact grade in the hover tooltip and in the bottom-left of item slots while Shift is held in a GUI. Use familiar silhouettes and subtle material cues such as a clean bevel, oxide film, pitting, or entrained slag. Reserve distinct silhouettes for distinct forms such as ore clusters, blooms, wire, and plates.
 - Surface condition and bulk chemistry are different measurements. The first sprites use casting finish as a gameplay cue. Future process simulation can track finish and defects independently of grade. Patina can form on pure copper. The color of a surface cannot tell a player whether the bulk is 99% or 99.9% copper.
@@ -44,7 +44,7 @@ The first powered furnace and its overheated wire establish the starting problem
 
 [The original ore and machine notes](materials-and-machines-notes.md) cover Malachite, Chalcopyrite, Native Copper, Hematite, Magnetite, Bog Iron, Global Loot Modifiers, and a parallel progression through the Roasting Oven, Bloomery, and Trip Hammer to the Thermal Excavator. Keep this progression in view alongside the copper wire slice. The two notes propose different MVP endpoints. The copper wire loop is the first implementation target and the excavator is a separate milestone.
 
-The three copper clusters, roasted copper dust, and copper bloom are available in the creative tab. Copper Bloom calculates its tooltip grade from the stored purity fraction. The tab includes a 91.2% sample, and a bloom without a measurement shows Unassayed. The completed roast models sulfur as removed. Technical tooltips are optional and show the real-world compound and formula of each raw copper mineral.
+The three copper clusters, roasted copper dust, and copper bloom are available in the creative tab. Copper Bloom stores its measured purity fraction. The creative tab includes a 91.2% sample. The completed roast models sulfur as removed. Technical tooltips are optional and show the real-world compound and formula of each raw copper mineral.
 
 Use the supplied malachite image as a reference for irregular teal-green mineral crust on brown host rock. Malachite is a basic copper carbonate and an ore mineral. Chalcopyrite is copper iron sulfide. Check the chemistry of each step before treating the draft penalties, byproducts, depth ranges, or glow effects as real metallurgy. Keep actual composition, yield, and casting defects separately observable as the simulation grows.
 
@@ -54,7 +54,7 @@ Use the existing Minecraft ingot silhouette for finished copper and use shape to
 
 The first copper loop is ore → bloomery → trip hammer. Players may fire chalcopyrite directly for a quick batch or roast it first to avoid a 15-percentage-point game penalty. Roasting earns its place when it changes the result, while malachite and native copper go straight to the bloomery. The current penalty is a balance value. Real roasting, matte formation, and smelting involve distinct reactions, yields, and sulfur-bearing off-gas.
 
-The trip hammer turns a visible bloom into an ingot in four crank strikes. A lit campfire beside or below the anvil enables the timing cycle. Hot strikes contribute positively to the finished grade and cold strikes contribute negatively. The sign of the total changes the output by up to one grade. This models usable finishing quality rather than a change in chemical composition. Nominal bloom purities for unmeasured malachite, native copper, and roasted dust are 55%, 98%, and 88%.
+The trip hammer turns a visible bloom into an ingot in four crank strikes. A lit campfire beside or below the anvil heats the bloom until it glows and keeps it hot. The bloom cools when the heat source goes out. Hot strikes contribute positively to the finished grade and cold strikes contribute negatively. The sign of the total changes the output by up to one grade. This models usable finishing quality rather than a change in chemical composition. Nominal bloom purities for unmeasured malachite, native copper, and roasted dust are 55%, 98%, and 88%.
 
 See the [workshop roadmap](workshop-roadmap.md) for the first survival milestone and the planned materials and processes.
 

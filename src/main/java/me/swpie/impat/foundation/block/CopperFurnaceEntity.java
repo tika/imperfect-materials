@@ -61,7 +61,6 @@ public final class CopperFurnaceEntity extends BlockEntity {
                 server.setBlock(worldPosition, state.setValue(CopperFurnaceBlock.LIT, true), Block.UPDATE_ALL);
                 server.playSound(null, worldPosition, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 0.7F, 0.85F);
             }
-            showStatus(player, state);
         } else if (charge.isEmpty()) {
             charge = held.copyWithCount(1);
             held.consume(1, player);
@@ -75,13 +74,15 @@ public final class CopperFurnaceEntity extends BlockEntity {
         }
     }
 
-    void inspectOrCollect(ServerPlayer player, BlockState state) {
-        if (!output.isEmpty()) {
+    void inspectOrCollect(ServerPlayer player, BlockState state, boolean atBase) {
+        if (!output.isEmpty() && atBase) {
             player.getInventory().placeItemBackInInventory(output, Prediction.SERVER_ONLY);
             output = ItemStack.EMPTY;
             setChanged();
-            player.sendOverlayMessage(Component.translatable("machine.impmat.collected"));
-        } else if (player.isShiftKeyDown() && remainingTicks > 0 && !CopperFurnaceBlock.isRoaster(state)) {
+            if (level instanceof ServerLevel server) {
+                server.setBlock(worldPosition, state.setValue(CopperFurnaceBlock.READY, false), Block.UPDATE_CLIENTS);
+            }
+        } else if (atBase && player.isShiftKeyDown() && remainingTicks > 0 && !CopperFurnaceBlock.isRoaster(state)) {
             if (draftTicks == 0 && level instanceof ServerLevel server) {
                 draftTicks = DRAFT_TICKS;
                 setChanged();
@@ -90,12 +91,10 @@ public final class CopperFurnaceEntity extends BlockEntity {
                 server.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, worldPosition.getX() + 0.5,
                         worldPosition.getY() + 2.04, worldPosition.getZ() + 0.5, 3, 0.1, 0.05, 0.1, 0.04);
             }
-            player.sendOverlayMessage(Component.translatable("machine.impmat.draft"));
         } else if (player.isShiftKeyDown() && remainingTicks == 0 && !charge.isEmpty()) {
             player.getInventory().placeItemBackInInventory(charge, Prediction.SERVER_ONLY);
             charge = ItemStack.EMPTY;
             setChanged();
-            player.sendOverlayMessage(Component.translatable("machine.impmat.unloaded"));
         } else {
             showStatus(player, state);
         }
@@ -110,7 +109,7 @@ public final class CopperFurnaceEntity extends BlockEntity {
                     CopperFurnaceBlock.isRoaster(state) ? "machine.impmat.roasting" : "machine.impmat.reducing", percent));
         } else if (!charge.isEmpty()) {
             player.sendOverlayMessage(Component.translatable(CopperFurnaceBlock.isRoaster(state)
-                    ? "machine.impmat.roaster_fuel" : "machine.impmat.bloomery_fuel", charge.getHoverName()));
+                    ? "machine.impmat.roaster_fuel" : "machine.impmat.bloomery_fuel"));
         } else {
             player.sendOverlayMessage(Component.translatable(CopperFurnaceBlock.isRoaster(state)
                     ? "machine.impmat.roaster_feed" : "machine.impmat.bloomery_feed"));
@@ -119,8 +118,11 @@ public final class CopperFurnaceEntity extends BlockEntity {
 
     void tick(ServerLevel server, BlockPos pos, BlockState state) {
         if (remainingTicks == 0) {
-            if (state.getValue(CopperFurnaceBlock.LIT)) {
-                server.setBlock(pos, state.setValue(CopperFurnaceBlock.LIT, false), Block.UPDATE_ALL);
+            // Derive the visible output from the saved inventory, including worlds made before READY existed.
+            boolean ready = !output.isEmpty();
+            if (state.getValue(CopperFurnaceBlock.LIT) || state.getValue(CopperFurnaceBlock.READY) != ready) {
+                server.setBlock(pos, state.setValue(CopperFurnaceBlock.LIT, false)
+                        .setValue(CopperFurnaceBlock.READY, ready), Block.UPDATE_ALL);
             }
             return;
         }
@@ -134,7 +136,8 @@ public final class CopperFurnaceEntity extends BlockEntity {
             output = processCharge(state);
             draftTicks = 0;
             charge = ItemStack.EMPTY;
-            server.setBlock(pos, state.setValue(CopperFurnaceBlock.LIT, false), Block.UPDATE_ALL);
+            server.setBlock(pos, state.setValue(CopperFurnaceBlock.LIT, false)
+                    .setValue(CopperFurnaceBlock.READY, true), Block.UPDATE_ALL);
             server.playSound(null, pos, ImperfectMaterials.BATCH_READY.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
             server.sendParticles(ParticleTypes.POOF, pos.getX() + 0.5, pos.getY() + (CopperFurnaceBlock.isRoaster(state) ? 1.03 : 2.03), pos.getZ() + 0.5,
                     6, 0.14, 0.10, 0.14, 0.025);
