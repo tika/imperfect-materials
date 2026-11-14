@@ -9,8 +9,8 @@ import me.swpie.impat.foundation.block.TripHammerEntity;
 import me.swpie.impat.foundation.item.GradeStacks;
 import me.swpie.impat.foundation.item.GradedItem;
 import me.swpie.impat.foundation.item.CopperMineralItem;
-import me.swpie.impat.foundation.loot.CopperOreLoot;
-import me.swpie.impat.foundation.loot.PlacedCopperOre;
+import me.swpie.impat.foundation.loot.OrePocketLoot;
+import me.swpie.impat.foundation.loot.PlacedOre;
 import me.swpie.impat.foundation.utils.MaterialGrade;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.*;
@@ -23,6 +23,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.material.MapColor;
@@ -64,8 +65,8 @@ public class ImperfectMaterials {
     private static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> LOOT_MODIFIERS =
             DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MODID);
 
-    private static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<CopperOreLoot>> COPPER_SAMPLES =
-            LOOT_MODIFIERS.register("copper_samples", () -> CopperOreLoot.CODEC);
+    private static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<OrePocketLoot>> ORE_POCKETS =
+            LOOT_MODIFIERS.register("copper_samples", () -> OrePocketLoot.CODEC);
 
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
@@ -109,6 +110,22 @@ public class ImperfectMaterials {
     public static final DeferredItem<BlockItem> EXAMPLE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("example_block", EXAMPLE_BLOCK);
 
 
+    public static final DeferredBlock<Block> ZINC_ORE = registerOre("zinc_ore");
+    public static final DeferredBlock<Block> TIN_ORE = registerOre("tin_ore");
+    public static final DeferredItem<BlockItem> ZINC_ORE_ITEM = ITEMS.registerSimpleBlockItem(ZINC_ORE);
+    public static final DeferredItem<BlockItem> TIN_ORE_ITEM = ITEMS.registerSimpleBlockItem(TIN_ORE);
+    public static final DeferredItem<Item> RAW_ZINC = ITEMS.registerSimpleItem("raw_zinc");
+    public static final DeferredItem<Item> RAW_TIN = ITEMS.registerSimpleItem("raw_tin");
+    public static final DeferredItem<Item> ZINC_INGOT = ITEMS.registerSimpleItem("zinc_ingot");
+    public static final DeferredItem<Item> TIN_INGOT = ITEMS.registerSimpleItem("tin_ingot");
+    public static final DeferredItem<Item> BRASS_INGOT = ITEMS.registerSimpleItem("brass_ingot");
+    public static final DeferredItem<Item> BRONZE_INGOT = ITEMS.registerSimpleItem("bronze_ingot");
+
+    private static DeferredBlock<Block> registerOre(String name) {
+        return BLOCKS.registerBlock(name, Block::new,
+                properties -> properties.mapColor(MapColor.STONE).strength(3.0F, 3.0F).requiresCorrectToolForDrops());
+    }
+
     public static final DeferredItem<Item> RAW_MALACHITE = ITEMS.registerItem("raw_malachite", CopperMineralItem::new);
     public static final DeferredItem<Item> RAW_CHALCOPYRITE = ITEMS.registerItem("raw_chalcopyrite", CopperMineralItem::new);
     public static final DeferredItem<Item> RAW_NATIVE_COPPER = ITEMS.registerItem("raw_native_copper", CopperMineralItem::new);
@@ -138,6 +155,14 @@ public class ImperfectMaterials {
                 output.accept(RAW_MALACHITE.get());
                 output.accept(RAW_CHALCOPYRITE.get());
                 output.accept(RAW_NATIVE_COPPER.get());
+                output.accept(ZINC_ORE_ITEM.get());
+                output.accept(TIN_ORE_ITEM.get());
+                output.accept(RAW_ZINC.get());
+                output.accept(RAW_TIN.get());
+                output.accept(ZINC_INGOT.get());
+                output.accept(TIN_INGOT.get());
+                output.accept(BRASS_INGOT.get());
+                output.accept(BRONZE_INGOT.get());
                 output.accept(ROASTED_COPPER_DUST.get());
                 ItemStack bloom = new ItemStack(COPPER_BLOOM.get());
                 bloom.set(ModDataComponents.PURITY.get(), 0.912F);
@@ -160,7 +185,7 @@ public class ImperfectMaterials {
         BLOCKS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
         LOOT_MODIFIERS.register(modEventBus);
-        PlacedCopperOre.register(modEventBus);
+        PlacedOre.register(modEventBus);
         // Register the Deferred Register to the mod event bus so items get registered
         ITEMS.register(modEventBus);
         // Register the Deferred Register to the mod event bus so tabs get registered

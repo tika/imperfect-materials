@@ -1,19 +1,56 @@
 package me.swpie.impat.foundation.loot;
 
+import me.swpie.impat.ImperfectMaterials;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
+
+import java.util.function.Supplier;
 import net.minecraft.world.level.levelgen.RandomSupport;
 
 /** Samples mineral pockets without changing vanilla ore placement. */
 public final class OreDeposit {
-    private static final long COPPER_RICHNESS_SALT = 0x9E3779B97F4A7C15L;
+    public enum Type {
+        COPPER(0x9E3779B97F4A7C15L, () -> Items.RAW_COPPER),
+        IRON(0xA0761D6478BD642FL, () -> Items.RAW_IRON),
+        GOLD(0xE7037ED1A0B428DBL, () -> Items.RAW_GOLD),
+        ZINC(0x8EBC6AF09C88C6E3L, ImperfectMaterials.RAW_ZINC),
+        TIN(0x589965CC75374CC3L, ImperfectMaterials.RAW_TIN);
+
+        private final long salt;
+        private final Supplier<? extends Item> raw;
+
+        Type(long salt, Supplier<? extends Item> raw) {
+            this.salt = salt;
+            this.raw = raw;
+        }
+
+        // The client and server can agree without exposing the world seed.
+        public boolean isRich(BlockPos pos) {
+            return sample(salt, pos, 12) >= 0.60F;
+        }
+
+        Item raw() {
+            return raw.get();
+        }
+    }
+
     private static final long COPPER_MINERAL_SALT = 0xD1B54A32D192ED03L;
 
     private OreDeposit() {}
 
-    // Position alone lets both sides resolve the same pocket without sending the world seed.
-    public static boolean isRichCopper(BlockPos pos) {
-        return sample(COPPER_RICHNESS_SALT, pos, 12) >= 0.60F;
+    public static @Nullable Type typeOf(BlockState state) {
+        if (state.is(Blocks.COPPER_ORE) || state.is(Blocks.DEEPSLATE_COPPER_ORE)) return Type.COPPER;
+        if (state.is(Blocks.IRON_ORE) || state.is(Blocks.DEEPSLATE_IRON_ORE)) return Type.IRON;
+        if (state.is(Blocks.GOLD_ORE) || state.is(Blocks.DEEPSLATE_GOLD_ORE)) return Type.GOLD;
+        if (state.is(ImperfectMaterials.ZINC_ORE.get())) return Type.ZINC;
+        if (state.is(ImperfectMaterials.TIN_ORE.get())) return Type.TIN;
+        return null;
     }
 
     static float copperMineralogy(long seed, BlockPos pos) {

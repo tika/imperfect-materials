@@ -4,8 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import me.swpie.impat.ImperfectMaterials;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -21,7 +19,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 @EventBusSubscriber(modid = ImperfectMaterials.MODID)
-public final class PlacedCopperOre {
+public final class PlacedOre {
     private static final MapCodec<Set<Long>> CODEC = Codec.LONG.listOf()
             .<Set<Long>>xmap(HashSet::new, List::copyOf).fieldOf("positions");
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
@@ -29,19 +27,15 @@ public final class PlacedCopperOre {
     static final Supplier<AttachmentType<Set<Long>>> POSITIONS = ATTACHMENTS.register("placed_copper_ore",
             () -> AttachmentType.<Set<Long>>builder(() -> new HashSet<>()).serialize(CODEC, set -> !set.isEmpty()).build());
 
-    private PlacedCopperOre() {}
+    private PlacedOre() {}
 
     public static void register(IEventBus bus) {
         ATTACHMENTS.register(bus);
     }
 
-    static boolean isCopperOre(BlockState state) {
-        return state.is(Blocks.COPPER_ORE) || state.is(Blocks.DEEPSLATE_COPPER_ORE);
-    }
-
     @SubscribeEvent(priority = EventPriority.LOWEST)
     static void onPlace(BlockEvent.EntityPlaceEvent event) {
-        if (event.getLevel() instanceof ServerLevel level && isCopperOre(event.getPlacedBlock())) {
+        if (event.getLevel() instanceof ServerLevel level && OreDeposit.typeOf(event.getPlacedBlock()) != null) {
             var chunk = level.getChunkAt(event.getPos());
             if (chunk.getData(POSITIONS).add(event.getPos().asLong())) {
                 chunk.markUnsaved();

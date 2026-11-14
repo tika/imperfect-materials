@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "impmat:zinc_ore",
+    "impmat:tin_ore"
+  ],
+  "step": "underground_ores"
+}

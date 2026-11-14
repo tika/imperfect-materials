@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "impmat:zinc_ore",
+    "impmat:tin_ore"
+  ]
+}

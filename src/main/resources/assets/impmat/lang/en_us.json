@@ -44,5 +44,13 @@
   "machine.impmat.hammer.cold_strike": "Cold strike · Bloom cracked",
   "jei.impmat.roasting": "Optional sulfur removal: load Chalcopyrite in a Roasting Oven, add coal or charcoal, then collect Roasted Copper Dust.",
   "jei.impmat.bloomery": "Load malachite, native copper, chalcopyrite, or roasted copper dust into a two-block Bloomery and add charcoal. Sneak-right-click with an empty hand to work the bellows and speed up firing. Direct chalcopyrite loses 15 percentage points of purity.",
-  "jei.impmat.hammer": "Place the bloom on the anvil and light a campfire beside or below it. Once the bloom glows, right-click the copper crank four times. Cold strikes can crack the bloom and lower the finished grade. Pick up the ingot from the anvil."
+  "jei.impmat.hammer": "Place the bloom on the anvil and light a campfire beside or below it. Once the bloom glows, right-click the copper crank four times. Cold strikes can crack the bloom and lower the finished grade. Pick up the ingot from the anvil.",
+  "block.impmat.zinc_ore": "Zinc Ore",
+  "block.impmat.tin_ore": "Tin Ore",
+  "item.impmat.raw_zinc": "Raw Zinc",
+  "item.impmat.raw_tin": "Raw Tin",
+  "item.impmat.zinc_ingot": "Zinc Ingot",
+  "item.impmat.tin_ingot": "Tin Ingot",
+  "item.impmat.brass_ingot": "Brass Ingot",
+  "item.impmat.bronze_ingot": "Bronze Ingot"
 }

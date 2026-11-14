@@ -15,9 +15,11 @@ Use JDK 25 and the checked-in Gradle wrapper.
 
 The mod JAR is in `build/libs`. In the dev client, create a Creative world with commands enabled and use `/give @s impmat:example_block` or open the Imperfect Materials tab.
 
-## Find rich copper pockets
+## Find rich ore pockets
 
-Copper ore and deepslate copper ore show warmer, denser copper flecks in rich pockets. Mine a natural block to get a mineral sample alongside the usual raw copper. Rich pockets give two samples instead of one. Malachite, chalcopyrite, and native copper each stack normally and have one inventory texture.
+Copper, iron, and gold ore appear with a broad mineral vein in rich pockets. This also applies to their deepslate forms. Mine copper to get mineral samples alongside the usual raw copper. Rich copper gives two samples instead of one. Rich iron and gold each give one extra raw metal.
+
+Zinc and tin generate in newly explored Overworld chunks. Zinc generates between Y 0 and 48, and tin between Y 24 and 96, where the rock can host ore. Use a stone pickaxe or better. Smelt or blast the raw metal. JEI shows the provisional brass and bronze recipes, which use copper plus zinc or tin, respectively.
 
 ## Run the copper machines
 

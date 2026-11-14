@@ -4,13 +4,13 @@ The player starts by looking for a good piece of rock. They end by making reliab
 
 ## Give the vein a shape
 
-Copper and deepslate copper ore retain their vanilla IDs, placement, and base drops. Rich pockets use brighter, denser copper flecks on the ore block itself. Adjacent positions tend to share the same appearance. The rendering and loot both use the same three-dimensional position field, which repeats across world seeds. A separate world-seeded field selects malachite, chalcopyrite, or native copper.
+Copper, iron, and gold retain their vanilla ore IDs and placement, including deepslate. Rich pockets show a broad mineral seam on the ore block itself. Adjacent positions tend to share the same appearance. The rendering and loot both use the same three-dimensional position field, which repeats across world seeds. A separate world-seeded field selects malachite, chalcopyrite, or native copper.
 
-Ordinary ore gives one mineral sample alongside vanilla raw copper, and rich ore gives two. Fortune affects the vanilla drops. Silk Touch returns the block. Ore placed through normal block placement gives ordinary drops when mined again. The texture follows its new location.
+Ordinary copper ore gives one mineral sample alongside vanilla raw copper, and rich copper ore gives two. Rich iron, gold, zinc, and tin give one additional raw item. Fortune applies to the base drop. Silk Touch returns the block. Ore placed through normal block placement gives ordinary drops when mined again. The texture follows its new location.
 
 Richness represents how much copper-bearing mineral the player recovers. Finished metal purity and part condition are separate properties. Each raw mineral has one texture and no letter grade, so samples of the same mineral can stack. Previously graded samples shed their old grade when carried. [USGS deposit model](https://pubs.usgs.gov/of/1998/of98-038/pdf/manuscript.pdf)
 
-Zinc is the first candidate when a new metal earns a recipe. Sphalerite sets up brass for pump fittings and valves, and zinc can later galvanize exposed iron or steel. Start with one zinc feedstock and an alloy job that uses it. Vanilla iron, clay, and quartz cover the other immediate needs. [USGS on zinc and sphalerite](https://pubs.usgs.gov/fs/2011/3016/pdf/fs_2011_3016.pdf), [Copper Development Association on brasses](https://archive.copper.org/publications/newsletters/innovations/2000/01/brasses.html)
+Zinc and tin are the first added ores. Zinc sets up brass for pump fittings and valves. Tin opens bronze for worked parts and can later support solder. The current furnace and crafting recipes are placeholders for processing and alloying. A future refinery can model ore chemistry and a foundry can make the alloys by controlled melting. Platinum can wait for a process that uses it. [USGS on zinc and sphalerite](https://pubs.usgs.gov/fs/2011/3016/pdf/fs_2011_3016.pdf), [Copper Development Association on brasses](https://archive.copper.org/publications/newsletters/innovations/2000/01/brasses.html), [USGS on tin](https://www.usgs.gov/centers/national-minerals-information-center/tin-statistics-and-information)
 
 ## Put the good parts of manufacturing on screen
 
