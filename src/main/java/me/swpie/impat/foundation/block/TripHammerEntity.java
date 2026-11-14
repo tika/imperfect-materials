@@ -23,8 +23,9 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 public final class TripHammerEntity extends BlockEntity {
     private static final int STRIKES = 4;
-    private static final int HEAT_CYCLE = 48;
-    private static final int HOT_FROM = 24;
+    private static final int HOT_FROM = 16;
+    private static final int HOT_UNTIL = 44;
+    private static final int COOLING_TICKS = 16;
     private static final MaterialGrade[] GRADES = MaterialGrade.values();
     private static final int STRIKE_TICKS = 6;
 
@@ -33,6 +34,7 @@ public final class TripHammerEntity extends BlockEntity {
     private int quality;
     private int heat;
     private int cooldown;
+    private boolean hotStrike;
 
     public TripHammerEntity(BlockPos pos, BlockState state) {
         super(ImperfectMaterials.TRIP_HAMMER_ENTITY.get(), pos, state);
@@ -81,10 +83,12 @@ public final class TripHammerEntity extends BlockEntity {
         }
         if (cooldown > 0) return;
 
-        boolean hot = heat >= HOT_FROM;
+        boolean hot = isHot();
+        hotStrike = hot;
         quality += hot ? 1 : -1;
         strikes++;
         cooldown = STRIKE_TICKS;
+        heat = 0;
         level.playSound(null, bed, hot ? SoundEvents.ANVIL_LAND : SoundEvents.ANVIL_HIT,
                 SoundSource.BLOCKS, 0.48F, hot ? 1.38F : 0.75F);
         level.sendParticles(hot ? ParticleTypes.LAVA : ParticleTypes.SMOKE, bed.getX() + 0.5,
@@ -110,26 +114,35 @@ public final class TripHammerEntity extends BlockEntity {
 
         BlockPos bed = bedPos(state);
         int stage = 0;
+        boolean striking = cooldown > 0;
         if (!workpiece.isEmpty()) {
             if (workpiece.is(ImperfectMaterials.COPPER_INGOT.get())) {
                 stage = 5;
             } else {
                 if (cooldown == 0) {
-                    heat = hasHeat(level, bed) ? (heat + 1) % HEAT_CYCLE : 0;
+                    boolean wasHot = isHot();
+                    heat = hasHeat(level, bed) ? (heat + 1) % (HOT_UNTIL + COOLING_TICKS) : 0;
+                    if (!wasHot && isHot()) {
+                        level.playSound(null, bed, SoundEvents.COPPER_BULB_TURN_ON, SoundSource.BLOCKS, 0.65F, 1.15F);
+                    }
                 }
-                stage = (heat >= HOT_FROM ? 2 : 1) + (cooldown > 0 ? 2 : 0);
+                stage = cooldown > 0 ? (hotStrike ? 4 : 3) : (isHot() ? 2 : 1);
             }
             if (cooldown > 0) cooldown--;
         }
 
-        int crankStage = stage == 5 && cooldown > 0 ? 4 : stage;
-        if (state.getValue(TripHammerBlock.STAGE) != crankStage) {
-            level.setBlock(pos, state.setValue(TripHammerBlock.STAGE, crankStage), Block.UPDATE_CLIENTS);
+        int renderedStage = stage == 5 && striking ? (hotStrike ? 4 : 3) : stage;
+        if (state.getValue(TripHammerBlock.STAGE) != renderedStage) {
+            level.setBlock(pos, state.setValue(TripHammerBlock.STAGE, renderedStage), Block.UPDATE_CLIENTS);
         }
         BlockState bedState = level.getBlockState(bed);
-        if (bedState.getValue(TripHammerBlock.STAGE) != stage) {
-            level.setBlock(bed, bedState.setValue(TripHammerBlock.STAGE, stage), Block.UPDATE_CLIENTS);
+        if (bedState.getValue(TripHammerBlock.STAGE) != renderedStage) {
+            level.setBlock(bed, bedState.setValue(TripHammerBlock.STAGE, renderedStage), Block.UPDATE_CLIENTS);
         }
+    }
+
+    private boolean isHot() {
+        return heat >= HOT_FROM && heat < HOT_UNTIL;
     }
 
     private BlockPos bedPos(BlockState state) {

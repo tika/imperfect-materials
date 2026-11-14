@@ -31,6 +31,7 @@
   "machine.impmat.roasting": "Roasting · %s%%",
   "machine.impmat.reducing": "Firing · %s%%",
   "machine.impmat.ready": "%s ready. Collect with an empty hand.",
+  "machine.impmat.draft": "Bellows charged. The bloomery fires faster.",
   "machine.impmat.collected": "Batch collected.",
   "machine.impmat.unloaded": "Charge unloaded.",
   "subtitles.impmat.roaster_draft": "Roasting oven hisses",
@@ -40,15 +41,15 @@
   "machine.impmat.shaft_blocked": "Clear the space above the bloomery for its clay shaft.",
   "machine.impmat.hammer.incomplete": "The trip hammer needs both halves.",
   "machine.impmat.hammer.occupied": "The hammer already has a workpiece.",
-  "machine.impmat.hammer.loaded": "Bloom set on the anvil.",
+  "machine.impmat.hammer.loaded": "Bloom set on the anvil. Strike at the glow and click.",
   "machine.impmat.hammer.empty": "Load a copper bloom onto the hammer.",
   "machine.impmat.hammer.collected": "Workpiece collected.",
   "machine.impmat.hammer.use_crank": "Use the crank at the other end.",
   "machine.impmat.hammer.needs_heat": "Light a campfire next to the anvil.",
   "machine.impmat.hammer.hot_strike": "Hot strike · %s/%s",
-  "machine.impmat.hammer.cold_strike": "Cold strike · %s/%s",
+  "machine.impmat.hammer.cold_strike": "Cold strike · Surface cracked · %s/%s",
   "machine.impmat.hammer.ready": "Grade %s copper ready. Collect with an empty hand.",
   "jei.impmat.roasting": "Optional sulfur removal: load Chalcopyrite in a Roasting Oven, add coal or charcoal, then collect Roasted Copper Dust.",
-  "jei.impmat.bloomery": "Load malachite, native copper, chalcopyrite, or roasted copper dust into a two-block Bloomery and add charcoal. Direct chalcopyrite loses 15 percentage points of purity.",
-  "jei.impmat.hammer": "Load a Copper Bloom and light a campfire beside or under the anvil. Right-click the crank four times. Strike while the bloom glows to improve the finished grade. Cold hits can lower it."
+  "jei.impmat.bloomery": "Load malachite, native copper, chalcopyrite, or roasted copper dust into a two-block Bloomery and add charcoal. Sneak-right-click with an empty hand to work the bellows and speed up firing. Direct chalcopyrite loses 15 percentage points of purity.",
+  "jei.impmat.hammer": "Load a Copper Bloom and light a campfire beside or under the anvil. Right-click the crank four times. Wait for the click and glow before each strike to improve the finished grade. Cold hits can lower it."
 }

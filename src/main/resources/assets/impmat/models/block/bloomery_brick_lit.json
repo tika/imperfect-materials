@@ -5,7 +5,10 @@
     "clay": "impmat:block/furnace_clay",
     "clay_dark": "impmat:block/furnace_clay_dark",
     "copper": "impmat:block/furnace_copper",
-    "embers": "impmat:block/furnace_embers"
+    "embers": "impmat:block/furnace_embers",
+    "cast": "impmat:block/workshop_cast_iron",
+    "edge": "impmat:block/workshop_iron_edge",
+    "leather": "impmat:block/workshop_bellows"
   },
   "elements": [
     {"from": [1, 0, 1], "to": [15, 2, 15], "faces": {"north": {"texture": "#clay_dark", "uv": [1, 7, 15, 9]}, "south": {"texture": "#clay_dark", "uv": [1, 7, 15, 9]}, "west": {"texture": "#clay_dark", "uv": [1, 7, 15, 9]}, "east": {"texture": "#clay_dark", "uv": [1, 7, 15, 9]}, "up": {"texture": "#clay_dark", "uv": [1, 1, 15, 15]}, "down": {"texture": "#clay_dark", "uv": [1, 1, 15, 15]}}},
@@ -19,6 +22,10 @@
     {"from": [5, 2, 1], "to": [11, 3, 4], "faces": {"north": {"texture": "#clay_dark", "uv": [5, 7, 11, 8]}, "south": {"texture": "#clay_dark", "uv": [5, 7, 11, 8]}, "west": {"texture": "#clay_dark", "uv": [6, 7, 9, 8]}, "east": {"texture": "#clay_dark", "uv": [6, 7, 9, 8]}, "up": {"texture": "#clay_dark", "uv": [5, 6, 11, 9]}, "down": {"texture": "#clay_dark", "uv": [5, 6, 11, 9]}}},
     {"from": [3, 3, 0.5], "to": [5, 6, 2], "faces": {"north": {"texture": "#clay", "uv": [7, 6, 9, 9]}, "south": {"texture": "#clay", "uv": [7, 6, 9, 9]}, "west": {"texture": "#clay", "uv": [7.0, 6, 8.5, 9]}, "east": {"texture": "#clay", "uv": [7.0, 6, 8.5, 9]}, "up": {"texture": "#clay", "uv": [7, 7.0, 9, 8.5]}, "down": {"texture": "#clay", "uv": [7, 7.0, 9, 8.5]}}},
     {"from": [11, 3, 0.5], "to": [13, 6, 2], "faces": {"north": {"texture": "#clay", "uv": [7, 6, 9, 9]}, "south": {"texture": "#clay", "uv": [7, 6, 9, 9]}, "west": {"texture": "#clay", "uv": [7.0, 6, 8.5, 9]}, "east": {"texture": "#clay", "uv": [7.0, 6, 8.5, 9]}, "up": {"texture": "#clay", "uv": [7, 7.0, 9, 8.5]}, "down": {"texture": "#clay", "uv": [7, 7.0, 9, 8.5]}}},
-    {"from": [12, 5, 1], "to": [14, 7, 2], "faces": {"north": {"texture": "#copper", "uv": [7, 7, 9, 9]}, "south": {"texture": "#copper", "uv": [7, 7, 9, 9]}, "west": {"texture": "#copper", "uv": [7, 7, 8, 9]}, "east": {"texture": "#copper", "uv": [7, 7, 8, 9]}, "up": {"texture": "#copper", "uv": [7, 7, 9, 8]}, "down": {"texture": "#copper", "uv": [7, 7, 9, 8]}}}
+    {"from": [12, 5, 1], "to": [14, 7, 2], "faces": {"north": {"texture": "#copper", "uv": [7, 7, 9, 9]}, "south": {"texture": "#copper", "uv": [7, 7, 9, 9]}, "west": {"texture": "#copper", "uv": [7, 7, 8, 9]}, "east": {"texture": "#copper", "uv": [7, 7, 8, 9]}, "up": {"texture": "#copper", "uv": [7, 7, 9, 8]}, "down": {"texture": "#copper", "uv": [7, 7, 9, 8]}}},
+    {"from": [11, 1, 1], "to": [15, 2, 6], "faces": {"north": {"texture": "#cast", "uv": [0, 0, 4, 1]}, "south": {"texture": "#cast", "uv": [0, 0, 4, 1]}, "west": {"texture": "#cast", "uv": [0, 0, 5, 1]}, "east": {"texture": "#cast", "uv": [0, 0, 5, 1]}, "up": {"texture": "#cast", "uv": [0, 0, 4, 5]}, "down": {"texture": "#cast", "uv": [0, 0, 4, 5]}}},
+    {"from": [11, 2, 1], "to": [15, 4, 6], "faces": {"north": {"texture": "#leather", "uv": [0, 0, 4, 2]}, "south": {"texture": "#leather", "uv": [0, 0, 4, 2]}, "west": {"texture": "#leather", "uv": [0, 0, 5, 2]}, "east": {"texture": "#leather", "uv": [0, 0, 5, 2]}, "up": {"texture": "#leather", "uv": [0, 0, 4, 5]}, "down": {"texture": "#leather", "uv": [0, 0, 4, 5]}}},
+    {"from": [11, 4, 1], "to": [15, 5, 6], "faces": {"north": {"texture": "#edge", "uv": [0, 0, 4, 1]}, "south": {"texture": "#edge", "uv": [0, 0, 4, 1]}, "west": {"texture": "#edge", "uv": [0, 0, 5, 1]}, "east": {"texture": "#edge", "uv": [0, 0, 5, 1]}, "up": {"texture": "#edge", "uv": [0, 0, 4, 5]}, "down": {"texture": "#edge", "uv": [0, 0, 4, 5]}}},
+    {"from": [12, 5, 1], "to": [14, 6, 4], "faces": {"north": {"texture": "#copper", "uv": [0, 0, 2, 1]}, "south": {"texture": "#copper", "uv": [0, 0, 2, 1]}, "west": {"texture": "#copper", "uv": [0, 0, 3, 1]}, "east": {"texture": "#copper", "uv": [0, 0, 3, 1]}, "up": {"texture": "#copper", "uv": [0, 0, 2, 3]}, "down": {"texture": "#copper", "uv": [0, 0, 2, 3]}}}
   ]
 }

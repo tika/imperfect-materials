@@ -21,10 +21,12 @@ import net.minecraft.world.level.storage.ValueOutput;
 public final class CopperFurnaceEntity extends BlockEntity {
     private static final int ROAST_TICKS = 200;
     private static final int BLOOM_TICKS = 320;
+    private static final int DRAFT_TICKS = 50;
 
     private ItemStack charge = ItemStack.EMPTY;
     private ItemStack output = ItemStack.EMPTY;
     private int remainingTicks;
+    private int draftTicks;
 
     public CopperFurnaceEntity(BlockPos pos, BlockState state) {
         super(ImperfectMaterials.COPPER_FURNACE.get(), pos, state);
@@ -79,6 +81,16 @@ public final class CopperFurnaceEntity extends BlockEntity {
             output = ItemStack.EMPTY;
             setChanged();
             player.sendOverlayMessage(Component.translatable("machine.impmat.collected"));
+        } else if (player.isShiftKeyDown() && remainingTicks > 0 && !CopperFurnaceBlock.isRoaster(state)) {
+            if (draftTicks == 0 && level instanceof ServerLevel server) {
+                draftTicks = DRAFT_TICKS;
+                setChanged();
+                server.playSound(null, worldPosition, ImperfectMaterials.BLOOMERY_DRAFT.get(),
+                        SoundSource.BLOCKS, 0.8F, 1.2F);
+                server.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, worldPosition.getX() + 0.5,
+                        worldPosition.getY() + 2.04, worldPosition.getZ() + 0.5, 3, 0.1, 0.05, 0.1, 0.04);
+            }
+            player.sendOverlayMessage(Component.translatable("machine.impmat.draft"));
         } else if (player.isShiftKeyDown() && remainingTicks == 0 && !charge.isEmpty()) {
             player.getInventory().placeItemBackInInventory(charge, Prediction.SERVER_ONLY);
             charge = ItemStack.EMPTY;
@@ -115,9 +127,12 @@ public final class CopperFurnaceEntity extends BlockEntity {
         if (!((CopperFurnaceBlock) state.getBlock()).hasExtension(server, pos, state)) {
             return;
         }
-        remainingTicks--;
+        int work = draftTicks > 0 && !CopperFurnaceBlock.isRoaster(state) ? 2 : 1;
+        if (draftTicks > 0) draftTicks--;
+        remainingTicks = Math.max(0, remainingTicks - work);
         if (remainingTicks == 0) {
             output = processCharge(state);
+            draftTicks = 0;
             charge = ItemStack.EMPTY;
             server.setBlock(pos, state.setValue(CopperFurnaceBlock.LIT, false), Block.UPDATE_ALL);
             server.playSound(null, pos, ImperfectMaterials.BATCH_READY.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
@@ -163,6 +178,7 @@ public final class CopperFurnaceEntity extends BlockEntity {
         data.store("charge", ItemStack.OPTIONAL_CODEC, charge);
         data.store("output", ItemStack.OPTIONAL_CODEC, output);
         data.putInt("remaining_ticks", remainingTicks);
+        data.putInt("draft_ticks", draftTicks);
     }
 
     @Override
@@ -172,6 +188,7 @@ public final class CopperFurnaceEntity extends BlockEntity {
         output = data.read("output", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         remainingTicks = charge.isEmpty() || !output.isEmpty() ? 0
                 : Math.clamp(data.getIntOr("remaining_ticks", 0), 0, duration(getBlockState()));
+        draftTicks = remainingTicks > 0 ? Math.clamp(data.getIntOr("draft_ticks", 0), 0, DRAFT_TICKS) : 0;
     }
 
     @Override

@@ -6,13 +6,16 @@
     "copper": "impmat:block/furnace_copper",
     "patina": "impmat:block/furnace_patina",
     "steel": "impmat:block/hammer_steel",
-    "stone": "impmat:block/hammer_stone"
+    "stone": "impmat:block/hammer_stone",
+    "cast": "impmat:block/workshop_cast_iron",
+    "edge": "impmat:block/workshop_iron_edge",
+    "leather": "impmat:block/workshop_bellows"
   },
   "elements": [
     {"from": [1, 0, 1], "to": [15, 3, 16], "faces": {"north": {"texture": "#stone", "uv": [1, 6, 15, 9]}, "south": {"texture": "#stone", "uv": [1, 6, 15, 9]}, "west": {"texture": "#stone", "uv": [0, 6, 15, 9]}, "east": {"texture": "#stone", "uv": [0, 6, 15, 9]}, "up": {"texture": "#stone", "uv": [1, 0, 15, 15]}, "down": {"texture": "#stone", "uv": [1, 0, 15, 15]}}},
-    {"from": [3, 3, 8], "to": [6, 13, 14], "faces": {"north": {"texture": "#steel", "uv": [6, 3, 9, 13]}, "south": {"texture": "#steel", "uv": [6, 3, 9, 13]}, "west": {"texture": "#steel", "uv": [5, 3, 11, 13]}, "east": {"texture": "#steel", "uv": [5, 3, 11, 13]}, "up": {"texture": "#steel", "uv": [6, 5, 9, 11]}, "down": {"texture": "#steel", "uv": [6, 5, 9, 11]}}},
-    {"from": [10, 3, 8], "to": [13, 13, 14], "faces": {"north": {"texture": "#steel", "uv": [6, 3, 9, 13]}, "south": {"texture": "#steel", "uv": [6, 3, 9, 13]}, "west": {"texture": "#steel", "uv": [5, 3, 11, 13]}, "east": {"texture": "#steel", "uv": [5, 3, 11, 13]}, "up": {"texture": "#steel", "uv": [6, 5, 9, 11]}, "down": {"texture": "#steel", "uv": [6, 5, 9, 11]}}},
-    {"from": [3, 12, 9], "to": [13, 15, 13], "faces": {"north": {"texture": "#steel", "uv": [3, 6, 13, 9]}, "south": {"texture": "#steel", "uv": [3, 6, 13, 9]}, "west": {"texture": "#steel", "uv": [6, 6, 10, 9]}, "east": {"texture": "#steel", "uv": [6, 6, 10, 9]}, "up": {"texture": "#steel", "uv": [3, 6, 13, 10]}, "down": {"texture": "#steel", "uv": [3, 6, 13, 10]}}},
+    {"from": [3, 3, 8], "to": [6, 13, 14], "faces": {"north": {"texture": "#cast", "uv": [6, 3, 9, 13]}, "south": {"texture": "#cast", "uv": [6, 3, 9, 13]}, "west": {"texture": "#cast", "uv": [5, 3, 11, 13]}, "east": {"texture": "#cast", "uv": [5, 3, 11, 13]}, "up": {"texture": "#cast", "uv": [6, 5, 9, 11]}, "down": {"texture": "#cast", "uv": [6, 5, 9, 11]}}},
+    {"from": [10, 3, 8], "to": [13, 13, 14], "faces": {"north": {"texture": "#cast", "uv": [6, 3, 9, 13]}, "south": {"texture": "#cast", "uv": [6, 3, 9, 13]}, "west": {"texture": "#cast", "uv": [5, 3, 11, 13]}, "east": {"texture": "#cast", "uv": [5, 3, 11, 13]}, "up": {"texture": "#cast", "uv": [6, 5, 9, 11]}, "down": {"texture": "#cast", "uv": [6, 5, 9, 11]}}},
+    {"from": [3, 12, 9], "to": [13, 15, 13], "faces": {"north": {"texture": "#edge", "uv": [3, 6, 13, 9]}, "south": {"texture": "#edge", "uv": [3, 6, 13, 9]}, "west": {"texture": "#edge", "uv": [6, 6, 10, 9]}, "east": {"texture": "#edge", "uv": [6, 6, 10, 9]}, "up": {"texture": "#edge", "uv": [3, 6, 13, 10]}, "down": {"texture": "#edge", "uv": [3, 6, 13, 10]}}},
     {"from": [2, 8, 10], "to": [14, 11, 13], "faces": {"north": {"texture": "#copper", "uv": [2, 6, 14, 9]}, "south": {"texture": "#copper", "uv": [2, 6, 14, 9]}, "west": {"texture": "#copper", "uv": [6, 6, 9, 9]}, "east": {"texture": "#copper", "uv": [6, 6, 9, 9]}, "up": {"texture": "#copper", "uv": [2, 6, 14, 9]}, "down": {"texture": "#copper", "uv": [2, 6, 14, 9]}}},
     {"from": [1, 5, 9], "to": [3, 12, 15], "faces": {"north": {"texture": "#patina", "uv": [7, 4, 9, 11]}, "south": {"texture": "#patina", "uv": [7, 4, 9, 11]}, "west": {"texture": "#patina", "uv": [5, 4, 11, 11]}, "east": {"texture": "#patina", "uv": [5, 4, 11, 11]}, "up": {"texture": "#patina", "uv": [7, 5, 9, 11]}, "down": {"texture": "#patina", "uv": [7, 5, 9, 11]}}},
     {"from": [0.5, 5, 5], "to": [2, 7, 10], "faces": {"north": {"texture": "#copper", "uv": [7.0, 7, 8.5, 9]}, "south": {"texture": "#copper", "uv": [7.0, 7, 8.5, 9]}, "west": {"texture": "#copper", "uv": [5, 7, 10, 9]}, "east": {"texture": "#copper", "uv": [5, 7, 10, 9]}, "up": {"texture": "#copper", "uv": [7.0, 5, 8.5, 10]}, "down": {"texture": "#copper", "uv": [7.0, 5, 8.5, 10]}}},
