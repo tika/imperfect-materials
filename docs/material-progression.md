@@ -1,6 +1,6 @@
 # From ore vein to cleanroom
 
-The player starts by looking for a good piece of rock. They end by making reliable material from ordinary feed and using it to build equipment that can see and control things they previously judged by eye. Each stage should give the player a tool that changes how they play the previous one.
+The player starts by looking for a good piece of rock. They end by making reliable material from ordinary feed and using it to build equipment that can see and control things they previously judged by eye. Each stage should give the player a tool that changes how they play the previous one. The [workshop roadmap](workshop-roadmap.md) describes the first playable milestone with a water-powered hammer and a rubber tree.
 
 ## Give the vein a shape
 
@@ -26,7 +26,7 @@ Malachite, chalcopyrite, and native copper already give the workshop enough diff
 
 A blend sorts out an off-spec batch by dilution. Copper and impurities stay in the mass balance. For example, 3 equal mass units at 97.0% copper plus 1 at 99.9% give 4 units at 97.725%. Repeated remelting cannot exceed the cleanest input in a pure blending step. Refining can improve composition by separating impurities into another stream. Once the player has a refinery, they can choose between spending good metal to blend a batch quickly and spending machine time to recover cleaner copper.
 
-Keep exact batch composition in silos and in a crucible’s molten contents. Show the current mass, composition, and projected result in the charge screen. Keep finished crafting stacks practical by grouping by material and grade. Decide how a grade-only ingot converts to a conservative nominal composition for remelting, and use an explicit conversion with no purity gain from repeated casting. Later, track named impurities only where they change a process choice. Copper recycling includes both composition adjustment after remelting and electrorefining for more contaminated feed. [Copper Development Association recycling overview](https://archive.copper.org/environment/lifecycle/ukrecyc.php)
+The first crucible takes one metal and standard ingot-sized units. Give it a charge slot, a preview such as `4 copper ingots · B`, and one pour action. Each added ingot updates the preview. Players can remove an input before committing. Use a representative composition for grade-only inputs, and keep the exact blend on the molten batch. Grade-only conversion on casting must never upgrade purity through repeated cycling. Exact percentages can be optional on inspection. Save multi-metal recipes, explicit impurity panels, mass entry, and silo logistics for later. Real copper recycling includes composition adjustment after remelting and electrorefining for more contaminated feed. [Copper Development Association recycling overview](https://archive.copper.org/environment/lifecycle/ukrecyc.php)
 
 ### Three processes worth experimenting with
 
@@ -42,7 +42,7 @@ Show the progression on the machine. The early workshop has clay, soot, and expo
 
 Add-ons should be able to consume the same material components and common tags. Give data packs a way to declare process inputs, supported material forms, and output specs once the first copper chain exercises those contracts. Good extension hooks include alloy chemistry and heat treatment, precision optics and coatings, and high-voltage machinery. Build them on shared measurements such as composition, temperature, and part condition. A recipe can ask for the particular property that matters to it.
 
-## First playable test
+## Tests for the later electrical milestone
 
 1. Mine two adjacent pockets from a vanilla copper vein. Verify that stacks are easy to tell apart and that the result repeats for the same world seed and location.
 2. Run equal masses through the existing copper workshop and compare recovered copper. Split one sulfide sample between direct firing and roasting to produce two wire batches for identical lamps.

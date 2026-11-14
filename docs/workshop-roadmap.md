@@ -20,19 +20,33 @@ Keep a normal batch legible from the front of the machine. Use one accent at the
 
 When the player needs a screen, use vanilla-sized slots and an input → process → output layout. Lead with the current state and the immediate reason a batch stopped. Reveal composition, temperature, and settings on hover or in an inspection panel. Sample states are `Needs charcoal`, `Shaft blocked`, and `Ready to collect`. Keep recipes and alternate routes in JEI. A future Jade overlay can expose the same short state at the crosshair.
 
-## Progression after the workshop
+## From a hand crank to an ironworks
 
-| Order | Material and process | Machine or station | Playable choice and payoff |
-| --- | --- | --- | --- |
-| 1 | Found copper → bloom → copper ingot, plate, rod, or wire | Deposit sampling, existing workshop, drawbench | Mineral form determines preparation. Add a visible sample source and a cheap assay before adding more ores. Draw thinner wire with more passes. Stop early when a thicker conductor is enough, or anneal between passes for demanding work. |
-| 2 | Copper wire + charcoal or mechanical power → first lighting circuit | Small generator, lamp, replaceable fuse | Wire length and current matter. Hold the load constant and compare otherwise identical short runs. A weak circuit flickers or trips a fuse under load. A stable circuit lights a workshop reliably. This is the first full survival milestone. |
-| 3 | Clay and crushed refractory → kiln ware and crucibles | Kiln, then crucible and casting bench | Thick ware benefits from a gentler heat schedule. Run a faster batch with a risk of thermal shock, or match the firing profile to the ware. Earn vessels that withstand more demanding melt cycles. |
-| 4 | Measured copper melts → blended charge → cast plate or wire stock | Heated tank and sampler, then casting bench | Mix by mass to hit a target composition on the readout. Spend clean copper to salvage a borderline batch, or save it for contact material. Control the pour and cooling enough to avoid common casting defects. |
-| 5 | Hematite and selected iron ores → wrought iron → steel | Iron hearth, hammer dies, carburizing furnace | Wrought iron unlocks stronger tooling. For steel, carbon content targets a useful band for the intended part. Let the player choose heat treatment to trade toughness for hardness. Test the result with a drill tip or hammer die. |
-| 6 | Polymer feedstock → insulation, seals, and housings | Mixer and extruder | Choose insulation for hot cables or flexibility. Mix, extrude, and reuse thermoplastic offcuts. Save permanent cures for parts that benefit from them. |
-| 7 | High-purity silicon → wafers → doped components | Crystal growth chamber, slicer, inspection bench | Balance throughput against stability. Inspect where flaws land on a small wafer map, then cut around them or use the wafer for a less demanding sensor. Good wafers unlock process sensors and automated control. |
+Here the workshop means the player's own bloomery, campfire, and trip hammer. It can be three machines outdoors. The roasting oven is the optional route for sulfur-rich copper ore. The first thing the player automates should be a job they have already done by hand.
 
-Start iron after the first simple copper circuit makes grades matter. Introduce ceramics early enough to support melting, then build the tank and automated heat controls once there is a batch worth protecting. Treat semiconductor work and speculative endgame machines as later tiers.
+| Stage | What the player builds | What it changes |
+| --- | --- | --- |
+| Hand forge | Use vanilla iron for the first tools and the current copper route for the first worked metal. Add a reusable mold and a clay crucible when a batch is worth pouring. | Hand tools make individual parts. Cast a pump housing to get a complex shape or work a bar for something that takes a hammer blow. |
+| Water-powered forge | Place a waterwheel beside flowing water and fit a cam drive to the existing trip hammer. The cam drives the strokes and the player supplies the hot workpiece. | The player can batch work at the same station and can see what the wheel is powering. Begin with one directly attached drive. Shafts and belts can follow when there are multiple machines worth driving. |
+| Small mill | Add visible rollers with a replaceable die. Start with one flat stock output that goes into an actual machine. Add round or drawing tools as downstream recipes need them. | The player can feed stock and see a strip come out. A cold bar or an overly tight gap stalls the rollers and can be backed out. This is an upgrade in consistency and throughput. |
+| Foundry | Use the kiln for refractory lining, then build a larger furnace and a casting bed. Start with copper casting at scale or an iron casting for mill frames. Make a larger version of a part the player has already used. | A tap hole and channels give the player a reason to lay out a casting floor. Cast iron is useful for housings and frames. Steel tooling can follow when wear or impact makes the distinction matter. |
+| Industrial line | Feed a heated holding vessel into a casting station and have the mill take its output. A forced-air furnace makes bigger heats practical. Add copper electrorefining when fine wire or contacts create a demand for consistently clean copper. | Running a line requires keeping feed, heat, and drive steady. Scale comes from connecting familiar operations. Industrious players can set up sampling, temperature control, and local stops before electronics automate them. |
+
+The Saugus ironworks is a useful model. A water-powered trip hammer consolidates hot iron, and a separate mill rolls heated bars into flats. A full modern steel route eventually needs a steelmaking step after the blast furnace because the furnace produces high-carbon iron. The early game can pair cast frames and worked tools with distinct uses and defer the converter. [Saugus forge](https://www.nps.gov/places/forge.htm), [Saugus rolling and slitting mill](https://home.nps.gov/places/mill.htm), [worldsteel process diagram](https://worldsteel.org/wp-content/uploads/steelmaking-process.pdf?x65430=)
+
+A short lamp circuit can be a later electrical test bench. Build it when the player has a generator and enough wire to compare two runs. The first powered upgrade is a waterwheel on the existing hammer, so the player can get to an ironworks through mechanical power.
+
+## A rubber tree with a job
+
+Add a rubber tree inspired by *Hevea brasiliensis* in warm, wet biomes. Give it a tall pale trunk and a light canopy, with a diagonal cut and a visibly filling cup on a tapped trunk. The player fits a tap, collects the latex, and comes back after it refills. A sapling lets them bring the supply home, and the prototype can reuse ordinary wood recipes while the tree earns its place through tapping. A test world should include a local sapling so the process can be evaluated independently of exploration.
+
+Use a heated mold at the bench to turn latex into one rubber part, initially a **gasket for a water pump**. Let the player see water leak at the pump until the gasket is fitted. The pump can feed a mill cooling loop or move water back up to a service tank using a separate drive. The waterwheel continues to depend on an external water supply. A reinforced drive belt is a follow-up if remote drive is useful, and cable jackets are a follow-up when electrical machines arrive. This gives the tree a purpose before the player has a generator.
+
+Real rubber preparation can involve coagulating latex, rolling it into sheets, and drying it. Vulcanization is a separate curing operation. The first recipe compresses preparation and curing into one bench operation. Natural rubber is an elastomer. For rigid plastic, a later hot press could cure a Bakelite-style phenolic resin into electrical terminal blocks or switch housings. An even later thermoplastic line can extrude cable jackets and remelt clean production offcuts. Keep these as routes to useful parts, with distinct properties and feedstocks. [Rubber Research Institute of Sri Lanka on rubber sheet production](https://www.rrisl.gov.lk/subState_s.php?id=17), [ACS on Bakelite](https://www.acs.org/education/whatischemistry/landmarks/bakelite.html), [ACS research on recyclable thermoplastic cable insulation](https://pubs.acs.org/doi/10.1021/acsapm.0c00320)
+
+## First playable milestone
+
+Hand-crank one hot bloom, then connect the waterwheel and run another through the same hammer. Tap one rubber tree and make the gasket for the first pump. Test whether a player can tell where to put the bloom, what drives the hammer, and where the pump is leaking from the models and sounds. Furnace automation, the lamp circuit, and eventually wafer fabrication can build on the parts and controls this introduces.
 
 ## Rules for prototypes
 
@@ -42,4 +56,4 @@ Start iron after the first simple copper circuit makes grades matter. Introduce 
 - **Track the property that actually changed.** Store chemistry, temperature, and condition independently as the simulation grows. Label a gameplay simplification when it compresses several metallurgical steps into one.
 - **Test contrast with matched samples.** Use the same feedstock and compare direct versus roasted, cold versus hot, then thin versus thick wire under the same load. Observe the machine, the GUI, and the resulting item.
 
-The short-term target is the first reliable lamp. Test whether a player can explain why the first wire failed and improve it on a second attempt. This gives every upstream machine a reason to exist.
+Once electrical power arrives, test whether a player can explain why the first wire failed and improve it on a second attempt.
