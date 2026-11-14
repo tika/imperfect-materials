@@ -1,7 +1,9 @@
 package me.swpie.impat;
 
+import me.swpie.impat.foundation.ModDataComponents;
 import me.swpie.impat.foundation.item.GradeStacks;
 import net.minecraft.client.Minecraft;
+import net.neoforged.neoforge.client.IItemDecorator;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
@@ -26,9 +28,10 @@ public class ImperfectMaterialsClient {
 
     @SubscribeEvent
     static void registerItemDecorations(RegisterItemDecorationsEvent event) {
-        event.register(ImperfectMaterials.COPPER_INGOT.get(), (graphics, font, stack, x, y) -> {
+        IItemDecorator gradeDecorator = (graphics, font, stack, x, y) -> {
             Minecraft minecraft = Minecraft.getInstance();
-            if (minecraft.gui.screen() == null || !minecraft.hasShiftDown()) {
+            if (minecraft.gui.screen() == null || !minecraft.hasShiftDown()
+                    || (!stack.is(ImperfectMaterials.COPPER_INGOT.get()) && !stack.has(ModDataComponents.GRADE.get()))) {
                 return false;
             }
 
@@ -39,7 +42,11 @@ public class ImperfectMaterialsClient {
             graphics.text(font, GradeStacks.getGrade(stack).name(), 0, 0, 0xFFFFFFFF);
             graphics.pose().popMatrix();
             return false;
-        });
+        };
+        event.register(ImperfectMaterials.COPPER_INGOT.get(), gradeDecorator);
+        event.register(ImperfectMaterials.RAW_MALACHITE.get(), gradeDecorator);
+        event.register(ImperfectMaterials.RAW_CHALCOPYRITE.get(), gradeDecorator);
+        event.register(ImperfectMaterials.RAW_NATIVE_COPPER.get(), gradeDecorator);
     }
 
     @SubscribeEvent

@@ -1,6 +1,15 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "impmat:item/raw_malachite"
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "impmat:grade",
+    "fallback": {"type": "minecraft:model", "model": "impmat:item/raw_malachite"},
+    "cases": [
+      {"when": "d", "model": {"type": "minecraft:model", "model": "impmat:item/raw_malachite_d"}},
+      {"when": "c", "model": {"type": "minecraft:model", "model": "impmat:item/raw_malachite_c"}},
+      {"when": "b", "model": {"type": "minecraft:model", "model": "impmat:item/raw_malachite"}},
+      {"when": "a", "model": {"type": "minecraft:model", "model": "impmat:item/raw_malachite_a"}},
+      {"when": "s", "model": {"type": "minecraft:model", "model": "impmat:item/raw_malachite_s"}}
+    ]
   }
 }

@@ -8,12 +8,15 @@ import me.swpie.impat.foundation.block.TripHammerBlock;
 import me.swpie.impat.foundation.block.TripHammerEntity;
 import me.swpie.impat.foundation.item.GradeStacks;
 import me.swpie.impat.foundation.item.GradedItem;
+import me.swpie.impat.foundation.loot.CopperOreLoot;
+import me.swpie.impat.foundation.loot.PlacedCopperOre;
 import me.swpie.impat.foundation.utils.MaterialGrade;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.*;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -30,12 +33,14 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
 @Mod(ImperfectMaterials.MODID)
@@ -54,6 +59,12 @@ public class ImperfectMaterials {
     private static final DeferredHolder<SoundEvent, SoundEvent> ASSAY_TAP = SOUNDS.register(
             "block.assay_block.tap", SoundEvent::createVariableRangeEvent
     );
+
+    private static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> LOOT_MODIFIERS =
+            DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MODID);
+
+    private static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<CopperOreLoot>> COPPER_SAMPLES =
+            LOOT_MODIFIERS.register("copper_samples", () -> CopperOreLoot.CODEC);
 
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
@@ -123,9 +134,13 @@ public class ImperfectMaterials {
                 output.accept(ROASTING_OVEN_ITEM.get());
                 output.accept(BLOOMERY_ITEM.get());
                 output.accept(TRIP_HAMMER_ITEM.get());
-                output.accept(RAW_MALACHITE.get());
-                output.accept(RAW_CHALCOPYRITE.get());
-                output.accept(RAW_NATIVE_COPPER.get());
+                for (Item mineral : new Item[] {RAW_MALACHITE.get(), RAW_CHALCOPYRITE.get(), RAW_NATIVE_COPPER.get()}) {
+                    for (MaterialGrade grade : MaterialGrade.values()) {
+                        ItemStack sample = new ItemStack(mineral);
+                        sample.set(ModDataComponents.GRADE.get(), grade);
+                        output.accept(sample);
+                    }
+                }
                 output.accept(ROASTED_COPPER_DUST.get());
                 ItemStack bloom = new ItemStack(COPPER_BLOOM.get());
                 bloom.set(ModDataComponents.PURITY.get(), 0.912F);
@@ -147,6 +162,8 @@ public class ImperfectMaterials {
         SOUNDS.register(modEventBus);
         BLOCKS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
+        LOOT_MODIFIERS.register(modEventBus);
+        PlacedCopperOre.register(modEventBus);
         // Register the Deferred Register to the mod event bus so items get registered
         ITEMS.register(modEventBus);
         // Register the Deferred Register to the mod event bus so tabs get registered

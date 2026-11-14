@@ -15,6 +15,10 @@ Use JDK 25 and the checked-in Gradle wrapper.
 
 The mod JAR is in `build/libs`. In the dev client, create a Creative world with commands enabled and use `/give @s impmat:example_block` or open the Imperfect Materials tab.
 
+## Find graded copper
+
+Mine vanilla copper ore or deepslate copper ore to get a graded mineral sample alongside the usual raw copper. Adjacent blocks tend to give similar samples. Hold Shift in an inventory to see the ore grade, or compare the specimens in the Imperfect Materials creative tab. Bring the samples to the bloomery for processing.
+
 ## Run the copper machines
 
 The machines are in the Imperfect Materials creative tab and have shaped crafting recipes. JEI is installed in the Gradle dev client. Search by machine name, press **R** to see how to craft it, and open the information tab for the processing steps.
