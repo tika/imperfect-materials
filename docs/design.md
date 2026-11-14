@@ -56,6 +56,8 @@ The first copper loop is ore → bloomery → trip hammer. Players may fire chal
 
 The trip hammer turns a visible bloom into an ingot in four crank strikes. A lit campfire beside or below the anvil enables the timing cycle. Hot strikes contribute positively to the finished grade and cold strikes contribute negatively. The sign of the total changes the output by up to one grade. This models usable finishing quality rather than a change in chemical composition. Nominal bloom purities for unmeasured malachite, native copper, and roasted dust are 55%, 98%, and 88%.
 
+See the [mod design references](mod-design-references.md) for machine faces, in-world feedback, and GUI conventions.
+
 ## Mod compatibility
 
 Keep ordinary Minecraft materials visually familiar. Graded copper keeps its own item ID and can participate in recipes that use the shared `c:ingots/copper` tag. A recipe that explicitly asks for `minecraft:copper_ingot` needs a dedicated integration. Grade-sensitive machines should read the grade component explicitly. Define how ungraded input maps to a grade at each machine boundary before implementing generic imports. Treat an ore-drop replacement as a compatibility decision and preserve access to normal raw copper when introducing variants.
