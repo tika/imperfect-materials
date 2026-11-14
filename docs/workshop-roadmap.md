@@ -2,6 +2,8 @@
 
 The core loop is **read the material, make a process choice, then verify the result**. Start with clay, charcoal, and tools the player can operate by hand. Later machines should give the player a way to reproduce a successful batch and increase throughput. Keep one cheap route to a usable product so experimenting with quality feels optional until the player chooses a job that demands it.
 
+See [From ore vein to cleanroom](material-progression.md) for graded ore drops, blending, refining, and the proposed fabrication loop.
+
 ## First playable workshop
 
 | Machine | What the player sees and does | Why it belongs |
