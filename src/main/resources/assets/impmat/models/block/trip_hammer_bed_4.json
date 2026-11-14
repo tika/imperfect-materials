@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "impmat:block/hammer_steel",
+    "beam": "impmat:block/hammer_beam",
+    "bloom_hot": "impmat:block/hammer_bloom_hot",
+    "steel": "impmat:block/hammer_steel",
+    "stone": "impmat:block/hammer_stone"
+  },
+  "elements": [
+    {"from": [1, 0, 0], "to": [15, 3, 15], "faces": {"north": {"texture": "#stone", "uv": [1, 6, 15, 9]}, "south": {"texture": "#stone", "uv": [1, 6, 15, 9]}, "west": {"texture": "#stone", "uv": [0, 6, 15, 9]}, "east": {"texture": "#stone", "uv": [0, 6, 15, 9]}, "up": {"texture": "#stone", "uv": [1, 0, 15, 15]}, "down": {"texture": "#stone", "uv": [1, 0, 15, 15]}}},
+    {"from": [5, 3, 5], "to": [11, 8, 11], "faces": {"north": {"texture": "#steel", "uv": [5, 5, 11, 10]}, "south": {"texture": "#steel", "uv": [5, 5, 11, 10]}, "west": {"texture": "#steel", "uv": [5, 5, 11, 10]}, "east": {"texture": "#steel", "uv": [5, 5, 11, 10]}, "up": {"texture": "#steel", "uv": [5, 5, 11, 11]}, "down": {"texture": "#steel", "uv": [5, 5, 11, 11]}}},
+    {"from": [3, 8, 4], "to": [13, 10, 12], "faces": {"north": {"texture": "#steel", "uv": [3, 7, 13, 9]}, "south": {"texture": "#steel", "uv": [3, 7, 13, 9]}, "west": {"texture": "#steel", "uv": [4, 7, 12, 9]}, "east": {"texture": "#steel", "uv": [4, 7, 12, 9]}, "up": {"texture": "#steel", "uv": [3, 4, 13, 12]}, "down": {"texture": "#steel", "uv": [3, 4, 13, 12]}}},
+    {"from": [6, 9, 0], "to": [10, 12, 9], "faces": {"north": {"texture": "#beam", "uv": [6, 6, 10, 9]}, "south": {"texture": "#beam", "uv": [6, 6, 10, 9]}, "west": {"texture": "#beam", "uv": [3, 6, 12, 9]}, "east": {"texture": "#beam", "uv": [3, 6, 12, 9]}, "up": {"texture": "#beam", "uv": [6, 3, 10, 12]}, "down": {"texture": "#beam", "uv": [6, 3, 10, 12]}}},
+    {"from": [5, 11, 5], "to": [11, 14, 11], "faces": {"north": {"texture": "#steel", "uv": [5, 6, 11, 9]}, "south": {"texture": "#steel", "uv": [5, 6, 11, 9]}, "west": {"texture": "#steel", "uv": [5, 6, 11, 9]}, "east": {"texture": "#steel", "uv": [5, 6, 11, 9]}, "up": {"texture": "#steel", "uv": [5, 5, 11, 11]}, "down": {"texture": "#steel", "uv": [5, 5, 11, 11]}}},
+    {"from": [5, 10, 6], "to": [11, 11, 10], "faces": {"north": {"texture": "#bloom_hot", "uv": [5, 7, 11, 8]}, "south": {"texture": "#bloom_hot", "uv": [5, 7, 11, 8]}, "west": {"texture": "#bloom_hot", "uv": [6, 7, 10, 8]}, "east": {"texture": "#bloom_hot", "uv": [6, 7, 10, 8]}, "up": {"texture": "#bloom_hot", "uv": [5, 6, 11, 10]}, "down": {"texture": "#bloom_hot", "uv": [5, 6, 11, 10]}}, "neoforge_data": {"light_emission": 9, "ambient_occlusion": false}},
+    {"from": [6, 11, 7], "to": [10, 12, 9], "faces": {"north": {"texture": "#bloom_hot", "uv": [6, 7, 10, 8]}, "south": {"texture": "#bloom_hot", "uv": [6, 7, 10, 8]}, "west": {"texture": "#bloom_hot", "uv": [7, 7, 9, 8]}, "east": {"texture": "#bloom_hot", "uv": [7, 7, 9, 8]}, "up": {"texture": "#bloom_hot", "uv": [6, 7, 10, 9]}, "down": {"texture": "#bloom_hot", "uv": [6, 7, 10, 9]}}, "neoforge_data": {"light_emission": 12, "ambient_occlusion": false}},
+    {"from": [8, 10, 5], "to": [10, 11, 6], "faces": {"north": {"texture": "#bloom_hot", "uv": [7, 7, 9, 8]}, "south": {"texture": "#bloom_hot", "uv": [7, 7, 9, 8]}, "west": {"texture": "#bloom_hot", "uv": [7, 7, 8, 8]}, "east": {"texture": "#bloom_hot", "uv": [7, 7, 8, 8]}, "up": {"texture": "#bloom_hot", "uv": [7, 7, 9, 8]}, "down": {"texture": "#bloom_hot", "uv": [7, 7, 9, 8]}}, "neoforge_data": {"light_emission": 7, "ambient_occlusion": false}}
+  ]
+}

@@ -36,7 +36,8 @@ public final class CopperFurnaceEntity extends BlockEntity {
         }
         return stack.is(ImperfectMaterials.ROASTED_COPPER_DUST.get())
                 || stack.is(ImperfectMaterials.RAW_MALACHITE.get())
-                || stack.is(ImperfectMaterials.RAW_NATIVE_COPPER.get());
+                || stack.is(ImperfectMaterials.RAW_NATIVE_COPPER.get())
+                || stack.is(ImperfectMaterials.RAW_CHALCOPYRITE.get());
     }
 
     static boolean isFuel(ItemStack stack, BlockState state) {
@@ -111,13 +112,16 @@ public final class CopperFurnaceEntity extends BlockEntity {
             }
             return;
         }
+        if (!((CopperFurnaceBlock) state.getBlock()).hasExtension(server, pos, state)) {
+            return;
+        }
         remainingTicks--;
         if (remainingTicks == 0) {
             output = processCharge(state);
             charge = ItemStack.EMPTY;
             server.setBlock(pos, state.setValue(CopperFurnaceBlock.LIT, false), Block.UPDATE_ALL);
             server.playSound(null, pos, ImperfectMaterials.BATCH_READY.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
-            server.sendParticles(ParticleTypes.POOF, pos.getX() + 0.5, pos.getY() + 1.03, pos.getZ() + 0.5,
+            server.sendParticles(ParticleTypes.POOF, pos.getX() + 0.5, pos.getY() + (CopperFurnaceBlock.isRoaster(state) ? 1.03 : 2.03), pos.getZ() + 0.5,
                     6, 0.14, 0.10, 0.14, 0.025);
         }
         setChanged();
@@ -133,12 +137,20 @@ public final class CopperFurnaceEntity extends BlockEntity {
             return roasted;
         }
 
-        // Nominal gameplay values for unmeasured feedstock. Carry measured batches through unchanged.
-        float nominalPurity = charge.is(ImperfectMaterials.RAW_MALACHITE.get()) ? 0.55F
-                : charge.is(ImperfectMaterials.RAW_NATIVE_COPPER.get()) ? 0.98F : 0.88F;
+        float purity = charge.getOrDefault(ModDataComponents.PURITY.get(), nominalPurity());
+        // Direct sulfide firing trades a shorter process for a lower grade.
+        if (charge.is(ImperfectMaterials.RAW_CHALCOPYRITE.get())) {
+            purity = Math.max(0.0F, purity - 0.15F);
+        }
         ItemStack bloom = new ItemStack(ImperfectMaterials.COPPER_BLOOM.get());
-        bloom.set(ModDataComponents.PURITY.get(), charge.getOrDefault(ModDataComponents.PURITY.get(), nominalPurity));
+        bloom.set(ModDataComponents.PURITY.get(), purity);
         return bloom;
+    }
+
+    private float nominalPurity() {
+        if (charge.is(ImperfectMaterials.RAW_MALACHITE.get())) return 0.55F;
+        if (charge.is(ImperfectMaterials.RAW_NATIVE_COPPER.get())) return 0.98F;
+        return 0.88F;
     }
 
     private static int duration(BlockState state) {

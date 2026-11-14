@@ -17,12 +17,13 @@ The mod JAR is in `build/libs`. In the dev client, create a Creative world with 
 
 ## Run the copper machines
 
-Both machines are in the Imperfect Materials creative tab and have shaped crafting recipes made from bricks, copper ingots, and a furnace.
+The machines are in the Imperfect Materials creative tab and have shaped crafting recipes. JEI is installed in the Gradle dev client. Search by machine name, press **R** to see how to craft it, and open the information tab for the processing steps.
 
-- **Roasting Oven** — right-click with chalcopyrite to load it, then with coal or charcoal to fire it. A batch produces roasted copper dust in about 10 seconds.
-- **Bloomery** — load roasted copper dust, malachite, or native copper and fire it with charcoal. A batch produces a copper bloom in about 16 seconds.
+- **Bloomery** — place it with a free block above the base. Load malachite, native copper, chalcopyrite, or roasted copper dust, then add charcoal. A batch produces a copper bloom in about 16 seconds.
+- **Trip Hammer** — place it with a free block behind the crank. Light a campfire beside or below the anvil, then right-click with a copper bloom to set it on the anvil. Right-click the crank four times. Wait for the bloom to glow before each strike to improve the finished grade. Cold strikes can lower it. Right-click the finished workpiece with an empty hand to collect it.
+- **Roasting Oven** — optional for chalcopyrite. Roast it with coal or charcoal for about 10 seconds before putting the dust in the bloomery. Direct firing skips that step and reduces purity by 15 percentage points in the game.
 
-Right-click with an empty hand to check progress or collect the finished batch. Sneak and right-click with an empty hand to remove a charge before firing. Batches save their progress and preserve measured purity. Unmeasured feedstock receives a nominal game value during reduction.
+On the furnaces, right-click with an empty hand to check progress or collect a batch. Sneak and right-click with an empty hand to unload a charge before firing. The hammer also lets you retrieve the workpiece with sneak and right-click.
 
 To see chemical names and formulas on raw minerals, enable **Show mineral compounds** in the Imperfect Materials config screen.
 

@@ -1,33 +1,63 @@
 {
   "variants": {
-    "facing=north,lit=false": {
+    "extension=false,facing=north,lit=false": {
       "model": "impmat:block/bloomery_brick"
     },
-    "facing=north,lit=true": {
+    "extension=false,facing=north,lit=true": {
       "model": "impmat:block/bloomery_brick_lit"
     },
-    "facing=east,lit=false": {
+    "extension=true,facing=north,lit=false": {
+      "model": "impmat:block/bloomery_shaft"
+    },
+    "extension=true,facing=north,lit=true": {
+      "model": "impmat:block/bloomery_shaft"
+    },
+    "extension=false,facing=east,lit=false": {
       "model": "impmat:block/bloomery_brick",
       "y": 90
     },
-    "facing=east,lit=true": {
+    "extension=false,facing=east,lit=true": {
       "model": "impmat:block/bloomery_brick_lit",
       "y": 90
     },
-    "facing=south,lit=false": {
+    "extension=true,facing=east,lit=false": {
+      "model": "impmat:block/bloomery_shaft",
+      "y": 90
+    },
+    "extension=true,facing=east,lit=true": {
+      "model": "impmat:block/bloomery_shaft",
+      "y": 90
+    },
+    "extension=false,facing=south,lit=false": {
       "model": "impmat:block/bloomery_brick",
       "y": 180
     },
-    "facing=south,lit=true": {
+    "extension=false,facing=south,lit=true": {
       "model": "impmat:block/bloomery_brick_lit",
       "y": 180
     },
-    "facing=west,lit=false": {
+    "extension=true,facing=south,lit=false": {
+      "model": "impmat:block/bloomery_shaft",
+      "y": 180
+    },
+    "extension=true,facing=south,lit=true": {
+      "model": "impmat:block/bloomery_shaft",
+      "y": 180
+    },
+    "extension=false,facing=west,lit=false": {
       "model": "impmat:block/bloomery_brick",
       "y": 270
     },
-    "facing=west,lit=true": {
+    "extension=false,facing=west,lit=true": {
       "model": "impmat:block/bloomery_brick_lit",
+      "y": 270
+    },
+    "extension=true,facing=west,lit=false": {
+      "model": "impmat:block/bloomery_shaft",
+      "y": 270
+    },
+    "extension=true,facing=west,lit=true": {
+      "model": "impmat:block/bloomery_shaft",
       "y": 270
     }
   }

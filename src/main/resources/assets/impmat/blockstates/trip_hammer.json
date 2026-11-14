@@ -1,0 +1,184 @@
+{
+  "variants": {
+    "extension=false,facing=north,stage=0": {
+      "model": "impmat:block/trip_hammer"
+    },
+    "extension=false,facing=north,stage=1": {
+      "model": "impmat:block/trip_hammer"
+    },
+    "extension=false,facing=north,stage=2": {
+      "model": "impmat:block/trip_hammer"
+    },
+    "extension=false,facing=north,stage=3": {
+      "model": "impmat:block/trip_hammer_down"
+    },
+    "extension=false,facing=north,stage=4": {
+      "model": "impmat:block/trip_hammer_down"
+    },
+    "extension=false,facing=north,stage=5": {
+      "model": "impmat:block/trip_hammer"
+    },
+    "extension=true,facing=north,stage=0": {
+      "model": "impmat:block/trip_hammer_bed_0"
+    },
+    "extension=true,facing=north,stage=1": {
+      "model": "impmat:block/trip_hammer_bed_1"
+    },
+    "extension=true,facing=north,stage=2": {
+      "model": "impmat:block/trip_hammer_bed_2"
+    },
+    "extension=true,facing=north,stage=3": {
+      "model": "impmat:block/trip_hammer_bed_3"
+    },
+    "extension=true,facing=north,stage=4": {
+      "model": "impmat:block/trip_hammer_bed_4"
+    },
+    "extension=true,facing=north,stage=5": {
+      "model": "impmat:block/trip_hammer_bed_5"
+    },
+    "extension=false,facing=east,stage=0": {
+      "model": "impmat:block/trip_hammer",
+      "y": 90
+    },
+    "extension=false,facing=east,stage=1": {
+      "model": "impmat:block/trip_hammer",
+      "y": 90
+    },
+    "extension=false,facing=east,stage=2": {
+      "model": "impmat:block/trip_hammer",
+      "y": 90
+    },
+    "extension=false,facing=east,stage=3": {
+      "model": "impmat:block/trip_hammer_down",
+      "y": 90
+    },
+    "extension=false,facing=east,stage=4": {
+      "model": "impmat:block/trip_hammer_down",
+      "y": 90
+    },
+    "extension=false,facing=east,stage=5": {
+      "model": "impmat:block/trip_hammer",
+      "y": 90
+    },
+    "extension=true,facing=east,stage=0": {
+      "model": "impmat:block/trip_hammer_bed_0",
+      "y": 90
+    },
+    "extension=true,facing=east,stage=1": {
+      "model": "impmat:block/trip_hammer_bed_1",
+      "y": 90
+    },
+    "extension=true,facing=east,stage=2": {
+      "model": "impmat:block/trip_hammer_bed_2",
+      "y": 90
+    },
+    "extension=true,facing=east,stage=3": {
+      "model": "impmat:block/trip_hammer_bed_3",
+      "y": 90
+    },
+    "extension=true,facing=east,stage=4": {
+      "model": "impmat:block/trip_hammer_bed_4",
+      "y": 90
+    },
+    "extension=true,facing=east,stage=5": {
+      "model": "impmat:block/trip_hammer_bed_5",
+      "y": 90
+    },
+    "extension=false,facing=south,stage=0": {
+      "model": "impmat:block/trip_hammer",
+      "y": 180
+    },
+    "extension=false,facing=south,stage=1": {
+      "model": "impmat:block/trip_hammer",
+      "y": 180
+    },
+    "extension=false,facing=south,stage=2": {
+      "model": "impmat:block/trip_hammer",
+      "y": 180
+    },
+    "extension=false,facing=south,stage=3": {
+      "model": "impmat:block/trip_hammer_down",
+      "y": 180
+    },
+    "extension=false,facing=south,stage=4": {
+      "model": "impmat:block/trip_hammer_down",
+      "y": 180
+    },
+    "extension=false,facing=south,stage=5": {
+      "model": "impmat:block/trip_hammer",
+      "y": 180
+    },
+    "extension=true,facing=south,stage=0": {
+      "model": "impmat:block/trip_hammer_bed_0",
+      "y": 180
+    },
+    "extension=true,facing=south,stage=1": {
+      "model": "impmat:block/trip_hammer_bed_1",
+      "y": 180
+    },
+    "extension=true,facing=south,stage=2": {
+      "model": "impmat:block/trip_hammer_bed_2",
+      "y": 180
+    },
+    "extension=true,facing=south,stage=3": {
+      "model": "impmat:block/trip_hammer_bed_3",
+      "y": 180
+    },
+    "extension=true,facing=south,stage=4": {
+      "model": "impmat:block/trip_hammer_bed_4",
+      "y": 180
+    },
+    "extension=true,facing=south,stage=5": {
+      "model": "impmat:block/trip_hammer_bed_5",
+      "y": 180
+    },
+    "extension=false,facing=west,stage=0": {
+      "model": "impmat:block/trip_hammer",
+      "y": 270
+    },
+    "extension=false,facing=west,stage=1": {
+      "model": "impmat:block/trip_hammer",
+      "y": 270
+    },
+    "extension=false,facing=west,stage=2": {
+      "model": "impmat:block/trip_hammer",
+      "y": 270
+    },
+    "extension=false,facing=west,stage=3": {
+      "model": "impmat:block/trip_hammer_down",
+      "y": 270
+    },
+    "extension=false,facing=west,stage=4": {
+      "model": "impmat:block/trip_hammer_down",
+      "y": 270
+    },
+    "extension=false,facing=west,stage=5": {
+      "model": "impmat:block/trip_hammer",
+      "y": 270
+    },
+    "extension=true,facing=west,stage=0": {
+      "model": "impmat:block/trip_hammer_bed_0",
+      "y": 270
+    },
+    "extension=true,facing=west,stage=1": {
+      "model": "impmat:block/trip_hammer_bed_1",
+      "y": 270
+    },
+    "extension=true,facing=west,stage=2": {
+      "model": "impmat:block/trip_hammer_bed_2",
+      "y": 270
+    },
+    "extension=true,facing=west,stage=3": {
+      "model": "impmat:block/trip_hammer_bed_3",
+      "y": 270
+    },
+    "extension=true,facing=west,stage=4": {
+      "model": "impmat:block/trip_hammer_bed_4",
+      "y": 270
+    },
+    "extension=true,facing=west,stage=5": {
+      "model": "impmat:block/trip_hammer_bed_5",
+      "y": 270
+    }
+  }
+}

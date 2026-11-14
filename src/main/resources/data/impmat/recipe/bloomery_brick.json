@@ -2,12 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    " B ",
-    "BCB",
-    "BFB"
+    "T T",
+    "TCT",
+    "TFT"
   ],
   "key": {
-    "B": "minecraft:bricks",
+    "T": "minecraft:terracotta",
     "C": "#c:ingots/copper",
     "F": "minecraft:furnace"
   },

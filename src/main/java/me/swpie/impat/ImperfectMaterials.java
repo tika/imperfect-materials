@@ -4,6 +4,8 @@ import me.swpie.impat.foundation.ModDataComponents;
 import me.swpie.impat.foundation.block.AssayBlock;
 import me.swpie.impat.foundation.block.CopperFurnaceBlock;
 import me.swpie.impat.foundation.block.CopperFurnaceEntity;
+import me.swpie.impat.foundation.block.TripHammerBlock;
+import me.swpie.impat.foundation.block.TripHammerEntity;
 import me.swpie.impat.foundation.item.GradeStacks;
 import me.swpie.impat.foundation.item.GradedItem;
 import me.swpie.impat.foundation.utils.MaterialGrade;
@@ -68,6 +70,13 @@ public class ImperfectMaterials {
             BLOCK_ENTITIES.register("copper_furnace", () -> new BlockEntityType<>(
                     CopperFurnaceEntity::new, ROASTING_OVEN.get(), BLOOMERY.get()));
 
+    public static final DeferredBlock<TripHammerBlock> TRIP_HAMMER = BLOCKS.registerBlock(
+            "trip_hammer", TripHammerBlock::new, properties -> properties.mapColor(MapColor.METAL)
+                    .strength(3.5F).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.IMMOVEABLE));
+    public static final DeferredItem<BlockItem> TRIP_HAMMER_ITEM = ITEMS.registerSimpleBlockItem(TRIP_HAMMER);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TripHammerEntity>> TRIP_HAMMER_ENTITY =
+            BLOCK_ENTITIES.register("trip_hammer", () -> new BlockEntityType<>(TripHammerEntity::new, TRIP_HAMMER.get()));
+
     private static DeferredHolder<SoundEvent, SoundEvent> machineSound(String id) {
         return SOUNDS.register("block." + id, SoundEvent::createVariableRangeEvent);
     }
@@ -113,6 +122,7 @@ public class ImperfectMaterials {
                 output.accept(EXAMPLE_ITEM.get());
                 output.accept(ROASTING_OVEN_ITEM.get());
                 output.accept(BLOOMERY_ITEM.get());
+                output.accept(TRIP_HAMMER_ITEM.get());
                 output.accept(RAW_MALACHITE.get());
                 output.accept(RAW_CHALCOPYRITE.get());
                 output.accept(RAW_NATIVE_COPPER.get());

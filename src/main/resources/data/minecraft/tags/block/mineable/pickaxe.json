@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "impmat:roasting_oven",
-    "impmat:bloomery_brick"
+    "impmat:bloomery_brick",
+    "impmat:trip_hammer"
   ]
 }

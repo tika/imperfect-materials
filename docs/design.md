@@ -50,9 +50,11 @@ Use the supplied malachite image as a reference for irregular teal-green mineral
 
 ### Copper visual language
 
-Use the existing Minecraft ingot silhouette for finished copper and use shape to distinguish the ore, dust, and bloom. Carry warm copper-red through exposed metal and hot process material. Use teal for malachite and weathered copper fittings, and keep chalcopyrite brass-yellow. The machines share soot-dark refractory brick, copper rims, and small teal fittings with the assay block. The roasting oven has a broad sealed door and small vent. The bloomery has a tapered stack, an open tuyere area, and a copper tap.
+Use the existing Minecraft ingot silhouette for finished copper and use shape to distinguish the ore, dust, and bloom. Carry warm copper-red through exposed metal and hot process material. Use teal for malachite and weathered copper fittings, and keep chalcopyrite brass-yellow. The bloomery is a two-block earthen shaft with a smoke-blackened mouth. Keep copper to small fittings. The one-block-high trip hammer spans two blocks with a stone base, timber lever, and steel head.
 
-The first machines run one manually loaded charge at a time. The roaster accepts chalcopyrite and coal or charcoal, then yields roasted dust. The bloomery accepts roasted dust, malachite, or native copper and charcoal, then yields a copper bloom. An exact stored purity value carries through. Unmeasured malachite, native copper, and roasted dust give nominal gameplay purities of 55%, 98%, and 88%. These are output assumptions for the first playable pass. Temperature control, gas and slag byproducts, and natural acquisition of the ores are later work.
+The first copper loop is ore → bloomery → trip hammer. Players may fire chalcopyrite directly for a quick batch or roast it first to avoid a 15-percentage-point game penalty. Roasting earns its place when it changes the result, while malachite and native copper go straight to the bloomery. The current penalty is a balance value. Real roasting, matte formation, and smelting involve distinct reactions, yields, and sulfur-bearing off-gas.
+
+The trip hammer turns a visible bloom into an ingot in four crank strikes. A lit campfire beside or below the anvil enables the timing cycle. Hot strikes contribute positively to the finished grade and cold strikes contribute negatively. The sign of the total changes the output by up to one grade. This models usable finishing quality rather than a change in chemical composition. Nominal bloom purities for unmeasured malachite, native copper, and roasted dust are 55%, 98%, and 88%.
 
 ## Mod compatibility
 

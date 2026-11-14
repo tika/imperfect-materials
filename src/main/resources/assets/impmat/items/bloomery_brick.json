@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "impmat:block/bloomery_brick"
+    "model": "impmat:block/bloomery_inventory"
   }
 }
