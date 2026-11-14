@@ -4,5 +4,23 @@
     "sounds": [
       "impmat:block/assay_tap"
     ]
+  },
+  "block.roasting_oven.draft": {
+    "subtitle": "subtitles.impmat.roaster_draft",
+    "sounds": [
+      "impmat:block/roaster_draft"
+    ]
+  },
+  "block.bloomery.draft": {
+    "subtitle": "subtitles.impmat.bloomery_draft",
+    "sounds": [
+      "impmat:block/bloomery_draft"
+    ]
+  },
+  "block.copper_furnace.ready": {
+    "subtitle": "subtitles.impmat.batch_ready",
+    "sounds": [
+      "impmat:block/batch_ready"
+    ]
   }
 }

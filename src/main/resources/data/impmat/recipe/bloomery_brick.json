@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "BCB",
+    "BFB"
+  ],
+  "key": {
+    "B": "minecraft:bricks",
+    "C": "#c:ingots/copper",
+    "F": "minecraft:furnace"
+  },
+  "result": {
+    "id": "impmat:bloomery_brick"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BCB",
+    "CFC",
+    "BCB"
+  ],
+  "key": {
+    "B": "minecraft:bricks",
+    "C": "#c:ingots/copper",
+    "F": "minecraft:furnace"
+  },
+  "result": {
+    "id": "impmat:roasting_oven"
+  }
+}

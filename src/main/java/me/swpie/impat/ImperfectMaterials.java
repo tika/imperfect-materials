@@ -2,6 +2,8 @@ package me.swpie.impat;
 
 import me.swpie.impat.foundation.ModDataComponents;
 import me.swpie.impat.foundation.block.AssayBlock;
+import me.swpie.impat.foundation.block.CopperFurnaceBlock;
+import me.swpie.impat.foundation.block.CopperFurnaceEntity;
 import me.swpie.impat.foundation.item.GradeStacks;
 import me.swpie.impat.foundation.item.GradedItem;
 import me.swpie.impat.foundation.utils.MaterialGrade;
@@ -16,7 +18,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
@@ -48,6 +52,32 @@ public class ImperfectMaterials {
     private static final DeferredHolder<SoundEvent, SoundEvent> ASSAY_TAP = SOUNDS.register(
             "block.assay_block.tap", SoundEvent::createVariableRangeEvent
     );
+
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROAST_DRAFT = machineSound("roasting_oven.draft");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BLOOMERY_DRAFT = machineSound("bloomery.draft");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BATCH_READY = machineSound("copper_furnace.ready");
+
+    public static final DeferredBlock<CopperFurnaceBlock> ROASTING_OVEN = registerCopperFurnace("roasting_oven");
+    public static final DeferredBlock<CopperFurnaceBlock> BLOOMERY = registerCopperFurnace("bloomery_brick");
+    public static final DeferredItem<BlockItem> ROASTING_OVEN_ITEM = ITEMS.registerSimpleBlockItem(ROASTING_OVEN);
+    public static final DeferredItem<BlockItem> BLOOMERY_ITEM = ITEMS.registerSimpleBlockItem(BLOOMERY);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CopperFurnaceEntity>> COPPER_FURNACE =
+            BLOCK_ENTITIES.register("copper_furnace", () -> new BlockEntityType<>(
+                    CopperFurnaceEntity::new, ROASTING_OVEN.get(), BLOOMERY.get()));
+
+    private static DeferredHolder<SoundEvent, SoundEvent> machineSound(String id) {
+        return SOUNDS.register("block." + id, SoundEvent::createVariableRangeEvent);
+    }
+
+    private static DeferredBlock<CopperFurnaceBlock> registerCopperFurnace(String name) {
+        return BLOCKS.registerBlock(name, CopperFurnaceBlock::new,
+                properties -> properties.mapColor(MapColor.TERRACOTTA_ORANGE)
+                        .strength(3.5F).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.IMMOVEABLE)
+                        .lightLevel(state -> state.getValue(CopperFurnaceBlock.LIT) ? 13 : 0));
+    }
 
     // Keep the original registry ID so placed blocks and inventory stacks can still load.
     public static final DeferredBlock<AssayBlock> EXAMPLE_BLOCK = BLOCKS.registerBlock(
@@ -81,6 +111,8 @@ public class ImperfectMaterials {
             .displayItems((parameters, output) -> {
                 output.accept(EXAMPLE_BLOCK_ITEM.get());
                 output.accept(EXAMPLE_ITEM.get());
+                output.accept(ROASTING_OVEN_ITEM.get());
+                output.accept(BLOOMERY_ITEM.get());
                 output.accept(RAW_MALACHITE.get());
                 output.accept(RAW_CHALCOPYRITE.get());
                 output.accept(RAW_NATIVE_COPPER.get());
@@ -104,6 +136,7 @@ public class ImperfectMaterials {
         // Register the Deferred Register to the mod event bus so blocks get registered
         SOUNDS.register(modEventBus);
         BLOCKS.register(modEventBus);
+        BLOCK_ENTITIES.register(modEventBus);
         // Register the Deferred Register to the mod event bus so items get registered
         ITEMS.register(modEventBus);
         // Register the Deferred Register to the mod event bus so tabs get registered

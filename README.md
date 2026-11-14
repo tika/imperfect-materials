@@ -15,6 +15,17 @@ Use JDK 25 and the checked-in Gradle wrapper.
 
 The mod JAR is in `build/libs`. In the dev client, create a Creative world with commands enabled and use `/give @s impmat:example_block` or open the Imperfect Materials tab.
 
+## Run the copper machines
+
+Both machines are in the Imperfect Materials creative tab and have shaped crafting recipes made from bricks, copper ingots, and a furnace.
+
+- **Roasting Oven** — right-click with chalcopyrite to load it, then with coal or charcoal to fire it. A batch produces roasted copper dust in about 10 seconds.
+- **Bloomery** — load roasted copper dust, malachite, or native copper and fire it with charcoal. A batch produces a copper bloom in about 16 seconds.
+
+Right-click with an empty hand to check progress or collect the finished batch. Sneak and right-click with an empty hand to remove a charge before firing. Batches save their progress and preserve measured purity. Unmeasured feedstock receives a nominal game value during reduction.
+
+To see chemical names and formulas on raw minerals, enable **Show mineral compounds** in the Imperfect Materials config screen.
+
 ## Inspect assets in the real client
 
 [MC Mods Dev Bridge](https://github.com/7starsseeker/MCModsDevBridge) provides the loopback probe used here. Its standalone NeoForge probe can run on macOS through ModDevGradle. The upstream PowerShell orchestrator targets Windows. [devbridge](https://github.com/Flatts3000/devbridge) has a similar screenshot and command workflow and targets Minecraft 26.1.2 at the time of this port. [Screenplay](https://adam-k-ali.github.io/DWM/) is prior art for scripted client scenarios and CI screenshots.

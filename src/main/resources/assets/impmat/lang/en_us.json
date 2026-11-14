@@ -21,5 +21,19 @@
   "impmat.configuration.logDirtBlock": "Log Dirt Block",
   "impmat.configuration.magicNumberIntroduction": "Magic Number Text",
   "impmat.configuration.magicNumber": "Magic Number",
-  "impmat.configuration.technicalTooltips": "Show mineral compounds"
+  "impmat.configuration.technicalTooltips": "Show mineral compounds",
+  "block.impmat.roasting_oven": "Roasting Oven",
+  "block.impmat.bloomery_brick": "Bloomery",
+  "machine.impmat.roaster_feed": "Load a chalcopyrite cluster.",
+  "machine.impmat.bloomery_feed": "Load roasted copper dust, malachite, or native copper.",
+  "machine.impmat.roaster_fuel": "%s loaded. Add coal or charcoal.",
+  "machine.impmat.bloomery_fuel": "%s loaded. Add charcoal.",
+  "machine.impmat.roasting": "Roasting · %s%%",
+  "machine.impmat.reducing": "Firing · %s%%",
+  "machine.impmat.ready": "%s ready. Collect with an empty hand.",
+  "machine.impmat.collected": "Batch collected.",
+  "machine.impmat.unloaded": "Charge unloaded.",
+  "subtitles.impmat.roaster_draft": "Roasting oven hisses",
+  "subtitles.impmat.bloomery_draft": "Bloomery rumbles",
+  "subtitles.impmat.batch_ready": "Copper batch ready"
 }

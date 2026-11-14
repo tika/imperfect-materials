@@ -48,6 +48,12 @@ The three copper clusters, roasted copper dust, and copper bloom are available i
 
 Use the supplied malachite image as a reference for irregular teal-green mineral crust on brown host rock. Malachite is a basic copper carbonate and an ore mineral. Chalcopyrite is copper iron sulfide. Check the chemistry of each step before treating the draft penalties, byproducts, depth ranges, or glow effects as real metallurgy. Keep actual composition, yield, and casting defects separately observable as the simulation grows.
 
+### Copper visual language
+
+Use the existing Minecraft ingot silhouette for finished copper and use shape to distinguish the ore, dust, and bloom. Carry warm copper-red through exposed metal and hot process material. Use teal for malachite and weathered copper fittings, and keep chalcopyrite brass-yellow. The machines share soot-dark refractory brick, copper rims, and small teal fittings with the assay block. The roasting oven has a broad sealed door and small vent. The bloomery has a tapered stack, an open tuyere area, and a copper tap.
+
+The first machines run one manually loaded charge at a time. The roaster accepts chalcopyrite and coal or charcoal, then yields roasted dust. The bloomery accepts roasted dust, malachite, or native copper and charcoal, then yields a copper bloom. An exact stored purity value carries through. Unmeasured malachite, native copper, and roasted dust give nominal gameplay purities of 55%, 98%, and 88%. These are output assumptions for the first playable pass. Temperature control, gas and slag byproducts, and natural acquisition of the ores are later work.
+
 ## Mod compatibility
 
 Keep ordinary Minecraft materials visually familiar. Graded copper keeps its own item ID and can participate in recipes that use the shared `c:ingots/copper` tag. A recipe that explicitly asks for `minecraft:copper_ingot` needs a dedicated integration. Grade-sensitive machines should read the grade component explicitly. Define how ungraded input maps to a grade at each machine boundary before implementing generic imports. Treat an ore-drop replacement as a compatibility decision and preserve access to normal raw copper when introducing variants.
