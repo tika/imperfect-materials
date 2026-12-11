@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://impmat.local/lab/schema/timeline-v2.schema.json",
+  "title": "Lab timeline event, v2",
+  "description": "One line of a generic lab timeline. Ticks and positions are relative to the scenario. Snapshots include the initial non-air blocks and existing block entities, then emit new events only for changes.",
+  "type": "object",
+  "required": ["schema_version", "tick", "type"],
+  "properties": {
+    "schema_version": { "const": 2 },
+    "tick": { "type": "integer", "minimum": 0 }
+  },
+  "unevaluatedProperties": false,
+  "oneOf": [
+    {
+      "required": ["action"],
+      "properties": {
+        "type": { "const": "action" },
+        "action": { "type": "string" },
+        "pos": { "$ref": "#/$defs/position" }
+      }
+    },
+    {
+      "required": ["pos", "block", "properties"],
+      "properties": {
+        "type": { "const": "block_state" },
+        "pos": { "$ref": "#/$defs/position" },
+        "block": { "type": "string", "description": "Block registry ID." },
+        "properties": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+    {
+      "required": ["pos", "block_entity", "nbt"],
+      "properties": {
+        "type": { "const": "block_entity" },
+        "pos": { "$ref": "#/$defs/position" },
+        "block_entity": { "type": "string", "description": "Block entity type registry ID." },
+        "nbt": {
+          "type": ["string", "null"],
+          "description": "Full saved data without type or position metadata, in sorted SNBT. Null marks removal."
+        }
+      }
+    },
+    {
+      "description": "An outbound block packet sent to a tracked player. Section packets produce one event per in-scope position.",
+      "required": ["pos", "packet", "player"],
+      "properties": {
+        "type": { "const": "block_update" },
+        "pos": { "$ref": "#/$defs/position" },
+        "packet": { "enum": ["block_update", "section_blocks_update", "block_entity_data"] },
+        "player": { "type": "string" },
+        "block": { "type": "string", "description": "Block registry ID in the packet." },
+        "properties": { "type": "object", "additionalProperties": { "type": "string" } },
+        "block_entity": { "type": "string", "description": "Block entity type registry ID in the packet." },
+        "nbt": { "type": "string", "description": "The packet's update tag in sorted SNBT." }
+      },
+      "oneOf": [
+        {
+          "properties": { "packet": { "enum": ["block_update", "section_blocks_update"] } },
+          "required": ["block", "properties"],
+          "not": { "anyOf": [{ "required": ["block_entity"] }, { "required": ["nbt"] }] }
+        },
+        {
+          "properties": { "packet": { "const": "block_entity_data" } },
+          "required": ["block_entity", "nbt"],
+          "not": { "anyOf": [{ "required": ["block"] }, { "required": ["properties"] }] }
+        }
+      ]
+    },
+    {
+      "required": ["pos", "sound", "source", "volume", "pitch"],
+      "properties": {
+        "type": { "const": "sound" },
+        "pos": { "$ref": "#/$defs/position" },
+        "sound": { "type": "string", "description": "Sound resource ID." },
+        "source": { "type": "string", "description": "Sound category." },
+        "volume": { "type": "number" },
+        "pitch": { "type": "number" },
+        "player": { "type": "string", "description": "Recipient for a targeted sound." }
+      }
+    },
+    {
+      "required": ["pos", "particle", "count"],
+      "properties": {
+        "type": { "const": "particles" },
+        "pos": { "$ref": "#/$defs/position" },
+        "particle": { "type": "string", "description": "Particle type registry ID." },
+        "count": { "type": "integer", "minimum": 0 },
+        "player": { "type": "string", "description": "Recipient for a targeted particle effect." }
+      }
+    },
+    {
+      "required": ["player", "key", "text"],
+      "properties": {
+        "type": { "const": "overlay" },
+        "pos": { "$ref": "#/$defs/position" },
+        "player": { "type": "string" },
+        "key": { "type": ["string", "null"], "description": "Translation key, null for literal text." },
+        "text": { "type": "string", "description": "The action-bar message resolved against en_us.json." }
+      }
+    }
+  ],
+  "$defs": {
+    "position": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 3,
+      "maxItems": 3
+    }
+  }
+}

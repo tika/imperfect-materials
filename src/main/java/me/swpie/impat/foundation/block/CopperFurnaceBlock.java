@@ -1,7 +1,6 @@
 package me.swpie.impat.foundation.block;
 
 import me.swpie.impat.ImperfectMaterials;
-import me.swpie.impat.foundation.MachineEffects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -102,7 +101,7 @@ public final class CopperFurnaceBlock extends PairedMachineBlock {
             level.setBlockAndUpdate(pos.above(), state.setValue(EXTENSION, true));
             return true;
         }
-        MachineEffects.sendOverlayMessage(player, Component.translatable("machine.impmat.shaft_blocked"));
+        player.sendOverlayMessage(Component.translatable("machine.impmat.shaft_blocked"));
         return false;
     }
 

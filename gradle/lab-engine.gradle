@@ -1,0 +1,79 @@
+// The persistent dev-only engine. Its agent is a separate jar, never part of the mod.
+sourceSets {
+    labAgent {
+        java.srcDir 'tools/lab-engine/agent'
+    }
+}
+
+def labAgentJar = tasks.register('labAgentJar', Jar) {
+    archiveFileName = 'lab-agent.jar'
+    destinationDirectory = layout.buildDirectory.dir('lab')
+    from sourceSets.labAgent.output
+    manifest {
+        attributes 'Premain-Class': 'impmat.labagent.HotSwapAgent', 'Can-Redefine-Classes': 'true'
+    }
+}
+tasks.named('check') { dependsOn labAgentJar }
+
+def engineDir = file('run/lab-engine')
+def acceptEula = providers.gradleProperty('lab.acceptEula').map { it.toBoolean() }.orElse(false)
+def prepareEngine = tasks.register('prepareLabEngine') {
+    doLast {
+        engineDir.mkdirs()
+        def settings = new File(engineDir, 'server.properties')
+        if (!settings.exists()) {
+            settings.text = '''\
+server-ip=127.0.0.1
+server-port=0
+pause-when-empty-seconds=0
+level-type=minecraft\\:flat
+generator-settings={"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}],"biome":"minecraft:plains"}
+generate-structures=false
+enable-rcon=false
+'''.stripIndent()
+        }
+        if (acceptEula.get()) {
+            new File(engineDir, 'eula.txt').text = 'eula=true\n'
+        }
+    }
+}
+
+def enhanced = providers.gradleProperty('lab.jbr').map { it.toBoolean() }.getOrElse(false)
+def gameJdk = javaToolchains.launcherFor {
+    languageVersion = JavaLanguageVersion.of(25)
+    vendor = JvmVendorSpec.JETBRAINS
+}
+def projectDirPath = projectDir.absolutePath
+def classesPath = sourceSets.main.java.destinationDirectory.map { it.asFile.absolutePath }
+def agentPath = labAgentJar.flatMap { it.archiveFile }.map { "-javaagent:${it.asFile.absolutePath}".toString() }
+
+neoForge.runs {
+    labEngine {
+        server()
+        sourceSet = sourceSets.lab
+        loadedMods = [neoForge.mods.named(project.mod_id).get(), neoForge.mods.named('impmat_lab').get()]
+        gameDirectory = engineDir
+        disableIdeRun()
+        logLevel = org.slf4j.event.Level.INFO
+        programArgument '--nogui'
+        systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        systemProperty 'lab.projectDir', projectDirPath
+        systemProperty 'lab.outputDir', layout.buildDirectory.dir('lab/engine-runs').get().asFile.absolutePath
+        systemProperties.put('lab.engine.classes', classesPath)
+        systemProperty 'lab.engine', 'true'
+        jvmArguments.add(agentPath)
+        if (enhanced) {
+            jvmArgument '-XX:+AllowEnhancedClassRedefinition'
+        }
+        taskBefore prepareEngine
+        taskBefore labAgentJar
+    }
+}
+
+if (enhanced) {
+    tasks.withType(JavaExec).configureEach {
+        if (name == 'runLabEngine') {
+            javaLauncher = gameJdk
+        }
+    }
+}

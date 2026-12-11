@@ -9,20 +9,20 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 import java.util.List;
 
 /** Registers each Lab scenario as a function GameTest in the impmat namespace. */
-@EventBusSubscriber(modid = ImperfectMaterials.MODID)
+@Mod(LabGameTests.MOD_ID)
+@EventBusSubscriber(modid = LabGameTests.MOD_ID)
 public final class LabGameTests {
-    private static final Identifier SCENARIO = id(BloomeryMalachite.NAME);
+    static final String MOD_ID = "impmat_lab";
     /** An empty 5x4x3 box; scenarios build what they need. */
     private static final Identifier EMPTY_STRUCTURE = id("lab_empty");
-
-    private LabGameTests() {
-    }
+    private static final List<Scenario> SCENARIOS = Scenario.discover();
 
     private static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(ImperfectMaterials.MODID, path);
@@ -30,14 +30,21 @@ public final class LabGameTests {
 
     @SubscribeEvent
     static void registerFunctions(RegisterEvent event) {
-        event.register(Registries.TEST_FUNCTION, SCENARIO, () -> BloomeryMalachite::run);
+        for (Scenario scenario : SCENARIOS) {
+            event.register(Registries.TEST_FUNCTION, id(scenario.name()),
+                    () -> helper -> ScenarioRunner.run(scenario, helper));
+        }
     }
 
     @SubscribeEvent
     static void registerTests(RegisterGameTestsEvent event) {
+        if (SCENARIOS.isEmpty()) return;
         var environment = event.registerEnvironment(id("lab"), new TestEnvironmentDefinition.AllOf(List.of()));
-        event.registerTest(SCENARIO, new FunctionGameTestInstance(
-                ResourceKey.create(Registries.TEST_FUNCTION, SCENARIO),
-                new TestData<>(environment, EMPTY_STRUCTURE, BloomeryMalachite.MAX_TICKS, 0, true)));
+        for (Scenario scenario : SCENARIOS) {
+            Identifier name = id(scenario.name());
+            event.registerTest(name, new FunctionGameTestInstance(
+                    ResourceKey.create(Registries.TEST_FUNCTION, name),
+                    new TestData<>(environment, EMPTY_STRUCTURE, scenario.maxTicks(), 0, true)));
+        }
     }
 }

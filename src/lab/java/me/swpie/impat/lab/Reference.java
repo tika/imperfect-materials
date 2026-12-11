@@ -25,8 +25,8 @@ final class Reference {
     }
 
     /**
-     * Returns null when the summary matches the reference (or the reference was rewritten
-     * because lab.update is set), otherwise a message with a line diff.
+     * Returns a line diff when a checked-in reference differs. Scenarios without a
+     * reference still use their declared expectations and the harness rules.
      */
     static String check(String scenario, String summary) {
         Path reference = referenceFile(scenario);
@@ -36,9 +36,7 @@ final class Reference {
                 Files.writeString(reference, summary, StandardCharsets.UTF_8);
                 return null;
             }
-            if (!Files.exists(reference)) {
-                return "No reference at " + reference + ". Run with -Plab.update=true to create it.";
-            }
+            if (!Files.exists(reference)) return null;
             String expected = Files.readString(reference, StandardCharsets.UTF_8);
             if (expected.equals(summary)) return null;
             return "Summary differs from " + reference + " (- reference, + this run):\n"

@@ -15,6 +15,21 @@ Use JDK 25 and the checked-in Gradle wrapper.
 
 The mod JAR is in `build/libs`. In the dev client, create a Creative world with commands enabled and use `/give @s impmat:example_block` or open the Imperfect Materials tab.
 
+## Run a lab scenario
+
+```sh
+./gradlew labRun
+./gradlew labRun -Pscenario=bloomery_malachite
+```
+
+Scenarios live in `lab/scenarios/`. Use [assay_and_chest.json](lab/scenarios/assay_and_chest.json) as a starting point for block placement, survival interactions, and recorded-effect assertions. The [bloomery scenario](lab/scenarios/bloomery_malachite.json) shows a timed wait and an in-progress save/reload comparison.
+
+Every scenario checks item counts and whether observed block entities preserve their saved data. Declare expected item consumption and production in `transforms`; for machines with custom saved item slots, name those slots in `item_fields`.
+
+Each run writes `summary.md` and a [v2 timeline](lab/schema/timeline-v2.schema.json) to `build/lab/runs/<scenario>/`. If a scenario has a checked-in summary under `lab/references/`, the run compares against it. Use `-Plab.update=true` to write a reference after reviewing an intentional behavior change.
+
+See the [persistent lab engine guide](docs/lab/engine.md) for running scenarios on a warm server and controlling it through the CLI or MCP.
+
 ## Find rich ore pockets
 
 Copper, iron, and gold ore appear with a broad mineral vein in rich pockets. This also applies to their deepslate forms. Mine copper to get mineral samples alongside the usual raw copper. Rich copper gives two samples instead of one. Rich iron and gold each give one extra raw metal.

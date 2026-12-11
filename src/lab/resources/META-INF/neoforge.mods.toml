@@ -1,0 +1,15 @@
+license="All Rights Reserved"
+
+[[mods]]
+modId="impmat_lab"
+version="1.0.0"
+displayName="Imperfect Materials Lab"
+
+[[dependencies.impmat_lab]]
+modId="impmat"
+type="required"
+ordering="AFTER"
+side="SERVER"
+
+[[mixins]]
+config="impmat.lab.mixins.json"

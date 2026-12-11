@@ -1,0 +1,43 @@
+{
+  "description": "A survival player loads raw malachite into a bloomery, fires it with charcoal, pumps the bellows once and collects the bloom. At tick 80 the bloomery is saved and loaded into a second one, which must finish the same way.",
+  "max_ticks": 400,
+  "blocks": {
+    "main": { "block": "impmat:bloomery_brick", "pos": [1, 1, 1], "place": true, "item_fields": ["charge", "output"] }
+  },
+  "inventory": [
+    { "slot": 0, "item": "impmat:raw_malachite" },
+    { "slot": 1, "item": "minecraft:charcoal" }
+  ],
+  "actions": [
+    { "at": 5, "type": "use", "target": "main", "label": "inspect empty" },
+    { "at": 10, "type": "use", "target": "main", "slot": 0, "label": "load raw malachite" },
+    { "at": 20, "type": "use", "target": "main", "slot": 1, "label": "fire with charcoal", "mark": "fired" },
+    { "at": 40, "type": "sneak_use", "target": "main", "label": "pump bellows" },
+    { "at": 60, "type": "use", "target": "main", "label": "inspect while firing" },
+    {
+      "at": 80, "type": "save_reload", "target": "main", "into": [3, 1, 1],
+      "copy_offsets": [[0, 1, 0]], "label": "save and load into a fresh bloomery"
+    },
+    { "type": "wait", "target": "main", "properties": { "ready": true }, "timeout": 250, "mark": "ready" },
+    { "type": "use", "target": "main", "label": "collect bloom" }
+  ],
+  "expectations": [
+    { "name": "bloom_purity", "type": "inventory", "item": "impmat:copper_bloom", "count": 1, "purity": 0.55 },
+    { "name": "ready_tick", "type": "tick", "mark": "ready", "tick": 290, "tolerance": 2 }
+  ],
+  "transforms": [
+    {
+      "consume": { "impmat:raw_malachite": 1, "minecraft:charcoal": 1 },
+      "produce": { "impmat:copper_bloom": 1 }
+    }
+  ],
+  "machine_reference": {
+    "target": "main",
+    "heading": "Key moments (main bloomery)",
+    "block_properties": ["lit", "ready"],
+    "collection": "bloom_purity",
+    "completion": "ready_tick",
+    "start_mark": "fired",
+    "consumed_as": { "impmat:raw_malachite": "charge" }
+  }
+}

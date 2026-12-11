@@ -29,6 +29,9 @@ jobs:
       - name: Build with Gradle
         run: ./gradlew build
 
+      - name: Run lab scenarios
+        run: ./gradlew labRun
+
   production-checks:
     # Runs the mod the way players do: static client-class scan, dev dedicated server boot
     # (once per server-side config toggle), and the released jar on a real NeoForge server install.

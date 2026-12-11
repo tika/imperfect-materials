@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://impmat.local/lab/schema/timeline-v1.schema.json",
   "title": "Lab timeline event, v1",
-  "description": "One line of build/lab/runs/<scenario>/timeline.jsonl. Ticks count server ticks from the start of the scenario. Positions are relative to the machine's base block. block_state and block_entity events are only written when a value changes (and once when a machine is first seen).",
+  "description": "Legacy machine timeline. Ticks count server ticks from the start of the scenario. Positions are relative to the machine's base block. block_state and block_entity events are only written when a value changes (and once when a machine is first seen). Generic recordings use timeline-v2.schema.json.",
   "type": "object",
   "required": ["schema_version", "tick", "machine", "type"],
   "properties": {
@@ -42,7 +42,7 @@
       "required": ["remaining_ticks", "draft_ticks", "charge", "output", "output_purity"]
     },
     {
-      "description": "A sound the mod played through MachineEffects.",
+      "description": "A sound played within the tracked machine's horizontal coordinates.",
       "properties": {
         "type": { "const": "sound" },
         "sound": { "type": "string", "description": "Sound event id." },
@@ -51,7 +51,7 @@
       "required": ["sound", "pos"]
     },
     {
-      "description": "Particles the mod sent through MachineEffects. Client-only ambient particles are not recorded.",
+      "description": "Particles sent within the tracked machine's horizontal coordinates. Client-only ambient particles are not recorded.",
       "properties": {
         "type": { "const": "particles" },
         "particle": { "type": "string", "description": "Particle type id." },

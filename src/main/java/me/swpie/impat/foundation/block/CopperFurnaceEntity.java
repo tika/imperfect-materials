@@ -1,7 +1,6 @@
 package me.swpie.impat.foundation.block;
 
 import me.swpie.impat.ImperfectMaterials;
-import me.swpie.impat.foundation.MachineEffects;
 import me.swpie.impat.foundation.ModDataComponents;
 import me.swpie.impat.sim.Feed;
 import me.swpie.impat.sim.Furnace;
@@ -88,14 +87,14 @@ public final class CopperFurnaceEntity extends BlockEntity {
             setChanged();
             if (level instanceof ServerLevel server) {
                 server.setBlock(worldPosition, state.setValue(CopperFurnaceBlock.LIT, true), Block.UPDATE_ALL);
-                MachineEffects.playSound(server, worldPosition, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 0.7F, 0.85F);
+                server.playSound(null, worldPosition, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 0.7F, 0.85F);
             }
         } else if (furnace.load(feedOf(held), held.get(ModDataComponents.PURITY.get()))) {
             charge = held.copyWithCount(1);
             held.consume(1, player);
             setChanged();
             if (level instanceof ServerLevel server) {
-                MachineEffects.playSound(server, worldPosition, SoundEvents.DECORATED_POT_INSERT, SoundSource.BLOCKS, 0.7F, 0.85F);
+                server.playSound(null, worldPosition, SoundEvents.DECORATED_POT_INSERT, SoundSource.BLOCKS, 0.7F, 0.85F);
             }
             showStatus(player, state);
         } else {
@@ -113,9 +112,9 @@ public final class CopperFurnaceEntity extends BlockEntity {
         } else if (atBase && player.isShiftKeyDown() && furnace.isFiring() && furnace.kind() == Furnace.Kind.BLOOMERY) {
             if (level instanceof ServerLevel server && furnace.bellows()) {
                 setChanged();
-                MachineEffects.playSound(server, worldPosition, ImperfectMaterials.BLOOMERY_DRAFT.get(),
-                        SoundSource.BLOCKS, 0.8F, 1.2F);
-                MachineEffects.sendParticles(server, ParticleTypes.CAMPFIRE_COSY_SMOKE, worldPosition.getX() + 0.5,
+                server.playSound(null, worldPosition, ImperfectMaterials.BLOOMERY_DRAFT.get(),
+                         SoundSource.BLOCKS, 0.8F, 1.2F);
+                server.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, worldPosition.getX() + 0.5,
                         worldPosition.getY() + 2.04, worldPosition.getZ() + 0.5, 3, 0.1, 0.05, 0.1, 0.04);
             }
         } else if (player.isShiftKeyDown() && !furnace.isFiring() && !charge.isEmpty()) {
@@ -141,7 +140,7 @@ public final class CopperFurnaceEntity extends BlockEntity {
         } else {
             message = Component.translatable(roaster ? "machine.impmat.roaster_feed" : "machine.impmat.bloomery_feed");
         }
-        MachineEffects.sendOverlayMessage(player, message);
+        player.sendOverlayMessage(message);
     }
 
     void tick(ServerLevel server, BlockPos pos, BlockState state) {
@@ -161,8 +160,8 @@ public final class CopperFurnaceEntity extends BlockEntity {
             charge = ItemStack.EMPTY;
             server.setBlock(pos, state.setValue(CopperFurnaceBlock.LIT, false)
                     .setValue(CopperFurnaceBlock.READY, true), Block.UPDATE_ALL);
-            MachineEffects.playSound(server, pos, ImperfectMaterials.BATCH_READY.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
-            MachineEffects.sendParticles(server, ParticleTypes.POOF, pos.getX() + 0.5,
+            server.playSound(null, pos, ImperfectMaterials.BATCH_READY.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
+            server.sendParticles(ParticleTypes.POOF, pos.getX() + 0.5,
                     pos.getY() + (CopperFurnaceBlock.isRoaster(state) ? 1.03 : 2.03), pos.getZ() + 0.5,
                     6, 0.14, 0.10, 0.14, 0.025);
         }

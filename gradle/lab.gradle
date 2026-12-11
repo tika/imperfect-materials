@@ -34,7 +34,8 @@ def labProps = [
 
 neoForge {
     addModdingDependenciesTo sourceSets.lab
-    mods.named(project.mod_id) { sourceSet sourceSets.lab }
+    def productionMod = mods.named(project.mod_id).get()
+    def labMod = mods.create('impmat_lab') { sourceSet sourceSets.lab }
 
     unitTest {
         enable()
@@ -42,14 +43,19 @@ neoForge {
     }
 
     runs {
+        configureEach {
+            loadedMods = [productionMod]
+        }
         gameTestServer {
             sourceSet = sourceSets.lab
+            loadedMods = [productionMod, labMod]
             systemProperties.putAll(labProps)
         }
         // Same server, narrowed to the scenario named by -Pscenario.
         lab {
             type = 'gameTestServer'
             sourceSet = sourceSets.lab
+            loadedMods = [productionMod, labMod]
             gameDirectory = project.file('run/lab')
             disableIdeRun()
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
@@ -64,9 +70,13 @@ tasks.register('labRun') {
     description = 'Runs Lab scenarios headless and prints their summaries. -Pscenario=<name> picks one.'
     dependsOn 'runLab'
     def runsDir = new File(labProps['lab.outputDir'])
+    def scenariosDir = new File(labProps['lab.projectDir'], 'lab/scenarios')
     def only = labScenario.orElse('')
     doLast {
-        def names = only.get() ? [only.get()] : (runsDir.list() ?: []).sort()
+        def names = only.get() ? [only.get()] : (scenariosDir.listFiles() ?: [])
+                .findAll { it.isFile() && it.name.endsWith('.json') }
+                .collect { it.name.substring(0, it.name.length() - '.json'.length()) }
+                .sort()
         names.each { name ->
             def summary = new File(runsDir, "${name}/summary.md")
             println "Summary: ${summary}"
@@ -74,3 +84,5 @@ tasks.register('labRun') {
         }
     }
 }
+
+apply from: 'gradle/lab-engine.gradle'
