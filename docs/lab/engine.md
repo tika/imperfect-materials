@@ -18,7 +18,7 @@ python3 tools/lab-engine/lab.py run assay_and_chest --wait
 python3 tools/lab-engine/lab.py timeline --limit 20
 ```
 
-`run` starts a scenario from `lab/scenarios/`. It returns its dimension and absolute structure origin. `--wait` waits for a pass/fail result and exits nonzero on failure. To advance an active scenario by hand, start it without `--wait`:
+`run` starts a scenario from `lab/scenarios/`, or one of its probe runs as `<scenario>/<probe>` (see [rules.md](rules.md) for the always-on rules and probes). It returns its dimension and absolute structure origin. `--wait` waits for a pass/fail result and exits nonzero on failure. To advance an active scenario by hand, start it without `--wait`:
 
 ```sh
 python3 tools/lab-engine/lab.py freeze
