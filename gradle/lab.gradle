@@ -1,0 +1,76 @@
+// The Lab: unit tests for the pure rules, and recorded GameTest scenarios.
+// Run all scenarios with `./gradlew runGameTestServer` (or `labRun`, which also prints the summaries),
+// or one with `./gradlew labRun -Pscenario=<name>`.
+// Add `-Plab.update=true` to rewrite lab/references/<scenario>.md from the new run.
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+}
+
+// Scenario code ships in its own source set so it stays out of the mod jar.
+sourceSets {
+    lab {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+// `build` should catch a broken scenario even though the lab classes are not in the jar.
+tasks.named('check') { dependsOn 'labClasses' }
+
+def labScenario = providers.gradleProperty('scenario')
+def labModId = project.mod_id
+def labProps = [
+        'lab.projectDir': project.projectDir.absolutePath,
+        'lab.outputDir' : layout.buildDirectory.dir('lab/runs').get().asFile.absolutePath,
+        'lab.update'    : providers.gradleProperty('lab.update').getOrElse('false'),
+]
+
+neoForge {
+    addModdingDependenciesTo sourceSets.lab
+    mods.named(project.mod_id) { sourceSet sourceSets.lab }
+
+    unitTest {
+        enable()
+        testedMod = mods.named(project.mod_id)
+    }
+
+    runs {
+        gameTestServer {
+            sourceSet = sourceSets.lab
+            systemProperties.putAll(labProps)
+        }
+        // Same server, narrowed to the scenario named by -Pscenario.
+        lab {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.lab
+            gameDirectory = project.file('run/lab')
+            disableIdeRun()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperties.putAll(labProps)
+            programArguments.addAll(labScenario.map { ['--tests', "${labModId}:${it}".toString()] }.orElse([]))
+        }
+    }
+}
+
+tasks.register('labRun') {
+    group = 'verification'
+    description = 'Runs Lab scenarios headless and prints their summaries. -Pscenario=<name> picks one.'
+    dependsOn 'runLab'
+    def runsDir = new File(labProps['lab.outputDir'])
+    def only = labScenario.orElse('')
+    doLast {
+        def names = only.get() ? [only.get()] : (runsDir.list() ?: []).sort()
+        names.each { name ->
+            def summary = new File(runsDir, "${name}/summary.md")
+            println "Summary: ${summary}"
+            println summary.text
+        }
+    }
+}

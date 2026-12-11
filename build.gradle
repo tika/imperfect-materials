@@ -189,3 +189,5 @@ idea {
         downloadJavadoc = true
     }
 }
+
+apply from: 'gradle/lab.gradle'

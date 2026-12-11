@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://impmat.local/lab/schema/timeline-v1.schema.json",
+  "title": "Lab timeline event, v1",
+  "description": "One line of build/lab/runs/<scenario>/timeline.jsonl. Ticks count server ticks from the start of the scenario. Positions are relative to the machine's base block. block_state and block_entity events are only written when a value changes (and once when a machine is first seen).",
+  "type": "object",
+  "required": ["schema_version", "tick", "machine", "type"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "tick": { "type": "integer", "minimum": 0 },
+    "machine": { "type": "string", "description": "Scenario name for the machine, e.g. main or reload." },
+    "type": { "enum": ["action", "block_state", "block_entity", "sound", "particles", "overlay"] }
+  },
+  "oneOf": [
+    {
+      "description": "Something the scenario's player did.",
+      "properties": {
+        "type": { "const": "action" },
+        "action": { "type": "string" }
+      },
+      "required": ["action"]
+    },
+    {
+      "description": "Block state properties of the machine's base block.",
+      "properties": {
+        "type": { "const": "block_state" },
+        "lit": { "type": "boolean" },
+        "ready": { "type": "boolean" }
+      },
+      "required": ["lit", "ready"]
+    },
+    {
+      "description": "Copper furnace block entity fields.",
+      "properties": {
+        "type": { "const": "block_entity" },
+        "remaining_ticks": { "type": "integer", "minimum": 0 },
+        "draft_ticks": { "type": "integer", "minimum": 0 },
+        "charge": { "enum": [null, "roasted_copper_dust", "malachite", "native_copper", "chalcopyrite"] },
+        "output": { "enum": [null, "roasted_copper_dust", "copper_bloom"] },
+        "output_purity": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }
+      },
+      "required": ["remaining_ticks", "draft_ticks", "charge", "output", "output_purity"]
+    },
+    {
+      "description": "A sound the mod played through MachineEffects.",
+      "properties": {
+        "type": { "const": "sound" },
+        "sound": { "type": "string", "description": "Sound event id." },
+        "pos": { "$ref": "#/$defs/position" }
+      },
+      "required": ["sound", "pos"]
+    },
+    {
+      "description": "Particles the mod sent through MachineEffects. Client-only ambient particles are not recorded.",
+      "properties": {
+        "type": { "const": "particles" },
+        "particle": { "type": "string", "description": "Particle type id." },
+        "count": { "type": "integer", "minimum": 0 },
+        "pos": { "$ref": "#/$defs/position" }
+      },
+      "required": ["particle", "count", "pos"]
+    },
+    {
+      "description": "An action-bar message sent to the scenario's player.",
+      "properties": {
+        "type": { "const": "overlay" },
+        "key": { "type": ["string", "null"], "description": "Translation key, null for literal text." },
+        "text": { "type": "string", "description": "The message resolved against en_us.json." }
+      },
+      "required": ["key", "text"]
+    }
+  ],
+  "$defs": {
+    "position": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 3,
+      "maxItems": 3
+    }
+  }
+}
