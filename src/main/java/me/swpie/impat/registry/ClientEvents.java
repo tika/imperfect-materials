@@ -7,12 +7,13 @@ import me.swpie.impat.foundation.item.GradedItem;
 import me.swpie.impat.foundation.utils.MaterialGrade;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
-@EventBusSubscriber(modid = ImperfectMaterials.MODID)
+/** Tooltips only exist on the client, so this never loads on a dedicated server. */
+@EventBusSubscriber(modid = ImperfectMaterials.MODID, value = Dist.CLIENT)
 public class ClientEvents {
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event) {
