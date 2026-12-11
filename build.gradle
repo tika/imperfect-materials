@@ -191,3 +191,4 @@ idea {
 }
 
 apply from: 'gradle/lab.gradle'
+apply from: 'gradle/lab-production.gradle'

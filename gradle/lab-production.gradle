@@ -1,0 +1,111 @@
+// Production-reality checks: run the mod the way players do, not the way the dev environment does.
+// See docs/lab/production-checks.md. Applied from build.gradle.
+//
+//   ./gradlew labClientRefs    static scan for client-only references from server-loadable classes (part of `check`)
+//   ./gradlew labServerSmoke   boot the dev dedicated server headless, once per server-relevant config toggle
+//   ./gradlew labReleasedJar   install a real NeoForge server, drop the built jar into mods/, boot it
+
+def labNeoVersion = project.neo_version
+def labDir = layout.buildDirectory.dir('lab')
+
+// The check tools are plain Java 25 programs (java.lang.classfile, no extra dependencies).
+sourceSets {
+    labTools {
+        java { srcDirs = ['tools/lab-production/src'] }
+        resources { srcDirs = [] }
+    }
+}
+
+// A dedicated server run whose game directory the smoke check owns and wipes before every boot.
+neoForge {
+    runs {
+        labServer {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('build/lab/server-smoke/game')
+            disableIdeRun()
+        }
+    }
+}
+
+// Boolean config options (Config.java) that change server/common behaviour. Each is booted once per value.
+// The value is a log line that appears in latest.log only when the option is true, proving the toggle took effect.
+// technicalTooltips is excluded: it is only read in ItemTooltipEvent, which fires on the client only.
+def labServerToggles = [logDirtBlock: 'DIRT BLOCK >> minecraft:dirt']
+def labConfigFile = 'config/impmat-local.toml'
+
+def labClientRefs = tasks.register('labClientRefs', JavaExec) {
+    group = 'verification'
+    description = 'Fails if classes that can load on a dedicated server reference client-only classes.'
+    dependsOn tasks.named('compileJava')
+    classpath = sourceSets.labTools.runtimeClasspath
+    mainClass = 'lab.ClientRefScan'
+    def classesDir = sourceSets.main.java.destinationDirectory
+    def allowList = project.file('tools/lab-production/client-allowlist.txt')
+    inputs.dir(classesDir)
+    inputs.file(allowList)
+    argumentProviders.add({ [classesDir.get().asFile.absolutePath, allowList.absolutePath] } as CommandLineArgumentProvider)
+    def marker = labDir.map { it.file('client-refs.ok') }
+    outputs.file(marker)
+    doLast { marker.get().asFile.text = 'ok\n' }
+}
+tasks.named('check') { dependsOn labClientRefs }
+
+def labIgnoreFile = project.file('tools/lab-production/log-ignore.txt')
+
+tasks.register('labServerSmoke', JavaExec) {
+    group = 'verification'
+    description = 'Boots the dev dedicated server headless (eula=true), waits for Done, stops it, and fails on errors.'
+    dependsOn tasks.named('classes'), tasks.named('createLabServerLaunchScript')
+    classpath = sourceSets.labTools.runtimeClasspath
+    mainClass = 'lab.ServerSmoke'
+    def script = layout.buildDirectory.file('moddev/runLabServer.sh')
+    def gameDir = labDir.map { it.dir('server-smoke/game') }
+    def reportDir = labDir.map { it.dir('server-smoke/reports') }
+    def timeout = providers.gradleProperty('labTimeout').orElse('300')
+    def toggles = labServerToggles
+    def configFile = labConfigFile
+    def ignoreFile = labIgnoreFile
+    argumentProviders.add({
+        def a = ['dev',
+                 '--launch-script', script.get().asFile.absolutePath,
+                 '--game-dir', gameDir.get().asFile.absolutePath,
+                 '--report-dir', reportDir.get().asFile.absolutePath,
+                 '--timeout', timeout.get(),
+                 '--ignore-file', ignoreFile.absolutePath]
+        toggles.each { toggle, marker ->
+            [true, false].each { value ->
+                a += ['--variant', "${toggle}-${value}".toString(),
+                      '--file', "${configFile}=${toggle} = ${value}\\n".toString(),
+                      value ? '--expect' : '--reject', java.util.regex.Pattern.quote(marker)]
+            }
+        }
+        a
+    } as CommandLineArgumentProvider)
+    outputs.upToDateWhen { false }
+}
+
+tasks.register('labReleasedJar', JavaExec) {
+    group = 'verification'
+    description = 'Installs a NeoForge production server, puts the built mod jar in mods/, boots it, and fails on errors.'
+    dependsOn tasks.named('jar'), sourceSets.labTools.classesTaskName
+    classpath = sourceSets.labTools.runtimeClasspath
+    mainClass = 'lab.ServerSmoke'
+    def modJar = tasks.named('jar').flatMap { it.archiveFile }
+    def cacheDir = labDir.map { it.dir('prod-server-cache') }
+    def gameDir = labDir.map { it.dir('released-jar/game') }
+    def reportDir = labDir.map { it.dir('released-jar/reports') }
+    def timeout = providers.gradleProperty('labTimeout').orElse('300')
+    def ignoreFile = labIgnoreFile
+    argumentProviders.add({
+        ['released',
+         '--mod-jar', modJar.get().asFile.absolutePath,
+         '--neoforge-version', labNeoVersion,
+         '--cache-dir', cacheDir.get().asFile.absolutePath,
+         '--game-dir', gameDir.get().asFile.absolutePath,
+         '--report-dir', reportDir.get().asFile.absolutePath,
+         '--timeout', timeout.get(),
+         '--ignore-file', ignoreFile.absolutePath]
+    } as CommandLineArgumentProvider)
+    outputs.upToDateWhen { false }
+}

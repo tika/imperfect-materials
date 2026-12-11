@@ -1,0 +1,6 @@
+# Log lines that labServerSmoke / labReleasedJar must NOT treat as failures.
+# One Java regex per line (matched with find()), then two spaces, '#', and the reason. Reasons are required.
+# Stack frames directly under an ignored line are ignored with it.
+# Keep this list short: every entry hides a class of real problems.
+
+^java\.nio\.file\.NoSuchFileException: .*[/\\]config[/\\][^/\\]+\.new\.tmp\.toml$  # night-config FileWatcher race (seen on macOS, where the JDK uses PollingWatchService): FML writes config atomically via a *.new.tmp.toml file that is renamed away before the watcher stats it. Printed raw to stderr by the watcher thread; harmless, not from our mod.

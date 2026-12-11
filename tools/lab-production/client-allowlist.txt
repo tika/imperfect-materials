@@ -1,0 +1,14 @@
+# Classes that are client-only by design and may reference client-only packages
+# (net.minecraft.client, com.mojang.blaze3d, net.neoforged.neoforge.client, org.lwjgl, ...).
+#
+# Format: fully.qualified.ClassName  # reason (required)
+#
+# You do NOT need to list classes annotated @Mod(dist = Dist.CLIENT) or
+# @EventBusSubscriber(value = Dist.CLIENT): labClientRefs detects those itself
+# (today: me.swpie.impat.ImperfectMaterialsClient, me.swpie.impat.registry.OrePocketModels).
+# Nested classes of a client-only class are client-only too.
+#
+# Only add a class here when nothing on a dedicated server can ever load it, and say why.
+# A stale entry (class no longer exists) fails the check.
+
+me.swpie.impat.integration.ImperfectMaterialsJei  # Only discovered and instantiated by JEI's @JeiPlugin scan, which JEI runs on the client only; never loaded by the mod itself.
