@@ -6,6 +6,7 @@ import me.swpie.impat.lab.fuzz.Program.Block;
 import me.swpie.impat.lab.fuzz.Program.Step;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -148,8 +149,9 @@ final class Model {
                     default -> throw new Invalid("unknown action " + step.type());
                 }
             }
+            // Not List.copyOf: waits holds null for steps that are not waits.
             return new Evaluation(true, null, Map.copyOf(consumed), Map.copyOf(produced), List.copyOf(copyOffsets),
-                    java.util.Collections.unmodifiableList(new ArrayList<>(waits)));
+                    Collections.unmodifiableList(waits));
         }
 
         private Condition condition(Machine machine, boolean anvil) {
@@ -258,13 +260,16 @@ final class Model {
             require(!copied.contains(machine.block.name()), "block already copied");
             require(step.into() != null, "reload without destination");
             Block block = machine.block;
-            List<Cell> offsets = new ArrayList<>(block.kind().footprint().subList(1, block.kind().footprint().size()));
+            List<Cell> footprint = block.kind().footprint();
+            List<Cell> offsets = new ArrayList<>(footprint.subList(1, footprint.size()));
             List<Cell> copiedCampfires = new ArrayList<>();
             if (block.kind() == Kind.HAMMER) {
                 Cell bed = block.pos().plus(Cell.ANVIL);
                 for (Block other : program.blocks()) {
                     if (other.kind() == Kind.CAMPFIRE && other.pos().adjacent(bed)) {
-                        offsets.add(other.pos().minus(block.pos()));
+                        Cell offset = other.pos().minus(block.pos());
+                        offsets.add(offset);
+                        copiedCampfires.add(step.into().plus(offset));
                     }
                 }
             }
@@ -273,11 +278,6 @@ final class Model {
             for (Cell offset : offsets) cells.add(step.into().plus(offset));
             for (Cell cell : cells) require(cell.inBounds() && !used.contains(cell), "no room for the reload copy");
             require(headroom(block.kind(), step.into()), "bloomery smoke above the arena");
-            for (int i = 1; i < cells.size(); i++) {
-                if (!offsets.get(i - 1).equals(Cell.ANVIL) && !offsets.get(i - 1).equals(new Cell(0, 1, 0))) {
-                    copiedCampfires.add(cells.get(i));
-                }
-            }
             // A copy must sit in the same surroundings: heat reaches an anvil from any adjacent campfire.
             Cell copyAnvil = block.kind() == Kind.HAMMER ? step.into().plus(Cell.ANVIL) : null;
             for (Cell fire : campfires) require(copyAnvil == null || !fire.adjacent(copyAnvil), "copy anvil near a campfire");

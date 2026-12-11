@@ -11,12 +11,12 @@ import net.minecraft.gametest.framework.GameTestInfo;
 import net.minecraft.gametest.framework.GameTestInstance;
 import net.minecraft.gametest.framework.RetryOptions;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -108,7 +108,7 @@ final class Arena {
         }
         // Items that fell outside the structure on an earlier run.
         AABB around = new AABB(slot.corner).inflate(SPACING / 2.0 - 2);
-        level.getEntities(EntityTypes.ITEM, around, entity -> true).forEach(net.minecraft.world.entity.Entity::discard);
+        level.getEntities(EntityTypes.ITEM, around, entity -> true).forEach(Entity::discard);
         var info = new GameTestInfo(caseTest, Rotation.NONE, level, RetryOptions.noRetries());
         info.setTestBlockPos(slot.corner);
         if (info.prepareTestStructure() == null) {
@@ -158,11 +158,5 @@ final class Arena {
             this.json = json;
             this.result = result;
         }
-    }
-
-    static List<Outcome> outcomes(List<CompletableFuture<Outcome>> futures) {
-        var list = new ArrayList<Outcome>();
-        for (var future : futures) list.add(future.join());
-        return list;
     }
 }

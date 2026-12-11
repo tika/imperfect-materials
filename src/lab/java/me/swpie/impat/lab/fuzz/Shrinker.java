@@ -6,6 +6,8 @@ import me.swpie.impat.lab.fuzz.Program.Step;
 import me.swpie.impat.lab.fuzz.Program.Supply;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -140,7 +142,7 @@ final class Shrinker {
 
     /** Blocks named b0, b1, ... in order. */
     private static Program renamed(Program p) {
-        var names = new java.util.HashMap<String, String>();
+        var names = new HashMap<String, String>();
         var blocks = new ArrayList<Block>();
         for (Block block : p.blocks()) {
             String name = "b" + blocks.size();
@@ -156,7 +158,7 @@ final class Shrinker {
     /** Stacks in slots 0, 1, ... in order; actions that use an empty slot use the first slot after them. */
     private static Program renumbered(Program p) {
         int[] map = new int[9];
-        java.util.Arrays.fill(map, p.inventory().size());
+        Arrays.fill(map, p.inventory().size());
         var inventory = new ArrayList<Supply>();
         for (Supply supply : p.inventory()) {
             map[supply.slot()] = inventory.size();
