@@ -8,6 +8,14 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import me.swpie.impat.ImperfectMaterials;
 import me.swpie.impat.foundation.ModDataComponents;
 import me.swpie.impat.foundation.utils.MaterialGrade;
+import me.swpie.impat.lab.rules.ItemConservationRule;
+import me.swpie.impat.lab.rules.LabRule;
+import me.swpie.impat.lab.rules.Replay;
+import me.swpie.impat.lab.rules.Replay.Target;
+import me.swpie.impat.lab.rules.RuleResult;
+import me.swpie.impat.lab.rules.Rules;
+import me.swpie.impat.lab.rules.RunContext;
+import me.swpie.impat.lab.rules.SaveReloadRule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -27,7 +35,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -44,8 +51,13 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.function.Consumer;
 
-final class ScenarioRunner {
+/**
+ * Drives one scenario inside a GameTest and evaluates its expectations and the always-on rules.
+ * Start it with {@link #start}; the results are available once the run finishes.
+ */
+public final class ScenarioRunner implements RunContext {
     private final Scenario scenario;
     private final GameTestHelper helper;
     private final ServerLevel level;
@@ -58,27 +70,48 @@ final class ScenarioRunner {
     private final List<ServerPlayer> players = new ArrayList<>();
     private final Set<UUID> replayDrops = new HashSet<>();
     private final Set<UUID> primaryDrops = new HashSet<>();
-    private final Map<BlockPos, DetachedSnapshot> lastSaved = new HashMap<>();
-    private final Set<BlockPos> checkedPositions = new HashSet<>();
     private final Map<Identifier, Long> initial = new TreeMap<>();
+    private final List<LabRule> rules = Rules.always();
+    private final SaveReloadRule saveReload = rules.stream().filter(SaveReloadRule.class::isInstance)
+            .map(SaveReloadRule.class::cast).findFirst().orElseThrow();
+    private final Consumer<List<RuleResult>> onFinish;
     private ServerPlayer player;
     private int nextAction;
     private int waitStart = -1;
-    private int checkedSaves;
-    private String detachedFailure;
     private boolean finished;
+    private List<RuleResult> results;
 
-    private ScenarioRunner(Scenario scenario, GameTestHelper helper) {
+    private ScenarioRunner(Scenario scenario, GameTestHelper helper, Consumer<List<RuleResult>> onFinish) {
         this.scenario = scenario;
         this.helper = helper;
+        this.onFinish = onFinish;
         level = helper.getLevel();
         origin = helper.absolutePos(BlockPos.ZERO);
         recorder = new LabRecorder(level, origin, helper.getBounds());
     }
 
     static void run(Scenario scenario, GameTestHelper helper) {
-        var runner = new ScenarioRunner(scenario, helper);
+        start(scenario, helper, results -> {});
+    }
+
+    /**
+     * Runs a scenario, from a file or built in code, in the given GameTest. {@code onFinish} receives every
+     * rule result (expectations first, then the always-on rules) on the server thread when the run ends,
+     * before the GameTest is marked passed or failed. A run that throws reports a single scenario_execution result.
+     */
+    public static ScenarioRunner start(Scenario scenario, GameTestHelper helper, Consumer<List<RuleResult>> onFinish) {
+        var runner = new ScenarioRunner(scenario, helper, onFinish);
         runner.execute(runner::start);
+        return runner;
+    }
+
+    /** The rule results, or null while the run is in progress. */
+    public List<RuleResult> results() {
+        return results;
+    }
+
+    private void observe() {
+        for (LabRule rule : rules) rule.observe(this);
     }
 
     private void start() {
@@ -116,8 +149,8 @@ final class ScenarioRunner {
             transform.produce().keySet().forEach(id -> lookup(BuiltInRegistries.ITEM, id));
         }
         identifyDrops();
-        checkDetachedReloads();
-        initial.putAll(counts(primaryItems()));
+        observe();
+        initial.putAll(me.swpie.impat.lab.rules.Items.counts(primaryItems()));
         helper.onEachTick(() -> execute(this::tick));
     }
 
@@ -147,14 +180,15 @@ final class ScenarioRunner {
                 default -> interact(action);
             }
             if (waitStart >= 0) break;
-            checkDetachedReloads();
+            observe();
             if (action.mark() != null) marks.put(action.mark(), now);
             nextAction++;
         }
         identifyDrops();
-        checkDetachedReloads();
+        observe();
         recorder.snapshot();
         for (Replay replay : replays) compareState(replay, now);
+        for (LabRule rule : rules) rule.endOfTick(this);
         if (nextAction == scenario.actions().size()) {
             finish();
         } else if (now >= scenario.maxTicks() - 2) {
@@ -164,13 +198,13 @@ final class ScenarioRunner {
     }
 
     private void interact(Scenario.Action action) {
-        List<Replay> mirrors = replays.stream().filter(replay -> replay.targets.containsKey(action.target())).toList();
-        for (Replay replay : mirrors) replay.player.getInventory().replaceWith(player.getInventory());
+        List<Replay> mirrors = replays.stream().filter(replay -> replay.targets().containsKey(action.target())).toList();
+        for (Replay replay : mirrors) replay.player().getInventory().replaceWith(player.getInventory());
         List<ItemStack> dropped = interact(action, player, action.target(), relative(action.target()), primaryDrops);
         for (Replay replay : mirrors) {
-            Target copy = replay.targets.get(action.target());
-            List<ItemStack> mirrorDrops = interact(action, replay.player, copy.name(), copy.pos(), replayDrops);
-            if (!sameInventory(player, replay.player) || !stackTotals(dropped).equals(stackTotals(mirrorDrops))) {
+            Target copy = replay.targets().get(action.target());
+            List<ItemStack> mirrorDrops = interact(action, replay.player(), copy.name(), copy.pos(), replayDrops);
+            if (!sameInventory(player, replay.player()) || !stackTotals(dropped).equals(stackTotals(mirrorDrops))) {
                 replay.fail("different inventory or drops after action \"" + action.label() + "\" at tick " + recorder.now());
             }
         }
@@ -227,7 +261,7 @@ final class ScenarioRunner {
             BlockPos destination = copy.getValue();
             checkBounds(destination);
             if (copies.containsKey(destination) || tracked.containsKey(absolute(destination))
-                    || replays.stream().anyMatch(replay -> replay.copies.containsValue(destination))
+                    || replays.stream().anyMatch(replay -> replay.copies().containsValue(destination))
                     || !level.getBlockState(absolute(destination)).isAir()) {
                 throw new IllegalArgumentException("Reload destination is occupied: " + destination.toShortString());
             }
@@ -257,21 +291,21 @@ final class ScenarioRunner {
             BlockPos destination = copies.get(entry.getValue().pos());
             if (destination != null) {
                 String track = entry.getKey().equals(action.target()) ? name : name + "/" + entry.getKey();
-                replay.targets.put(entry.getKey(), new Target(track, destination));
+                replay.targets().put(entry.getKey(), new Target(track, destination));
                 tracked.put(absolute(destination), track);
             }
         }
         // Exclude the asymmetric creation events, but compare any other actions on this same tick.
         recorder.snapshot();
-        replay.eventStart = recorder.events().size();
+        replay.eventStart(recorder.events().size());
     }
 
     private boolean trackedName(String name) {
-        return scenario.blocks().containsKey(name) || replays.stream().anyMatch(replay -> replay.name.equals(name));
+        return scenario.blocks().containsKey(name) || replays.stream().anyMatch(replay -> replay.name().equals(name));
     }
 
     private void compareState(Replay replay, int now) {
-        for (var pair : replay.copies.entrySet()) {
+        for (var pair : replay.copies().entrySet()) {
             BlockPos from = absolute(pair.getKey());
             BlockPos to = absolute(pair.getValue());
             if (!level.getBlockState(from).equals(level.getBlockState(to)) || !Objects.equals(savedAt(from), savedAt(to))) {
@@ -285,49 +319,13 @@ final class ScenarioRunner {
         return entity == null ? null : entity.saveWithoutMetadata(level.registryAccess());
     }
 
-    /** Uses an unattached instance, as when a chunk loads its saved entities. */
-    private void checkDetachedReloads() {
-        helper.forEveryBlockInStructure(relative -> {
-            BlockPos pos = absolute(relative);
-            BlockState state = level.getBlockState(pos);
-            BlockEntity entity = state.hasBlockEntity() ? level.getBlockEntity(pos) : null;
-            if (entity == null) {
-                lastSaved.remove(pos);
-                return;
-            }
-            var snapshot = new DetachedSnapshot(entity.getType(), state, entity.saveWithoutMetadata(level.registryAccess()));
-            if (snapshot.equals(lastSaved.put(pos, snapshot))) return;
-            checkedSaves++;
-            checkedPositions.add(pos);
-            try {
-                BlockEntity fresh = snapshot.type().create(pos, state);
-                if (fresh == null) {
-                    failDetached(relative, "could not create a fresh instance");
-                    return;
-                }
-                fresh.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(),
-                        snapshot.data().copy()));
-                if (!snapshot.data().equals(fresh.saveWithoutMetadata(level.registryAccess()))) {
-                    failDetached(relative, "saved data changed");
-                }
-            } catch (RuntimeException failure) {
-                failDetached(relative, failure.toString());
-            }
-        });
-    }
-
-    private void failDetached(BlockPos relative, String message) {
-        if (detachedFailure == null) {
-            detachedFailure = "detached reload at " + relative.toShortString() + " on tick " + recorder.now() + ": " + message;
-        }
-    }
-
-    private List<ItemStack> primaryItems() {
+    @Override
+    public List<ItemStack> primaryItems() {
         var result = new ArrayList<>(inventoryOf(player));
         result.addAll(drops());
         helper.forEveryBlockInStructure(relative -> {
             BlockPos pos = absolute(relative);
-            if (replays.stream().anyMatch(replay -> replay.copies.containsValue(relative))) return;
+            if (replays.stream().anyMatch(replay -> replay.copies().containsValue(relative))) return;
             BlockEntity entity = level.getBlockEntity(pos);
             if (entity instanceof Container container) {
                 for (int slot = 0; slot < container.getContainerSize(); slot++) result.add(container.getItem(slot));
@@ -368,7 +366,7 @@ final class ScenarioRunner {
             sourceDistance = Math.min(sourceDistance, entity.distanceToSqr(Vec3.atCenterOf(absolute(block.pos()))));
         }
         for (Replay replay : replays) {
-            for (BlockPos pos : replay.copies.values()) {
+            for (BlockPos pos : replay.copies().values()) {
                 replayDistance = Math.min(replayDistance, entity.distanceToSqr(Vec3.atCenterOf(absolute(pos))));
             }
         }
@@ -376,15 +374,15 @@ final class ScenarioRunner {
     }
 
     private void finish() {
-        var rules = new ArrayList<Rule>();
-        for (Scenario.Expectation expectation : scenario.expectations()) rules.add(evaluate(expectation));
-        Balance balance = balance();
-        rules.add(conservation(balance));
-        rules.add(reloadConsistency());
+        var results = new ArrayList<RuleResult>();
+        for (Scenario.Expectation expectation : scenario.expectations()) results.add(evaluate(expectation));
+        for (LabRule rule : rules) results.add(rule.evaluate(this));
+        ItemConservationRule.Balance balance = ItemConservationRule.balance(this);
         finished = true;
         cleanup();
-        String summary = write(rules, balance);
-        List<String> failed = rules.stream().filter(rule -> !rule.passed()).map(Rule::toString).toList();
+        String summary = write(results, balance);
+        report(results);
+        List<String> failed = results.stream().filter(rule -> !rule.passed()).map(RuleResult::toString).toList();
         if (!failed.isEmpty()) helper.fail("Lab rules failed: " + String.join("; ", failed));
         String mismatch = Reference.check(scenario.name(), summary);
         if (mismatch != null) {
@@ -394,16 +392,21 @@ final class ScenarioRunner {
         helper.succeed();
     }
 
-    private Rule evaluate(Scenario.Expectation expected) {
+    private void report(List<RuleResult> outcome) {
+        results = List.copyOf(outcome);
+        onFinish.accept(results);
+    }
+
+    private RuleResult evaluate(Scenario.Expectation expected) {
         return switch (expected.type()) {
             case "block" -> {
                 BlockState state = level.getBlockState(absolute(relative(expected.target())));
-                yield new Rule(expected.name(), matches(state, expected.condition()),
+                yield new RuleResult(expected.name(), matches(state, expected.condition()),
                         expected.target() + ": expected " + describe(expected.condition()) + ", got " + state);
             }
             case "tick" -> {
                 Integer actual = marks.get(expected.mark());
-                yield new Rule(expected.name(), actual != null && Math.abs(actual - expected.tick()) <= expected.tolerance(),
+                yield new RuleResult(expected.name(), actual != null && Math.abs(actual - expected.tick()) <= expected.tolerance(),
                         "%s at tick %s, expected %d ± %d".formatted(expected.mark(), actual, expected.tick(), expected.tolerance()));
             }
             case "event" -> {
@@ -411,7 +414,7 @@ final class ScenarioRunner {
                         .filter(event -> expected.match().entrySet().stream()
                                 .allMatch(entry -> Objects.equals(entry.getValue(), event.get(entry.getKey()))))
                         .count();
-                yield new Rule(expected.name(), actual == expected.count(),
+                yield new RuleResult(expected.name(), actual == expected.count(),
                         "%s: expected %d × %s, got %d".formatted(expected.target(), expected.count(), expected.match(), actual));
             }
             default -> {
@@ -420,73 +423,14 @@ final class ScenarioRunner {
                         .filter(stack -> expected.purity() == null || expected.purity().equals(stack.get(ModDataComponents.PURITY.get())))
                         .mapToLong(ItemStack::getCount).sum();
                 String purity = expected.purity() == null ? "" : ", purity " + expected.purity();
-                yield new Rule(expected.name(), count == expected.count(),
+                yield new RuleResult(expected.name(), count == expected.count(),
                         "%s: expected %d × %s%s, got %d".formatted(expected.type(), expected.count(), expected.item(), purity, count));
             }
         };
     }
 
-    private Balance balance() {
-        Map<Identifier, Long> expected = new TreeMap<>(initial);
-        Map<Identifier, Long> consumed = new LinkedHashMap<>();
-        Map<Identifier, Long> produced = new LinkedHashMap<>();
-        for (Scenario.Transform transform : scenario.transforms()) {
-            transform.consume().forEach((item, count) -> {
-                add(consumed, item, count);
-                add(expected, item, -count);
-            });
-            transform.produce().forEach((item, count) -> {
-                add(produced, item, count);
-                add(expected, item, count);
-            });
-        }
-        return new Balance(consumed, produced, expected, counts(primaryItems()));
-    }
-
-    private Rule conservation(Balance balance) {
-        return new Rule("item_conservation", balance.expected().equals(balance.actual()),
-                "initial: %s; consume: %s; produce: %s; expected: %s; found: %s".formatted(
-                        describeCounts(initial), describeCounts(balance.consumed()), describeCounts(balance.produced()),
-                        describeCounts(balance.expected()), describeCounts(balance.actual())));
-    }
-
-    private Rule reloadConsistency() {
-        var results = new ArrayList<String>();
-        boolean passed = detachedFailure == null;
-        if (detachedFailure != null) {
-            results.add(detachedFailure);
-        } else if (checkedSaves == 0) {
-            results.add("no block entities observed");
-        } else {
-            results.add("%d detached %s across %d %s: saved data reloads unchanged".formatted(
-                    checkedSaves, checkedSaves == 1 ? "save" : "saves",
-                    checkedPositions.size(), checkedPositions.size() == 1 ? "position" : "positions"));
-        }
-        for (Replay replay : replays) {
-            int compared = 0;
-            for (var target : replay.targets.entrySet()) {
-                List<JsonObject> original = after(replay.eventStart, target.getKey(), absolute(relative(target.getKey())));
-                List<JsonObject> reloaded = after(replay.eventStart, target.getValue().name(), absolute(target.getValue().pos()));
-                compared += original.size();
-                if (!original.equals(reloaded)) {
-                    int index = 0;
-                    while (index < Math.min(original.size(), reloaded.size())
-                            && original.get(index).equals(reloaded.get(index))) index++;
-                    replay.fail("timeline differs for " + target.getKey() + " at event " + (index + 1) + ": "
-                            + (index < original.size() ? original.get(index) : "(missing)") + " vs "
-                            + (index < reloaded.size() ? reloaded.get(index) : "(missing)"));
-                }
-            }
-            replay.compared = compared;
-            passed &= replay.failure == null;
-            results.add("%s at tick %d: %s".formatted(replay.name, replay.tick, replay.failure == null
-                    ? "saved data reloads unchanged; " + compared + " subsequent events match; replay results match"
-                    : replay.failure));
-        }
-        return new Rule("save_reload_consistency", passed, String.join("; ", results));
-    }
-
-    private List<JsonObject> after(int index, String target, BlockPos base) {
+    @Override
+    public List<JsonObject> comparableEvents(int index, String target, BlockPos base) {
         return recorder.events().stream().skip(index)
                 // Packet delivery depends on each player's view. Compare the world's snapshots instead.
                 .filter(event -> !type(event).equals(LabRecorder.BLOCK_UPDATE))
@@ -509,7 +453,9 @@ final class ScenarioRunner {
             if (finished) throw failure; // finish already wrote the report and released resources
             finished = true;
             cleanup();
-            write(List.of(new Rule("scenario_execution", false, failure.getMessage())), null);
+            var outcome = List.of(new RuleResult("scenario_execution", false, failure.getMessage()));
+            write(outcome, null);
+            report(outcome);
             throw failure;
         }
     }
@@ -519,7 +465,7 @@ final class ScenarioRunner {
         for (ServerPlayer user : players) level.getServer().getPlayerList().remove(user);
     }
 
-    private String write(List<Rule> rules, Balance balance) {
+    private String write(List<RuleResult> rules, ItemConservationRule.Balance balance) {
         StringBuilder out = new StringBuilder("# Lab run: ").append(scenario.name()).append("\n\n");
         if (!scenario.description().isEmpty()) out.append(scenario.description()).append("\n\n");
         if (scenario.machineReference() != null && balance != null) {
@@ -534,7 +480,7 @@ final class ScenarioRunner {
         return summary;
     }
 
-    private void writeSummary(StringBuilder out, List<Rule> rules) {
+    private void writeSummary(StringBuilder out, List<RuleResult> rules) {
         out.append("## Key moments\n\n| Tick | Target | Event |\n|---:|---|---|\n");
         for (JsonObject event : recorder.events()) {
             String target = machine(event);
@@ -559,11 +505,12 @@ final class ScenarioRunner {
     }
 
     /** Projects raw events into the original single-machine report, for an existing v1 reference. */
-    private void writeMachineReference(StringBuilder out, List<Rule> rules, Balance balance, Scenario.MachineReference report) {
+    private void writeMachineReference(StringBuilder out, List<RuleResult> rules, ItemConservationRule.Balance balance,
+                                       Scenario.MachineReference report) {
         out.append("## ").append(report.heading()).append("\n\n| Tick | Event |\n|---:|---|\n");
         Set<String> monitored = new HashSet<>(Set.of(report.target()));
         for (Replay replay : replays) {
-            Target copy = replay.targets.get(report.target());
+            Target copy = replay.targets().get(report.target());
             if (copy != null) monitored.add(copy.name());
         }
         Map<String, List<String>> lastState = new HashMap<>();
@@ -616,24 +563,24 @@ final class ScenarioRunner {
                 .append(completion.tolerance()).append(")\n");
         out.append("- Timeline: ").append(projectedCount).append(" events, schema v1\n");
         out.append("\n## Rules\n\n");
-        for (Rule rule : rules) {
-            Rule presented = switch (rule.name()) {
-                case "item_conservation" -> machineBalance(rule, balance, report);
-                case "save_reload_consistency" -> machineReplay(rule);
+        for (RuleResult rule : rules) {
+            RuleResult presented = switch (rule.name()) {
+                case ItemConservationRule.NAME -> machineBalance(rule, balance, report);
+                case SaveReloadRule.NAME -> machineReplay(rule);
                 default -> rule.name().equals(collection.name()) ? machineCollection(rule, collection, result) : rule;
             };
             out.append("- ").append(presented).append("\n");
         }
     }
 
-    private static Rule machineCollection(Rule rule, Scenario.Expectation collection, String result) {
+    private static RuleResult machineCollection(RuleResult rule, Scenario.Expectation collection, String result) {
         String item = collection.item().getPath().replace('_', ' ');
         String quantity = collection.count() == 1 ? "a " : collection.count() + " × ";
         String purity = collection.purity() == null ? "" : " at purity " + collection.purity();
-        return new Rule(rule.name(), rule.passed(), "expected " + quantity + item + purity + ", got " + result);
+        return new RuleResult(rule.name(), rule.passed(), "expected " + quantity + item + purity + ", got " + result);
     }
 
-    private Rule machineBalance(Rule rule, Balance balance, Scenario.MachineReference report) {
+    private RuleResult machineBalance(RuleResult rule, ItemConservationRule.Balance balance, Scenario.MachineReference report) {
         // List inputs in declaration order, followed by unrelated inventory.
         var inputOrder = new LinkedHashMap<Identifier, Long>();
         for (Identifier item : balance.consumed().keySet()) {
@@ -650,18 +597,18 @@ final class ScenarioRunner {
                 .map(item -> balance.actual().getOrDefault(item, 0L) + " " + item.getPath()).toList());
         String output = String.join(", ", balance.produced().keySet().stream()
                 .map(item -> balance.actual().getOrDefault(item, 0L) + " " + item.getPath()).toList());
-        return new Rule("no_duplication", rule.passed(),
+        return new RuleResult("no_duplication", rule.passed(),
                 "in: %s; declared: %s -> %s; left over: %s; out: %s".formatted(inputs, consumed, produced, leftover, output));
     }
 
-    private Rule machineReplay(Rule rule) {
-        if (replays.isEmpty() || detachedFailure != null) {
-            return new Rule("save_reload_equivalence", rule.passed(), rule.detail());
+    private RuleResult machineReplay(RuleResult rule) {
+        if (replays.isEmpty() || saveReload.detachedFailed()) {
+            return new RuleResult("save_reload_equivalence", rule.passed(), rule.detail());
         }
-        return new Rule("save_reload_equivalence", rule.passed(), String.join("; ", replays.stream()
-                .map(replay -> "saved at tick " + replay.tick + "; " + (replay.failure == null
-                        ? "saved data reloads unchanged; " + replay.compared + " events after the save match; result matches"
-                        : replay.failure)).toList()));
+        return new RuleResult("save_reload_equivalence", rule.passed(), String.join("; ", replays.stream()
+                .map(replay -> "saved at tick " + replay.tick() + "; " + (replay.failure() == null
+                        ? "saved data reloads unchanged; " + replay.compared() + " events after the save match; result matches"
+                        : replay.failure())).toList()));
     }
 
     private static String cell(String text) {
@@ -730,23 +677,6 @@ final class ScenarioRunner {
                 MaterialGrade.fromPurity(purity));
     }
 
-    private static Map<Identifier, Long> counts(List<ItemStack> stacks) {
-        Map<Identifier, Long> counts = new TreeMap<>();
-        for (ItemStack stack : stacks) {
-            if (!stack.isEmpty()) add(counts, itemId(stack), stack.getCount());
-        }
-        return counts;
-    }
-
-    private static void add(Map<Identifier, Long> counts, Identifier item, long amount) {
-        if (counts.merge(item, amount, Long::sum) == 0) counts.remove(item);
-    }
-
-    private static String describeCounts(Map<Identifier, Long> counts) {
-        return counts.isEmpty() ? "nothing" : String.join(", ", counts.entrySet().stream()
-                .map(entry -> entry.getValue() + " × " + entry.getKey()).toList());
-    }
-
     private static Identifier itemId(ItemStack item) {
         return BuiltInRegistries.ITEM.getKey(item.getItem());
     }
@@ -792,7 +722,53 @@ final class ScenarioRunner {
         return scenario.blocks().get(target).pos();
     }
 
-    private BlockPos absolute(BlockPos relative) {
+    @Override
+    public Scenario scenario() {
+        return scenario;
+    }
+
+    @Override
+    public String runName() {
+        return scenario.name();
+    }
+
+    @Override
+    public GameTestHelper helper() {
+        return helper;
+    }
+
+    @Override
+    public ServerLevel level() {
+        return level;
+    }
+
+    @Override
+    public ServerPlayer player() {
+        return player;
+    }
+
+    @Override
+    public int now() {
+        return recorder.now();
+    }
+
+    @Override
+    public Map<BlockPos, String> tracked() {
+        return java.util.Collections.unmodifiableMap(tracked);
+    }
+
+    @Override
+    public Map<Identifier, Long> initialCounts() {
+        return java.util.Collections.unmodifiableMap(initial);
+    }
+
+    @Override
+    public List<Replay> replays() {
+        return java.util.Collections.unmodifiableList(replays);
+    }
+
+    @Override
+    public BlockPos absolute(BlockPos relative) {
         return helper.absolutePos(relative);
     }
 
@@ -820,13 +796,6 @@ final class ScenarioRunner {
         return user;
     }
 
-    private record Target(String name, BlockPos pos) {}
-
-    private record DetachedSnapshot(BlockEntityType<?> type, BlockState state, CompoundTag data) {}
-
-    private record Balance(Map<Identifier, Long> consumed, Map<Identifier, Long> produced,
-                           Map<Identifier, Long> expected, Map<Identifier, Long> actual) {}
-
     /** Stack grouping ignores stack size but keeps every data component. */
     private record StackContents(ItemStack stack) {
         @Override
@@ -837,35 +806,6 @@ final class ScenarioRunner {
         @Override
         public int hashCode() {
             return ItemStack.hashItemAndComponents(stack);
-        }
-    }
-
-    private static final class Replay {
-        private final String name;
-        private final int tick;
-        private final Map<BlockPos, BlockPos> copies;
-        private final ServerPlayer player;
-        private final Map<String, Target> targets = new LinkedHashMap<>();
-        private int eventStart;
-        private int compared;
-        private String failure;
-
-        private Replay(String name, int tick, Map<BlockPos, BlockPos> copies, ServerPlayer player) {
-            this.name = name;
-            this.tick = tick;
-            this.copies = copies;
-            this.player = player;
-        }
-
-        private void fail(String detail) {
-            if (failure == null) failure = detail;
-        }
-    }
-
-    private record Rule(String name, boolean passed, String detail) {
-        @Override
-        public String toString() {
-            return "%s: %s (%s)".formatted(name, passed ? "PASS" : "FAIL", detail);
         }
     }
 }

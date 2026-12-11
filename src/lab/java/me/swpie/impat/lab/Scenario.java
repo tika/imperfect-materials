@@ -20,19 +20,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-record Scenario(String name, String description, int maxTicks, Map<String, Placement> blocks,
+public record Scenario(String name, String description, int maxTicks, Map<String, Placement> blocks,
                 List<Supply> inventory, List<Action> actions, List<Expectation> expectations,
                 List<Transform> transforms, MachineReference machineReference) {
-    record Placement(Identifier block, BlockPos pos, Map<String, String> properties, boolean place, List<String> itemFields) {}
-    record Supply(int slot, Identifier item, int count, Float purity) {}
-    record Condition(Identifier block, Map<String, String> properties) {}
-    record Action(String type, String target, int at, int slot, String label, Condition condition,
+    public record Placement(Identifier block, BlockPos pos, Map<String, String> properties, boolean place, List<String> itemFields) {}
+    public record Supply(int slot, Identifier item, int count, Float purity) {}
+    public record Condition(Identifier block, Map<String, String> properties) {}
+    public record Action(String type, String target, int at, int slot, String label, Condition condition,
                   int timeout, String mark, BlockPos into, List<BlockPos> copyOffsets) {}
-    record Expectation(String name, String type, String target, Condition condition,
+    public record Expectation(String name, String type, String target, Condition condition,
                        Identifier item, int count, Float purity, String mark, int tick, int tolerance,
                        JsonObject match) {}
-    record Transform(Map<Identifier, Integer> consume, Map<Identifier, Integer> produce) {}
-    record MachineReference(String target, String heading, List<String> blockProperties, Expectation collection,
+    public record Transform(Map<Identifier, Integer> consume, Map<Identifier, Integer> produce) {}
+    public record MachineReference(String target, String heading, List<String> blockProperties, Expectation collection,
                             Expectation completion, String startMark, Map<Identifier, String> consumedAs) {}
 
     static List<Scenario> discover() {
