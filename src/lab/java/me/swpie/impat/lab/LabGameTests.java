@@ -39,7 +39,11 @@ public final class LabGameTests {
 
     public LabGameTests(IEventBus bus) {
         LogCapture.install();
-        PlantedBugs.register(bus);
+        // Planted-bug blocks belong to headless self-tests; registering them on a live lab engine
+        // would break real clients (such as the render node) that do not load impmat_lab.
+        if (!Boolean.getBoolean("lab.engine")) {
+            PlantedBugs.register(bus);
+        }
         for (Scenario scenario : SCENARIOS) {
             for (String name : scenario.optOuts().keySet()) {
                 if (!Rules.OPTIONAL.contains(name)) {

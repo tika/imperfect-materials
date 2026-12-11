@@ -31,6 +31,12 @@ On a Mac with Vulkan support:
 python3 tools/lab-engine/render_smoke.py --accept-eula
 ```
 
+To also verify the captured tick-60 `assay_and_chest` frame against a saved baseline PNG pixel-for-pixel (`comparison.equal` true and `comparison.changed_pixels` equal to `0`), pass `--reference`:
+
+```sh
+python3 tools/lab-engine/render_smoke.py --accept-eula --reference lab/references/assay_and_chest.png
+```
+
 For Linux CI with Docker:
 
 ```sh
@@ -38,3 +44,18 @@ sh tools/lab-engine/render-container.sh --accept-eula
 ```
 
 Pass `--accept-eula` only if you accept the [Minecraft EULA](https://www.minecraft.net/eula). Both commands stage `assay_and_chest` in a fresh loopback engine, capture two independent frames at the same camera and tick, and check that changing the camera changes the pixels. The container selects Mesa lavapipe explicitly, checks that Vulkan sees a software device, and mounts neither a display server nor a GPU device. The Linux runner writes images and logs to `build/lab/render-container/`.
+
+## Reference baselines and CI
+
+Checked-in baselines for the tick-60 `assay_and_chest` smoke frame are stored per renderer because driver, shader and texture-filtering differences can change pixels across GPUs:
+
+- `lab/references/assay_and_chest.png` — macOS Vulkan baseline.
+- `lab/references/assay_and_chest.lavapipe.png` — Linux Mesa lavapipe software-renderer baseline.
+
+The `render-smoke` job in `.github/workflows/build.yml` runs on `ubuntu-latest` after `build`. It installs `libegl1`, `libfontconfig1`, `libgl1`, `libvulkan1`, `mesa-vulkan-drivers` and `vulkan-tools`, selects `/usr/share/vulkan/icd.d/lvp_icd*.json` via `VK_DRIVER_FILES`, confirms `PHYSICAL_DEVICE_TYPE_CPU` in `vulkaninfo --summary`, and runs:
+
+```sh
+python3 tools/lab-engine/render_smoke.py --accept-eula --reference lab/references/assay_and_chest.lavapipe.png
+```
+
+On failure, the job uploads `build/lab/frames/` (including captured PNGs, client/engine logs and `vulkaninfo.txt`) as the `render-smoke-frames` workflow artifact.

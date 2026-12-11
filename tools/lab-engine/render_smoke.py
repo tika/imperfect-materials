@@ -14,13 +14,22 @@ from pool import Launch, ROOT
 from render_frame import frame
 
 
-def smoke():
+def smoke(reference=None):
+    if reference is not None:
+        ref_path = Path(reference).expanduser()
+        if not ref_path.is_absolute() and not ref_path.exists() and (ROOT / ref_path).is_file():
+            ref_path = ROOT / ref_path
+        if not ref_path.is_file():
+            raise FileNotFoundError(f"Reference PNG not found: {reference}")
+        reference = str(ref_path.resolve())
     subprocess.run(["./gradlew", "prepareLabPoolEngine", "renderClasses", "downloadAssets"],
                    cwd=ROOT, check=True)
     log = ROOT / "build/lab/frames/engine.log"
     log.parent.mkdir(parents=True, exist_ok=True)
-    (ROOT / "run").mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="fs-", dir=ROOT / "run") as directory:
+    run_dir = ROOT / "run"
+    run_dir.mkdir(exist_ok=True)
+    temp_root = run_dir if len(str(run_dir / "fs-12345678/world/control/lab.sock")) < 100 else Path("/tmp")
+    with tempfile.TemporaryDirectory(prefix="fs-", dir=temp_root) as directory:
         directory = Path(directory)
         launch = directory / "launch"
         world = directory / "world"
@@ -51,13 +60,18 @@ def smoke():
                 camera = {"x": x + 1.5, "y": y + 3.5, "z": z - 3.5, "yaw": 0, "pitch": 20,
                           "dimension": scene["dimension"]}
                 arguments = {"tick": tick, "camera": camera}
-                first = frame(arguments, engine_call=engine_call)
+                first_arguments = {**arguments, "reference": reference} if reference is not None else arguments
+                first = frame(first_arguments, engine_call=engine_call)
                 second = frame({**arguments, "reference": first["path"]}, engine_call=engine_call)
                 shifted = {"tick": tick, "camera": {**camera, "yaw": 45}, "reference": first["path"]}
                 third = frame(shifted, engine_call=engine_call)
                 print(json.dumps({"reference": first, "same_camera": second, "different_camera": third}, indent=2))
                 if not second["comparison"]["equal"] or third["comparison"]["equal"]:
                     raise RuntimeError("Same-camera frames must match; a changed camera must change the frame")
+                if reference is not None:
+                    comparison = first.get("comparison") or {}
+                    if not comparison.get("equal") or comparison.get("changed_pixels") != 0:
+                        raise RuntimeError(f"Captured frame did not match reference {reference}: {comparison}")
             finally:
                 if process.poll() is None:
                     process.terminate()
@@ -70,6 +84,8 @@ def smoke():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--accept-eula", action="store_true", help="Accept https://www.minecraft.net/eula")
-    if not parser.parse_args().accept_eula:
+    parser.add_argument("--reference", help="Path to a saved reference PNG to verify against")
+    args = parser.parse_args()
+    if not args.accept_eula:
         parser.error("--accept-eula is required")
-    smoke()
+    smoke(reference=args.reference)
