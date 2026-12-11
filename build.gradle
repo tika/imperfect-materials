@@ -51,6 +51,21 @@ neoForge {
             systemProperty 'mcdev.probe.token', providers.environmentVariable('IMPMAT_PROBE_TOKEN').getOrElse('impmat-local')
         }
 
+        // Spike: a client with no window, for render nodes. SDL3's offscreen video driver gives the
+        // graphics backend a surface without opening a window. -PrenderBackend=vulkan|opengl picks the API.
+        renderNode {
+            client()
+            loadedMods.set(project.provider { [neoForge.mods.getByName(project.mod_id), neoForge.mods.getByName('impmat_render')] })
+            gameDirectory = project.file('run/render-node')
+            // Render nodes must never be heard: OpenAL Soft's null backend opens no audio device.
+            environment.put('ALSOFT_DRIVERS', 'null')
+            environment.put('SDL_AUDIO_DRIVER', 'dummy')
+            environment.put('SDL_VIDEO_DRIVER', providers.gradleProperty('renderVideoDriver').getOrElse('offscreen'))
+            programArguments.addAll('--graphicsBackend', providers.gradleProperty('renderBackend').getOrElse('vulkan'))
+            systemProperty 'mcdev.probe.client.port', '39838'
+            systemProperty 'mcdev.probe.token', 'impmat-render'
+        }
+
         client {
             client()
 
@@ -192,3 +207,19 @@ idea {
 
 apply from: 'gradle/lab.gradle'
 apply from: 'gradle/lab-production.gradle'
+
+// Spike: the render-node support mod, its own source set so it never enters the mod jar.
+sourceSets {
+    render {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+neoForge {
+    addModdingDependenciesTo sourceSets.render
+    mods {
+        impmat_render {
+            sourceSet sourceSets.render
+        }
+    }
+}

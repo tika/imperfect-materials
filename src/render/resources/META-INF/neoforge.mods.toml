@@ -1,0 +1,18 @@
+license="All Rights Reserved"
+modLoader="javafml"
+loaderVersion="[1,)"
+
+[[mods]]
+modId="impmat_render"
+version="1.0.0"
+displayName="Imperfect Materials render node"
+description="Lets the client run with no window, for render nodes. Loaded only by the renderNode run; never shipped."
+
+[[dependencies.impmat_render]]
+modId="impmat"
+type="required"
+ordering="AFTER"
+side="CLIENT"
+
+[[mixins]]
+config="impmat.render.mixins.json"
