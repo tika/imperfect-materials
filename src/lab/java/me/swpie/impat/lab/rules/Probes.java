@@ -1,8 +1,12 @@
 package me.swpie.impat.lab.rules;
 
 import me.swpie.impat.lab.Scenario;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,8 +19,7 @@ public final class Probes {
 
     public static List<Scenario> derive(Scenario scenario) {
         List<String> targets = scenario.blocks().entrySet().stream()
-                .filter(entry -> BuiltInRegistries.BLOCK.getOptional(entry.getValue().block())
-                        .map(block -> block instanceof EntityBlock && block.defaultBlockState().hasBlockEntity()).orElse(false))
+                .filter(entry -> hasBlockEntity(entry.getValue()))
                 .map(Map.Entry::getKey).toList();
         int at = probeTick(scenario);
         var runs = new ArrayList<Scenario>();
@@ -41,5 +44,20 @@ public final class Probes {
         int last = scenario.actions().stream().filter(action -> action.at() >= 0 && !action.type().equals("save_reload"))
                 .mapToInt(Scenario.Action::at).max().orElse(0);
         return last + 5;
+    }
+
+    private static boolean hasBlockEntity(Scenario.Placement placement) {
+        Block block = BuiltInRegistries.BLOCK.getOptional(placement.block()).orElse(null);
+        if (!(block instanceof EntityBlock entityBlock)) return false;
+        BlockState state = block.defaultBlockState();
+        for (var prop : placement.properties().entrySet()) {
+            Property<?> definition = block.getStateDefinition().getProperty(prop.getKey());
+            if (definition != null) state = applyProperty(state, definition, prop.getValue());
+        }
+        return state.hasBlockEntity() && entityBlock.newBlockEntity(BlockPos.ZERO, state) != null;
+    }
+
+    private static <T extends Comparable<T>> BlockState applyProperty(BlockState state, Property<T> prop, String value) {
+        return prop.getValue(value).map(parsed -> state.setValue(prop, parsed)).orElse(state);
     }
 }

@@ -104,7 +104,7 @@ public final class CopperFurnaceEntity extends BlockEntity {
 
     void inspectOrCollect(ServerPlayer player, BlockState state, boolean atBase) {
         if (furnace.output() != null && atBase) {
-            player.getInventory().placeItemBackInInventory(stackOf(furnace.takeOutput()), Prediction.SERVER_ONLY);
+            player.getInventory().placeItemBackInInventory(stackOf(furnace.takeOutput()), false, Prediction.SERVER_ONLY);
             setChanged();
             if (level instanceof ServerLevel server) {
                 server.setBlock(worldPosition, state.setValue(CopperFurnaceBlock.READY, false), Block.UPDATE_CLIENTS);
@@ -119,7 +119,7 @@ public final class CopperFurnaceEntity extends BlockEntity {
             }
         } else if (player.isShiftKeyDown() && !furnace.isFiring() && !charge.isEmpty()) {
             furnace.unload();
-            player.getInventory().placeItemBackInInventory(charge, Prediction.SERVER_ONLY);
+            player.getInventory().placeItemBackInInventory(charge, false, Prediction.SERVER_ONLY);
             charge = ItemStack.EMPTY;
             setChanged();
         } else {

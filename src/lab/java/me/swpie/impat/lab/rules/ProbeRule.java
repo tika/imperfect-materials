@@ -261,8 +261,12 @@ public final class ProbeRule implements LabRule {
 
     private void noteFixture(RunContext run) {
         run.helper().forEveryBlockInStructure(relative -> {
-            Item item = run.level().getBlockState(run.absolute(relative)).getBlock().asItem();
+            Block block = run.level().getBlockState(run.absolute(relative)).getBlock();
+            Item item = block.asItem();
             if (item != net.minecraft.world.item.Items.AIR) fixtureItems.add(BuiltInRegistries.ITEM.getKey(item));
+            // Vanilla campfires drop charcoal or soul soil when broken or exploded without Silk Touch.
+            if (block == Blocks.CAMPFIRE) fixtureItems.add(BuiltInRegistries.ITEM.getKey(net.minecraft.world.item.Items.CHARCOAL));
+            if (block == Blocks.SOUL_CAMPFIRE) fixtureItems.add(BuiltInRegistries.ITEM.getKey(net.minecraft.world.item.Items.SOUL_SOIL));
         });
     }
 

@@ -54,6 +54,7 @@ public final class TripHammerEntity extends BlockEntity {
         workpiece = held.copyWithCount(1);
         held.consume(1, player);
         strikes = quality = heat = cooldown = 0;
+        hotStrike = false;
         setChanged();
         if (level instanceof ServerLevel server) {
             BlockPos bed = bedPos(getBlockState());
@@ -70,9 +71,10 @@ public final class TripHammerEntity extends BlockEntity {
         if (workpiece.isEmpty()) {
             message(player, "load_anvil");
         } else if (hasIngot() || player.isShiftKeyDown()) {
-            player.getInventory().placeItemBackInInventory(workpiece, Prediction.SERVER_ONLY);
+            player.getInventory().placeItemBackInInventory(workpiece, false, Prediction.SERVER_ONLY);
             workpiece = ItemStack.EMPTY;
-            cooldown = 0;
+            strikes = quality = heat = cooldown = 0;
+            hotStrike = false;
             setChanged();
         } else {
             message(player, "use_crank");
@@ -124,15 +126,24 @@ public final class TripHammerEntity extends BlockEntity {
         BlockPos bed = bedPos(state);
         int stage = 0;
         boolean striking = cooldown > 0;
+        boolean changed = false;
         if (!workpiece.isEmpty()) {
             if (hasIngot()) {
                 stage = 5;
             } else {
-                heat = hasHeat(level, bed) ? Math.min(heat + 1, HOT_FROM * 2) : Math.max(heat - 1, 0);
+                int nextHeat = hasHeat(level, bed) ? Math.min(heat + 1, HOT_FROM * 2) : Math.max(heat - 1, 0);
+                if (nextHeat != heat) {
+                    heat = nextHeat;
+                    changed = true;
+                }
                 stage = isHot() ? 2 : 1;
             }
-            if (cooldown > 0) cooldown--;
+            if (cooldown > 0) {
+                cooldown--;
+                changed = true;
+            }
         }
+        if (changed) setChanged();
 
         int renderedStage = striking && stage != 0 ? (hotStrike ? 4 : 3) : stage;
         if (state.getValue(TripHammerBlock.STAGE) != renderedStage) {
@@ -169,14 +180,20 @@ public final class TripHammerEntity extends BlockEntity {
         data.store("workpiece", ItemStack.OPTIONAL_CODEC, workpiece);
         data.putInt("strikes", strikes);
         data.putInt("quality", quality);
+        data.putInt("heat", heat);
+        data.putInt("cooldown", cooldown);
+        data.putBoolean("hot_strike", hotStrike);
     }
 
     @Override
     protected void loadAdditional(ValueInput data) {
         super.loadAdditional(data);
         workpiece = data.read("workpiece", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
-        strikes = Math.clamp(data.getIntOr("strikes", 0), 0, STRIKES - 1);
+        strikes = Math.clamp(data.getIntOr("strikes", 0), 0, STRIKES);
         quality = Math.clamp(data.getIntOr("quality", 0), -strikes, strikes);
+        heat = Math.clamp(data.getIntOr("heat", 0), 0, HOT_FROM * 2);
+        cooldown = Math.clamp(data.getIntOr("cooldown", 0), 0, STRIKE_TICKS);
+        hotStrike = data.getBooleanOr("hot_strike", false);
     }
 
     @Override

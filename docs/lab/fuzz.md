@@ -173,14 +173,16 @@ is the smallest scenario that shows the bug.
 
 ## Findings so far
 
-Mod bug, reported and **not fixed** (scenarios in `lab/scenarios/found/`):
+Mod bugs found by the fuzzer and fixed (promoted to regression scenarios in `lab/scenarios/`):
 
-- `TripHammerEntity` saves the workpiece, strikes and quality but not `heat`, `cooldown` or `hotStrike`. After a
-  save and reload (a chunk unload in play) a heated workpiece is cold again and a striking hammer can strike again
-  at once, so a hot strike can become a cold one and the ingot's grade can change.
-  `save_reload_consistency-f98a92db.json` (heat, from the quick seed) and `save_reload_consistency-55dc03fa.json`
-  (cooldown, seed 1 index 280). All 48 failures in 4000 runs from seed 1 involved a hammer and a campfire (long runs shrink some of them to other layouts of the same bug, with other hashes); 6000 runs
-  with `-Pexclude=hammer` found nothing.
+- Fixed: `TripHammerEntity` previously saved workpiece, strikes and quality but not `heat`, `cooldown` or `hotStrike`.
+  It now persists all three (and calls `setChanged()` when heat or cooldown changes during ticks). Covered by
+  `trip_hammer_reload_heat.json` and `trip_hammer_reload_cooldown.json`.
+- Fixed: `CopperFurnaceEntity` and `TripHammerEntity` previously returned items with
+  `Inventory.placeItemBackInInventory(stack, Prediction.SERVER_ONLY)`, which sent an immediate out-of-band slot packet
+  without updating the menu's remote slot, causing a client/server inventory desync when a same-tick reload restored the
+  prior count. They now pass `shouldSendSetSlotPacket = false` so `broadcastChanges` keeps client and server in sync.
+  Covered by `bloomery_same_tick_sync.json`.
 
 Harness findings:
 

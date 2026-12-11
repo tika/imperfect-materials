@@ -1,0 +1,43 @@
+{
+  "description": "Regression test (from fuzzer seed 20261211 index 78): unloading and reloading a CopperFurnaceEntity in the same tick keeps client and server inventories synchronized.",
+  "max_ticks": 20,
+  "blocks": {
+    "b3": {
+      "block": "impmat:bloomery_brick",
+      "pos": [1, 1, 1],
+      "place": true,
+      "item_fields": [
+        "charge",
+        "output"
+      ]
+    }
+  },
+  "inventory": [
+    {
+      "slot": 3,
+      "item": "impmat:raw_chalcopyrite",
+      "count": 2
+    }
+  ],
+  "actions": [
+    {
+      "at": 1,
+      "type": "use",
+      "target": "b3",
+      "slot": 3
+    },
+    {
+      "at": 3,
+      "type": "sneak_use",
+      "target": "b3",
+      "slot": 1
+    },
+    {
+      "at": 3,
+      "type": "use",
+      "target": "b3",
+      "slot": 3
+    }
+  ],
+  "transforms": []
+}
