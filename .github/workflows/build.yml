@@ -32,6 +32,20 @@ jobs:
       - name: Run lab scenarios
         run: ./gradlew labRun
 
+      # Fixed-seed fuzz (docs/lab/fuzz.md): the planted-bug self-test, then generated scenarios.
+      # Fails on a failure that is not already in lab/scenarios/found/.
+      - name: Quick fuzz
+        run: ./gradlew labFuzzQuick
+
+      - name: Upload fuzz findings
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-findings
+          path: |
+            build/lab/fuzz/quick/
+            lab/scenarios/found/
+
   production-checks:
     # Runs the mod the way players do: static client-class scan, dev dedicated server boot
     # (once per server-side config toggle), and the released jar on a real NeoForge server install.

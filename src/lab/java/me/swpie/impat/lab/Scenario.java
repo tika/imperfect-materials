@@ -98,8 +98,23 @@ public record Scenario(String name, String description, int maxTicks, Map<String
         String name = filename.substring(0, filename.length() - ".json".length());
         try (var source = new JsonReader(Files.newBufferedReader(path))) {
             source.setStrictness(Strictness.STRICT);
+            return parse(name, JsonParser.parseReader(source).getAsJsonObject(), path.toString());
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot read " + path, e);
+        } catch (RuntimeException e) {
+            if (e instanceof InvalidScenario) throw e;
+            throw new IllegalArgumentException("Invalid lab scenario " + path + ": " + e, e);
+        }
+    }
+
+    /** Validates and builds a scenario from its JSON form, for scenarios built in code (the fuzzer). */
+    public static Scenario fromJson(String name, JsonObject json) {
+        return parse(name, json, name);
+    }
+
+    private static Scenario parse(String name, JsonObject json, String source) {
+        try {
             require(name.matches("[a-z0-9_-]+"), "invalid scenario filename");
-            var json = JsonParser.parseReader(source).getAsJsonObject();
             var blocks = new LinkedHashMap<String, Placement>();
             var positions = new HashSet<BlockPos>();
             for (var entry : json.getAsJsonObject("blocks").entrySet()) {
@@ -199,10 +214,14 @@ public record Scenario(String name, String description, int maxTicks, Map<String
                     Collections.unmodifiableMap(blocks), List.copyOf(inventory),
                     List.copyOf(actions), List.copyOf(expectations), List.copyOf(transforms), reference,
                     reasons(json, "rule_opt_outs"), probeAt, reasons(json, "expect_failures"), null);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Cannot read " + path, e);
         } catch (RuntimeException e) {
-            throw new IllegalArgumentException("Invalid lab scenario " + path + ": " + e, e);
+            throw new InvalidScenario("Invalid lab scenario " + source + ": " + e, e);
+        }
+    }
+
+    private static final class InvalidScenario extends IllegalArgumentException {
+        private InvalidScenario(String message, Throwable cause) {
+            super(message, cause);
         }
     }
 

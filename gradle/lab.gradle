@@ -132,3 +132,4 @@ tasks.register('labSelfTest') {
 tasks.named('check') { dependsOn 'labSelfTest' }
 
 apply from: 'gradle/lab-engine.gradle'
+apply from: 'gradle/lab-fuzz.gradle'

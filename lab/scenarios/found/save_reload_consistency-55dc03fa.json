@@ -1,0 +1,64 @@
+{
+  "description": "Real mod bug (not fixed), same cause as save_reload_consistency-f98a92db: TripHammerEntity does not save its strike cooldown. A crank at tick 1 starts the 6-tick cooldown; the copy reloaded on the same tick has none, so at tick 2 the original shows the striking stage and the copy does not, and the copy accepts a crank that the original ignores.",
+  "comment": "Found by the Lab fuzzer: seed 1, index 280 (vocabulary mod), failing rule save_reload_consistency. Original size: 2 blocks, 2 stacks (10 items), 11 actions, last action at tick 136. Shrunk in 143 runs to: 2 blocks, 1 stacks (1 items), 4 actions, last action at tick 2. Reproduce the original with ./gradlew labFuzz -Pseed=1 -Pindex=280",
+  "max_ticks": 20,
+  "blocks": {
+    "b0": {
+      "block": "impmat:trip_hammer",
+      "pos": [0, 0, 1],
+      "place": true,
+      "item_fields": [
+        "workpiece"
+      ]
+    },
+    "b0_anvil": {
+      "block": "impmat:trip_hammer",
+      "pos": [0, 0, 2],
+      "properties": {
+        "extension": "true"
+      }
+    },
+    "b1": {
+      "block": "minecraft:campfire",
+      "pos": [0, 1, 2]
+    }
+  },
+  "inventory": [
+    {
+      "slot": 0,
+      "item": "impmat:copper_bloom",
+      "count": 1
+    }
+  ],
+  "actions": [
+    {
+      "at": 1,
+      "type": "use",
+      "target": "b0_anvil",
+      "slot": 0
+    },
+    {
+      "at": 1,
+      "type": "use",
+      "target": "b0",
+      "slot": 1
+    },
+    {
+      "at": 1,
+      "type": "save_reload",
+      "target": "b0",
+      "into": [1, 2, 0],
+      "copy_offsets": [
+        [0, 0, 1],
+        [0, 1, 1]
+      ]
+    },
+    {
+      "at": 2,
+      "type": "use",
+      "target": "b0_anvil",
+      "slot": 1
+    }
+  ],
+  "transforms": []
+}

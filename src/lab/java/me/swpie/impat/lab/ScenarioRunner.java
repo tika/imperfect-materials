@@ -129,6 +129,9 @@ public final class ScenarioRunner implements RunContext {
         for (LabRule rule : rules) rule.observe(this);
     }
 
+
+    /** One rule's outcome, as reported to {@link #run(Scenario, GameTestHelper, Consumer)}. */
+
     private void start() {
         recorder.start();
         LabEngine.recording(scenario.name(), recorder);
@@ -224,7 +227,12 @@ public final class ScenarioRunner implements RunContext {
 
     private void interact(Scenario.Action action) {
         List<Replay> mirrors = replays.stream().filter(replay -> replay.targets().containsKey(action.target())).toList();
-        for (Replay replay : mirrors) replay.player().getInventory().replaceWith(player.getInventory());
+        for (Replay replay : mirrors) {
+            // Copy the stacks: Inventory.replaceWith shares them, so the mirror would spend the main player's items.
+            for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+                replay.player().getInventory().setItem(slot, player.getInventory().getItem(slot).copy());
+            }
+        }
         List<ItemStack> dropped = interact(action, player, action.target(), relative(action.target()), primaryDrops);
         for (Replay replay : mirrors) {
             Target copy = replay.targets().get(action.target());
