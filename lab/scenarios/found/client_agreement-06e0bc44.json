@@ -1,0 +1,77 @@
+{
+  "description": "Shrunk fuzz failure of client_agreement.",
+  "comment": "Found by the Lab fuzzer: seed 20261211, index 78 (vocabulary mod), failing rule client_agreement. Original size: 4 blocks, 1 stacks (6 items), 7 actions, last action at tick 33. Shrunk in 160 runs to: 2 blocks, 1 stacks (2 items), 4 actions, last action at tick 8. Reproduce the original with ./gradlew labFuzz -Pseed=20261211 -Pindex=78 Known mod bug, not fixed yet: CopperFurnaceEntity returns the charge with Inventory.placeItemBackInInventory, whose immediate slot packet does not update the menu's remote slot; a load in the same tick restores the old count, so broadcastChanges sends nothing and the client keeps the returned count.",
+  "max_ticks": 20,
+  "blocks": {
+    "b1": {
+      "block": "impmat:trip_hammer",
+      "pos": [
+        2,
+        0,
+        0
+      ],
+      "place": true,
+      "item_fields": [
+        "workpiece"
+      ]
+    },
+    "b1_anvil": {
+      "block": "impmat:trip_hammer",
+      "pos": [
+        2,
+        0,
+        1
+      ],
+      "properties": {
+        "extension": "true"
+      }
+    },
+    "b3": {
+      "block": "impmat:bloomery_brick",
+      "pos": [
+        2,
+        1,
+        1
+      ],
+      "place": true,
+      "item_fields": [
+        "charge",
+        "output"
+      ]
+    }
+  },
+  "inventory": [
+    {
+      "slot": 3,
+      "item": "impmat:raw_chalcopyrite",
+      "count": 2
+    }
+  ],
+  "actions": [
+    {
+      "at": 1,
+      "type": "use",
+      "target": "b3",
+      "slot": 3
+    },
+    {
+      "at": 3,
+      "type": "sneak_use",
+      "target": "b3",
+      "slot": 1
+    },
+    {
+      "at": 3,
+      "type": "use",
+      "target": "b3",
+      "slot": 3
+    },
+    {
+      "at": 8,
+      "type": "use",
+      "target": "b1_anvil",
+      "slot": 1
+    }
+  ],
+  "transforms": []
+}
