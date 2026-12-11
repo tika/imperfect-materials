@@ -85,9 +85,8 @@ final class Model {
         final Set<Cell> used = new HashSet<>();
         final Set<Cell> campfires = new HashSet<>();
         final Set<Cell> anvils = new HashSet<>();
-        /** Blocks that some reload copied, as its target or as part of the copy. */
-        final Set<String> copied = new HashSet<>();
-        int mirroredTick = -1;
+        /** Cells directly above a chest (or its reload copy) that must stay clear so the lid can open. */
+        final Set<Cell> chestLids = new HashSet<>();
         final Map<String, Integer> consumed = new HashMap<>();
         final Map<String, Integer> produced = new HashMap<>();
         final List<List<Cell>> copyOffsets = new ArrayList<>();
@@ -106,11 +105,16 @@ final class Model {
                     require(cell.inBounds(), "block outside the arena");
                     require(used.add(cell), "overlapping blocks");
                 }
-                require(headroom(block.kind(), block.pos()), "bloomery smoke above the arena");
                 if (block.kind() == Kind.CAMPFIRE) campfires.add(block.pos());
                 if (block.kind() == Kind.HAMMER) anvils.add(block.pos().plus(Cell.ANVIL));
+                if (block.kind() == Kind.CHEST) {
+                    Cell above = block.pos().plus(new Cell(0, 1, 0));
+                    require(above.inBounds(), "chest blocked by arena ceiling");
+                    chestLids.add(above);
+                }
                 machines.put(block.name(), new Machine(block));
             }
+            for (Cell lid : chestLids) require(!used.contains(lid), "block above chest");
             for (Block block : program.blocks()) {
                 if (block.kind() == Kind.HAMMER) require(!names.contains(Program.anvil(block.name())), "name clash");
             }
@@ -130,17 +134,9 @@ final class Model {
                 waits.add(null);
                 Machine machine = machines.get(owner.name());
                 boolean anvil = !owner.name().equals(step.target());
-                if (!step.type().equals("wait") && !step.type().equals("save_reload") && copied.contains(owner.name())) {
-                    // The recorder snapshots block states between actions, so two mirrored actions in one tick
-                    // interleave the original's and the copy's events differently.
-                    require(mirroredTick != step.at(), "two mirrored actions in one tick");
-                    mirroredTick = step.at();
-                }
                 switch (step.type()) {
                     case "use", "sneak_use" -> {
                         require(step.slot() >= 0 && step.slot() < 9, "bad slot");
-                        // Opening a container menu closes later by distance, at a tick that differs per player.
-                        require(owner.kind() != Kind.CHEST && owner.kind() != Kind.BARREL, "container menus");
                         if (machine.present) use(machine, anvil, step);
                     }
                     case "break" -> breakBlock(machine, step);
@@ -255,9 +251,6 @@ final class Model {
 
         private void saveReload(Machine machine, boolean anvil, Step step) {
             require(machine.present && machine.block.kind().blockEntity && !anvil, "nothing to reload");
-            // A save is recorded as an action on the saved block. A copy made earlier that includes this block
-            // (its own reload, or a hammer's campfire) never sees that action, so its timeline would differ.
-            require(!copied.contains(machine.block.name()), "block already copied");
             require(step.into() != null, "reload without destination");
             Block block = machine.block;
             List<Cell> footprint = block.kind().footprint();
@@ -276,30 +269,25 @@ final class Model {
             List<Cell> cells = new ArrayList<>();
             cells.add(step.into());
             for (Cell offset : offsets) cells.add(step.into().plus(offset));
-            for (Cell cell : cells) require(cell.inBounds() && !used.contains(cell), "no room for the reload copy");
-            require(headroom(block.kind(), step.into()), "bloomery smoke above the arena");
+            for (Cell cell : cells) {
+                require(cell.inBounds() && !used.contains(cell), "no room for the reload copy");
+                require(!chestLids.contains(cell), "reload copy blocks a chest");
+            }
+            if (block.kind() == Kind.CHEST) {
+                Cell above = step.into().plus(new Cell(0, 1, 0));
+                require(above.inBounds() && !used.contains(above), "reloaded chest blocked above");
+                chestLids.add(above);
+            }
             // A copy must sit in the same surroundings: heat reaches an anvil from any adjacent campfire.
             Cell copyAnvil = block.kind() == Kind.HAMMER ? step.into().plus(Cell.ANVIL) : null;
             for (Cell fire : campfires) require(copyAnvil == null || !fire.adjacent(copyAnvil), "copy anvil near a campfire");
             for (Cell fire : copiedCampfires) {
                 for (Cell other : anvils) require(!fire.adjacent(other), "copied campfire near an anvil");
             }
-            copied.add(block.name());
-            for (Block other : program.blocks()) {
-                if (offsets.contains(other.pos().minus(block.pos()))) copied.add(other.name());
-            }
             used.addAll(cells);
             campfires.addAll(copiedCampfires);
             if (copyAnvil != null) anvils.add(copyAnvil);
             copyOffsets.set(copyOffsets.size() - 1, List.copyOf(offsets));
-        }
-
-        /**
-         * A bloomery's bellows smoke rises from the top of its shaft (2 blocks up). The recorder only sees effects
-         * inside the arena, so a bloomery too high would hide the smoke of the original but not of its copy.
-         */
-        private static boolean headroom(Kind kind, Cell pos) {
-            return kind != Kind.BLOOMERY || pos.y() + 2 < Cell.SIZE_Y;
         }
 
         private void take(int slot) {

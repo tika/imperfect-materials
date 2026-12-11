@@ -79,6 +79,7 @@ public final class ScenarioRunner implements RunContext {
     private final List<ServerPlayer> players = new ArrayList<>();
     private final Set<UUID> replayDrops = new HashSet<>();
     private final Set<UUID> primaryDrops = new HashSet<>();
+    private final Set<Integer> saveReloadEvents = new HashSet<>();
     private final Map<Identifier, Long> initial = new TreeMap<>();
     private final List<LabRule> rules;
     private final SaveReloadRule saveReload;
@@ -260,6 +261,7 @@ public final class ScenarioRunner implements RunContext {
                 }
             } else {
                 helper.useBlock(pos, user);
+                if (user.containerMenu != user.inventoryMenu) user.closeContainer();
             }
         } finally {
             user.setShiftKeyDown(false);
@@ -279,6 +281,7 @@ public final class ScenarioRunner implements RunContext {
         String name = action.target() + "_reload";
         for (int index = 2; trackedName(name); index++) name = action.target() + "_reload_" + index;
         BlockPos source = relative(action.target());
+        saveReloadEvents.add(recorder.events().size());
         recorder.action(action.label(), absolute(source));
         recorder.endAction();
         if (level.getBlockEntity(absolute(source)) == null) {
@@ -497,18 +500,22 @@ public final class ScenarioRunner implements RunContext {
 
     @Override
     public List<JsonObject> comparableEvents(int index, String target, BlockPos base) {
-        return recorder.events().stream().skip(index)
-                // Packet delivery depends on each player's view. Compare the world's snapshots instead.
-                .filter(event -> !type(event).equals(LabRecorder.BLOCK_UPDATE))
-                .filter(event -> target.equals(machine(event)))
-                .map(event -> {
-                    JsonObject copy = event.deepCopy();
-                    copy.remove("player");
-                    // Sound pitch can be randomized between identical actions.
-                    copy.remove("pitch");
-                    if (copy.has("pos")) copy.add("pos", relativePosition(event, base));
-                    return copy;
-                }).toList();
+        List<JsonObject> events = recorder.events();
+        var result = new ArrayList<JsonObject>();
+        for (int i = index; i < events.size(); i++) {
+            if (saveReloadEvents.contains(i)) continue;
+            JsonObject event = events.get(i);
+            // Packet delivery depends on each player's view. Compare the world's snapshots instead.
+            if (type(event).equals(LabRecorder.BLOCK_UPDATE)) continue;
+            if (!target.equals(machine(event))) continue;
+            JsonObject copy = event.deepCopy();
+            copy.remove("player");
+            // Sound pitch can be randomized between identical actions.
+            copy.remove("pitch");
+            if (copy.has("pos")) copy.add("pos", relativePosition(event, base));
+            result.add(copy);
+        }
+        return result;
     }
 
     private void execute(Runnable task) {

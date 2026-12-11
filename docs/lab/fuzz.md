@@ -73,7 +73,7 @@ Blocks (`Kind`), placed anywhere in the 5×4×3 arena where they fit:
 | roaster | `impmat:roasting_oven` | Item fields `charge`, `output` |
 | bloomery | `impmat:bloomery_brick` | Placed with its shaft above; item fields `charge`, `output` |
 | hammer | `impmat:trip_hammer` | Crank at the position, anvil one block south, declared as `<name>_anvil`; item field `workpiece`. Usually gets a campfire next to the anvil |
-| chest, barrel | `minecraft:chest`, `minecraft:barrel` | Placed, broken and reloaded, never used (see limits) |
+| chest, barrel | `minecraft:chest`, `minecraft:barrel` | Placed, used (menu opens and closes immediately), broken and reloaded; chests keep the cell above clear so the lid can open |
 | campfire | `minecraft:campfire` | Heat for hammers; never broken |
 | dupe box | `impmat_lab:dupe_box` | Self-test only |
 
@@ -110,18 +110,11 @@ it knows what each action holds. Where an outcome depends on details it does not
 - A crank 5–7 ticks after a strike: whether the 6-tick cooldown has run out depends on tick order.
 - Two ingots in the inventory: their grades are not modelled, so they might not stack.
 
-It also keeps scenarios inside what the always-on rules can compare fairly:
+It also keeps reload copies in equivalent surroundings so the always-on rules can compare them fairly:
 
-- No use of chests and barrels: the menu closes by distance at a tick that differs between the main and the reload
-  players.
-- A block is saved at most once, and never after another reload copied it: the save is recorded as an action on
-  the original that the earlier copy never sees.
-- At most one mirrored action per tick on a reloaded block: the recorder snapshots block entities once per tick, so
-  two mirrored actions interleave the original's and the copy's events differently.
-- A bloomery's base is at most at y 1, so the smoke from the top of its shaft stays inside the recorded arena.
-
-Each of these was a false failure the fuzzer found and shrank. Several could instead be fixed in the runner or the
-recorder; see "Harness findings" below.
+- Hammer copies have the same campfire adjacency as the original (an adjacent campfire heats the anvil).
+- Chests (and their reload copies) keep the cell directly above them clear inside the arena, so the lid is not blocked
+  by another block or the GameTest barrier ceiling.
 
 ## Shrinking
 
@@ -189,6 +182,16 @@ Harness findings:
 - Fixed: the reload mirror shared the main player's `ItemStack` objects (`Inventory.replaceWith`), so a mirrored
   action spent the main player's items and `item_conservation` failed for any use with an item after a
   `save_reload`. The runner now copies the stacks.
-- Left to the runner and recorder, worked around in the model (see "Valid by construction"): container menus that
-  close by distance, repeated saves of one block, several mirrored actions in one tick, and effects above the
-  recorded arena.
+- Fixed: container menus opened by `use` (chests, barrels) previously stayed open and closed later by distance at
+  different ticks for the main and reload players; `ScenarioRunner.interact` now closes any opened container menu
+  immediately, and `ClientView` tracks open container menus from `ClientboundOpenScreenPacket` /
+  `ClientboundContainerClosePacket` so player inventory updates sent through non-inventory menus stay in sync.
+- Fixed: repeated `save_reload` of one block (or saving a block already copied by another reload) previously recorded
+  an asymmetric `action` event on the original; `ScenarioRunner.comparableEvents` now skips `save_reload` harness
+  meta-actions.
+- Fixed: `LabRecorder` now extends vertical effect bounds by 2 blocks above the structure so smoke and poof particles
+  from a bloomery at `y = 2` stay recorded.
+- Relaxed in `Model`: all four workarounds above (plus the same-tick mirrored action limit, which is safe because
+  `comparableEvents` projects each target independently and `snapshot()` runs after each tick's actions) have been
+  removed. Chests still require an unobstructed cell directly above them inside the arena so original and copy have the
+  same lid clearance.

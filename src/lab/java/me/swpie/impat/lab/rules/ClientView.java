@@ -10,10 +10,12 @@ import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundChunkBatchFinishedPacket;
+import net.minecraft.network.protocol.game.ClientboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
+import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
@@ -21,6 +23,7 @@ import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.EntityBlock;
@@ -48,6 +51,7 @@ public final class ClientView implements AutoCloseable {
     private final Map<BlockPos, CompoundTag> blockEntities = new HashMap<>();
     private final Map<Integer, ItemStack> items = new HashMap<>();
     private final Map<Integer, ItemStack> inventory = new HashMap<>();
+    private AbstractContainerMenu openMenu;
     private boolean inventoryKnown;
     private int packets;
     private Runnable detach = () -> {};
@@ -129,13 +133,19 @@ public final class ClientView implements AutoCloseable {
                 }
             }
             case ClientboundRemoveEntitiesPacket remove -> remove.entityIds().forEach(items::remove);
+            case ClientboundOpenScreenPacket open -> openMenu = open.getType().create(open.getContainerId(), player.getInventory());
+            case ClientboundContainerClosePacket close -> {
+                if (openMenu != null && close.getContainerId() == openMenu.containerId) openMenu = null;
+            }
             case ClientboundContainerSetContentPacket content -> {
-                if (content.containerId() != player.inventoryMenu.containerId) break;
-                for (int slot = 0; slot < content.items().size(); slot++) menuSlot(slot, content.items().get(slot));
-                inventoryKnown = true;
+                AbstractContainerMenu menu = menuFor(content.containerId());
+                if (menu == null) break;
+                for (int slot = 0; slot < content.items().size(); slot++) menuSlot(menu, slot, content.items().get(slot));
+                if (menu == player.inventoryMenu) inventoryKnown = true;
             }
             case ClientboundContainerSetSlotPacket slot -> {
-                if (slot.getContainerId() == player.inventoryMenu.containerId) menuSlot(slot.getSlot(), slot.getItem());
+                AbstractContainerMenu menu = menuFor(slot.getContainerId());
+                if (menu != null) menuSlot(menu, slot.getSlot(), slot.getItem());
             }
             case ClientboundSetPlayerInventoryPacket slot -> inventory.put(slot.slot(), slot.contents().copy());
             default -> {
@@ -143,9 +153,15 @@ public final class ClientView implements AutoCloseable {
         }
     }
 
-    private void menuSlot(int menuSlot, ItemStack stack) {
-        if (menuSlot < 0 || menuSlot >= player.inventoryMenu.slots.size()) return;
-        var slot = player.inventoryMenu.getSlot(menuSlot);
+    private AbstractContainerMenu menuFor(int containerId) {
+        if (containerId == player.inventoryMenu.containerId) return player.inventoryMenu;
+        if (openMenu != null && containerId == openMenu.containerId) return openMenu;
+        return null;
+    }
+
+    private void menuSlot(AbstractContainerMenu menu, int menuSlot, ItemStack stack) {
+        if (menuSlot < 0 || menuSlot >= menu.slots.size()) return;
+        var slot = menu.getSlot(menuSlot);
         if (slot.container == player.getInventory()) inventory.put(slot.getContainerSlot(), stack.copy());
     }
 

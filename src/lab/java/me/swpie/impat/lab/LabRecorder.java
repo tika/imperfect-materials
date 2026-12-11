@@ -44,11 +44,14 @@ import java.util.Optional;
 final class LabRecorder implements AutoCloseable, LabEffects.Listener {
     static final int SCHEMA_VERSION = 2;
     static final String BLOCK_UPDATE = "block_update";
+    /** Extra vertical headroom above the arena so effects rising from tall multiblocks are still recorded. */
+    private static final int EFFECT_HEADROOM = 2;
     private static final Map<String, String> EN_US = loadEnglish();
 
     private final ServerLevel level;
     private final BlockPos origin;
     private final BoundingBox bounds;
+    private final BoundingBox effectBounds;
     private final long startTime;
     private final List<JsonObject> events = new ArrayList<>();
     private final Map<ServerPlayer, String> players = new IdentityHashMap<>();
@@ -60,6 +63,8 @@ final class LabRecorder implements AutoCloseable, LabEffects.Listener {
         this.level = level;
         this.origin = origin.immutable();
         this.bounds = bounds;
+        this.effectBounds = new BoundingBox(bounds.minX(), bounds.minY(), bounds.minZ(),
+                bounds.maxX(), bounds.maxY() + EFFECT_HEADROOM, bounds.maxZ());
         this.startTime = level.getGameTime();
     }
 
@@ -209,7 +214,7 @@ final class LabRecorder implements AutoCloseable, LabEffects.Listener {
     }
 
     private boolean contains(ServerLevel sourceLevel, double x, double y, double z) {
-        return sourceLevel == level && bounds.isInside(BlockPos.containing(x, y, z));
+        return sourceLevel == level && effectBounds.isInside(BlockPos.containing(x, y, z));
     }
 
     private JsonObject positionedEvent(String type, double x, double y, double z) {

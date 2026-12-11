@@ -15,11 +15,12 @@ Written about halfway through the time box. See `fuzz.md` for the user documenta
 - Harness bug, fixed in a separate commit: the reload mirror shared the main player's item stacks.
 - Real mod bug, not fixed: the trip hammer does not save heat or the strike cooldown. Two shrunk scenarios are in
   `lab/scenarios/found/`.
-- Four comparison artefacts in the runner and recorder; the model avoids them for now (listed in `fuzz.md`).
+- Four comparison artefacts in the runner and recorder (previously worked around in `Model`) have now been resolved at
+  the source and their `Model` workarounds removed (see `fuzz.md` "Harness findings").
 
 ## Next
 
 - Definition of done: `build labRun labClientRefs labServerSmoke labReleasedJar`, the bloomery reference, and no lab
   classes in the jar.
-- After the merge with stream C, the new rules are picked up through the entry point. The four artefacts are better
-  fixed in the runner than avoided by the model.
+- After the merge with stream C, the new rules are picked up through the entry point, and the four comparison
+  artefacts have been fixed in `ScenarioRunner`, `LabRecorder`, and `ClientView`.
