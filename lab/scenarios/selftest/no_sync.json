@@ -1,0 +1,26 @@
+{
+  "description": "Planted bug: using the crate changes its client data without sending it. client_agreement must fail.",
+  "max_ticks": 40,
+  "blocks": {
+    "crate": {"block": "impmat_lab:no_sync_crate", "pos": [1, 1, 1]}
+  },
+  "inventory": [
+    {"slot": 0, "item": "minecraft:apple"}
+  ],
+  "actions": [
+    {"at": 5, "type": "use", "target": "crate", "slot": 0, "label": "put an apple in"},
+    {"at": 10, "type": "use", "target": "crate", "label": "use empty-handed"},
+    {"at": 12, "type": "wait", "target": "crate", "block": "impmat_lab:no_sync_crate", "label": "give the client time to catch up"}
+  ],
+  "rule_opt_outs": {
+    "hopper_in": "this self-test plants a bug for another rule; crate_control runs every probe on a correct crate",
+    "hopper_out": "this self-test plants a bug for another rule; crate_control runs every probe on a correct crate",
+    "piston": "this self-test plants a bug for another rule; crate_control runs every probe on a correct crate",
+    "explosion": "this self-test plants a bug for another rule; crate_control runs every probe on a correct crate",
+    "break": "this self-test plants a bug for another rule; crate_control runs every probe on a correct crate",
+    "chunk_reload": "this self-test plants a bug for another rule; crate_control runs every probe on a correct crate"
+  },
+  "expect_failures": {
+    "client_agreement": "block entity [1, 1, 1]: client has {uses:0}, server has {uses:1}"
+  }
+}

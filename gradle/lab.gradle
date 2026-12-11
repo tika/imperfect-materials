@@ -51,6 +51,20 @@ neoForge {
             loadedMods = [productionMod, labMod]
             systemProperties.putAll(labProps)
         }
+        // The harness self-tests: scenarios with planted bugs that must fail exactly as they declare.
+        labSelftest {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.lab
+            loadedMods = [productionMod, labMod]
+            gameDirectory = project.file('run/lab-selftest')
+            disableIdeRun()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperties.putAll(labProps + [
+                    'lab.scenarios': 'lab/scenarios/selftest',
+                    'lab.outputDir': layout.buildDirectory.dir('lab/selftest-runs').get().asFile.absolutePath,
+                    'lab.update'   : 'false',
+            ])
+        }
         // Same server, narrowed to the scenario named by -Pscenario.
         lab {
             type = 'gameTestServer'
@@ -86,5 +100,14 @@ tasks.register('labRun') {
         }
     }
 }
+
+// Each self-test GameTest passes only when its planted bug is caught by the rule it names, with the expected
+// detail, and every other rule passes. The server exits non-zero otherwise, which fails this task.
+tasks.register('labSelfTest') {
+    group = 'verification'
+    description = 'Runs the harness self-tests in lab/scenarios/selftest: planted bugs each rule must catch.'
+    dependsOn 'runLabSelftest'
+}
+tasks.named('check') { dependsOn 'labSelfTest' }
 
 apply from: 'gradle/lab-engine.gradle'

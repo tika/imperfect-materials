@@ -147,13 +147,13 @@ public final class ProbeRule implements LabRule {
             Direction push = side.getOpposite();
             BlockState state = run.level().getBlockState(run.absolute(target));
             expectMove = free(run, target.relative(push))
-                    && PistonBaseBlock.isPushable(state, run.level(), run.absolute(target), push, false, push);
+                    && PistonBaseBlock.isPushable(state, run.level(), run.absolute(target), push, true, push);
             pushed = state;
             pushedTo = target.relative(push);
             place(run, piston, Blocks.PISTON.defaultBlockState().setValue(PistonBaseBlock.FACING, push));
             place(run, power, Blocks.REDSTONE_BLOCK.defaultBlockState());
             notes.add("piston at [" + piston.toShortString() + "] pushing " + push.getName() + "; the block is "
-                    + (expectMove ? "movable" : "immovable or blocked"));
+                    + (expectMove ? "movable or breaks when pushed" : "immovable or blocked"));
             return;
         }
         failure = "no free positions beside " + probe.target() + " for a piston and its power";

@@ -1,0 +1,24 @@
+{
+  "description": "Planted bug: the crate pops when pushed and drops its contents twice. The piston probe must fail.",
+  "max_ticks": 40,
+  "blocks": {
+    "crate": {"block": "impmat_lab:fragile_crate", "pos": [1, 1, 1]}
+  },
+  "inventory": [
+    {"slot": 0, "item": "minecraft:apple"}
+  ],
+  "actions": [
+    {"at": 5, "type": "use", "target": "crate", "slot": 0, "label": "put an apple in"}
+  ],
+  "rule_opt_outs": {
+    "hopper_in": "this self-test plants a bug for another rule; crate_control runs every probe on a correct crate",
+    "hopper_out": "this self-test plants a bug for another rule; crate_control runs every probe on a correct crate",
+    "explosion": "this self-test plants a bug for another rule; crate_control runs every probe on a correct crate",
+    "break": "this self-test plants a bug for another rule; crate_control runs every probe on a correct crate",
+    "chunk_reload": "this self-test plants a bug for another rule; crate_control runs every probe on a correct crate"
+  },
+  "expect_failures": {
+    "piston/probe_item_conservation": "after: 2 × minecraft:apple",
+    "piston/probe_no_duplication": "gained 1 × minecraft:apple"
+  }
+}

@@ -2,8 +2,10 @@ package me.swpie.impat.lab;
 
 import me.swpie.impat.ImperfectMaterials;
 import me.swpie.impat.lab.rules.LogCapture;
+import me.swpie.impat.lab.rules.ProbeRule;
 import me.swpie.impat.lab.rules.Probes;
 import me.swpie.impat.lab.rules.Rules;
+import me.swpie.impat.lab.selftest.PlantedBugs;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.TestData;
@@ -37,10 +39,18 @@ public final class LabGameTests {
 
     public LabGameTests(IEventBus bus) {
         LogCapture.install();
+        PlantedBugs.register(bus);
         for (Scenario scenario : SCENARIOS) {
             for (String name : scenario.optOuts().keySet()) {
                 if (!Rules.OPTIONAL.contains(name)) {
                     throw new IllegalArgumentException("Lab scenario " + scenario.name() + " opts out of unknown rule or probe " + name);
+                }
+            }
+            for (String key : scenario.expectFailures().keySet()) {
+                int slash = key.indexOf('/');
+                if (slash >= 0 && (!ProbeRule.KINDS.contains(key.substring(0, slash)) || scenario.optedOut(key.substring(0, slash)))) {
+                    throw new IllegalArgumentException("Lab scenario " + scenario.name() + " expects a failure from probe run "
+                            + key.substring(0, slash) + ", which does not run");
                 }
             }
         }

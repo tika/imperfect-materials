@@ -1,0 +1,23 @@
+{
+  "description": "Planted bug: the crate voids items a hopper puts in. The hopper_in probe must fail.",
+  "max_ticks": 40,
+  "blocks": {
+    "crate": {"block": "impmat_lab:hungry_crate", "pos": [1, 1, 1]}
+  },
+  "inventory": [
+    {"slot": 0, "item": "minecraft:apple"}
+  ],
+  "actions": [
+    {"at": 5, "type": "use", "target": "crate", "label": "use empty-handed"}
+  ],
+  "rule_opt_outs": {
+    "hopper_out": "this self-test plants a bug for another rule; crate_control runs every probe on a correct crate",
+    "piston": "this self-test plants a bug for another rule; crate_control runs every probe on a correct crate",
+    "explosion": "this self-test plants a bug for another rule; crate_control runs every probe on a correct crate",
+    "break": "this self-test plants a bug for another rule; crate_control runs every probe on a correct crate",
+    "chunk_reload": "this self-test plants a bug for another rule; crate_control runs every probe on a correct crate"
+  },
+  "expect_failures": {
+    "hopper_in/probe_item_conservation": "before: 2 × minecraft:apple; after: 1 × minecraft:apple"
+  }
+}

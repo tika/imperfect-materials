@@ -1,0 +1,14 @@
+{
+  "description": "Control: a correct one-slot crate. Every rule and every probe must pass.",
+  "max_ticks": 40,
+  "blocks": {
+    "crate": {"block": "impmat_lab:crate", "pos": [1, 1, 1]}
+  },
+  "inventory": [
+    {"slot": 0, "item": "minecraft:apple"}
+  ],
+  "actions": [
+    {"at": 5, "type": "use", "target": "crate", "slot": 0, "label": "put an apple in"},
+    {"at": 10, "type": "use", "target": "crate", "label": "use empty-handed"}
+  ]
+}

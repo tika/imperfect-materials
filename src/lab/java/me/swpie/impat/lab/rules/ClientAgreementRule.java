@@ -147,6 +147,7 @@ public final class ClientAgreementRule implements LabRule {
     public RuleResult evaluate(RunContext run) {
         if (run.clientView() == null) return new RuleResult(NAME, true, "no client view for this run");
         if (failure != null) return new RuleResult(NAME, false, failure);
+        if (checks == 0) return new RuleResult(NAME, true, "the run ended before the first comparison");
         long unknown = run.clientView().watched().stream().filter(pos -> run.clientView().block(pos) == null).count();
         if (unknown > 0) {
             return new RuleResult(NAME, false, "the client never received the chunk for " + unknown + " of "
