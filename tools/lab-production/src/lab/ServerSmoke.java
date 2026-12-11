@@ -54,7 +54,11 @@ public final class ServerSmoke {
     private static final Pattern ANSI = Pattern.compile("\u001B\\[[;\\d]*[A-Za-z]");
     private static final Pattern DONE = Pattern.compile("Done \\(\\d+[.,]\\d+s\\)!");
     private static final Pattern ERROR_LEVEL = Pattern.compile("\\[[^\\[\\]]*/(ERROR|FATAL)]");
-    private static final Pattern STACK_FRAME = Pattern.compile("^\\s+at [\\w$.<>/\\-]+\\(.*\\)\\s*$");
+    /**
+     * A stack frame, or the "... 19 more" line that ends a cause. Frames may carry a module prefix
+     * ("TRANSFORMER/minecraft@26.3/") and NeoForge's jar suffix ("~[minecraft.jar:?] {}").
+     */
+    private static final Pattern STACK_FRAME = Pattern.compile("^\\s+(at \\S+\\(.*\\).*|\\.\\.\\. \\d+ more)$");
     private static final Pattern CAUSED_BY = Pattern.compile("^(Caused by: |Exception in thread )");
     private static final Pattern THROWABLE_HEADLINE = Pattern.compile("^[\\w$.]+(Exception|Error|Throwable)(: .*)?$");
 
