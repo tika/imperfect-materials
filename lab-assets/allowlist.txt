@@ -1,0 +1,9 @@
+# Known asset-check failures, accepted until a human decides to fix the asset or keep it.
+# Format: <check> <subject> -- <reason>
+# The subject is printed by the failing test (./gradlew :lab-assets:test). Entries that stop matching fail the
+# allowlistHasNoStaleEntries test, so remove an entry when its asset is fixed.
+
+# Half-scale inventory replicas: every explicit UV is exactly 2x the face size (2 texels per model unit),
+# so the icon keeps the full-size block's pixel detail. Breaks the README 1:1 rule. Needs a human decision.
+uv-density impmat:block/bloomery_inventory -- pending review: 156/156 UV faces at 2x density (half-scale inventory model)
+uv-density impmat:block/trip_hammer_inventory -- pending review: 98/98 UV faces at 2x density (half-scale inventory model)

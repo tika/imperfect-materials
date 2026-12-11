@@ -1,0 +1,87 @@
+// Static asset checks, a content manifest and a "texture as text" CLI for the Imperfect Materials mod.
+// Plain Java 25 + JUnit 5: no NeoForge or Minecraft dependency, so nothing here needs the game.
+// The mod's resources are read in place from the root project by relative path.
+//
+//   ./gradlew :lab-assets:test                                  asset checks (allow-list: lab-assets/allowlist.txt)
+//   ./gradlew :lab-assets:texture -Pfile=<png|ns:path> [-Pcompare=<png|ns:path>]
+//   ./gradlew :lab-assets:manifest                              writes lab-assets/build/lab/content.{json,md}
+//
+// Optional: -PvanillaJar=<path to a jar holding assets/minecraft/...>. Without it the tools look for
+// ../build/moddev/artifacts/minecraft-patched-*.jar, which ModDevGradle writes during the root build.
+
+plugins {
+    id 'java'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'com.google.code.gson:gson:2.15.0'
+
+    testImplementation platform('org.junit:junit-bom:5.14.5')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// Root project paths, resolved at configuration time as plain strings (configuration-cache friendly).
+def modRoot = rootDir.absolutePath
+def vanillaJar = providers.gradleProperty('vanillaJar').orElse('').get()
+
+// Inputs that make test and manifest rerun when assets, data, or registrations change.
+def modInputs = [
+        fileTree('../src/main/resources'),
+        fileTree('../src/generated/resources'),
+        files('../src/main/java/me/swpie/impat/ImperfectMaterials.java'),
+        files('allowlist.txt'),
+]
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    modInputs.each { inputs.files(it).withPathSensitivity(PathSensitivity.RELATIVE) }
+    inputs.property('vanillaJar', vanillaJar)
+    systemProperty 'impmat.root', modRoot
+    systemProperty 'impmat.vanillaJar', vanillaJar
+    systemProperty 'impmat.allowlist', file('allowlist.txt').absolutePath
+    testLogging {
+        events 'failed'
+        exceptionFormat = 'full'
+        showStandardStreams = true
+    }
+}
+
+tasks.register('texture', JavaExec) {
+    group = 'lab'
+    description = 'Prints a texture as text: palette key, character grid and colour statistics. -Pfile=<png> [-Pcompare=<png>]'
+    def file = providers.gradleProperty('file').orNull
+    def compare = providers.gradleProperty('compare').orNull
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'me.swpie.impat.lab.TextureText'
+    workingDir = rootDir
+    systemProperty 'impmat.root', modRoot
+    systemProperty 'impmat.vanillaJar', vanillaJar
+    args = [file, compare == null ? null : '--compare', compare].findAll { it != null }
+}
+
+tasks.register('manifest', JavaExec) {
+    group = 'lab'
+    description = 'Writes build/lab/content.json and content.md: every block and item with its assets, recipes, tags and gaps.'
+    def outDir = layout.buildDirectory.dir('lab')
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'me.swpie.impat.lab.ContentManifest'
+    workingDir = rootDir
+    modInputs.each { inputs.files(it).withPathSensitivity(PathSensitivity.RELATIVE) }
+    inputs.property('vanillaJar', vanillaJar)
+    outputs.dir(outDir)
+    systemProperty 'impmat.root', modRoot
+    systemProperty 'impmat.vanillaJar', vanillaJar
+    systemProperty 'impmat.allowlist', file('allowlist.txt').absolutePath
+    args = [outDir.get().asFile.absolutePath]
+}
