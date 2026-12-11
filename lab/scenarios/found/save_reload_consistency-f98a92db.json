@@ -1,0 +1,58 @@
+{
+  "description": "Real mod bug (not fixed): TripHammerEntity does not save heat, cooldown or hotStrike. A bloom heats on the anvil next to a campfire; after a save and reload at tick 13 the copy starts cold, so at tick 17 the original is hot (stage 2) and the copy is not, and their strikes differ (hot vs cold, which changes the ingot grade).",
+  "comment": "Found by the Lab fuzzer: seed 20261211, index 92 (vocabulary mod), failing rule save_reload_consistency. Original size: 4 blocks, 4 stacks (17 items), 12 actions, last action at tick 85. Shrunk in 160 runs to: 2 blocks, 1 stacks (1 items), 3 actions, last action at tick 17. Reproduce the original with ./gradlew labFuzz -Pseed=20261211 -Pindex=92",
+  "max_ticks": 27,
+  "blocks": {
+    "b0": {
+      "block": "impmat:trip_hammer",
+      "pos": [1, 1, 1],
+      "place": true,
+      "item_fields": [
+        "workpiece"
+      ]
+    },
+    "b0_anvil": {
+      "block": "impmat:trip_hammer",
+      "pos": [1, 1, 2],
+      "properties": {
+        "extension": "true"
+      }
+    },
+    "b1": {
+      "block": "minecraft:campfire",
+      "pos": [1, 2, 2]
+    }
+  },
+  "inventory": [
+    {
+      "slot": 6,
+      "item": "impmat:copper_bloom",
+      "count": 1
+    }
+  ],
+  "actions": [
+    {
+      "at": 1,
+      "type": "use",
+      "target": "b0_anvil",
+      "slot": 6
+    },
+    {
+      "at": 13,
+      "type": "save_reload",
+      "target": "b0",
+      "into": [2, 1, 0],
+      "copy_offsets": [
+        [0, 0, 1],
+        [0, 1, 1]
+      ]
+    },
+    {
+      "at": 17,
+      "type": "use",
+      "target": "b0",
+      "slot": 6
+    }
+  ],
+  "transforms": []
+}
