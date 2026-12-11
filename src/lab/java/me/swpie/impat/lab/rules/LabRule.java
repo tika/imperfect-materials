@@ -1,5 +1,7 @@
 package me.swpie.impat.lab.rules;
 
+import java.util.List;
+
 /**
  * An always-on check. The runner creates one instance per run, calls {@link #observe} after the
  * world changes (at the start, after each action and once per tick), {@link #endOfTick} after the
@@ -17,7 +19,7 @@ public interface LabRule {
     RuleResult evaluate(RunContext run);
 
     /** For a rule that reports more than one line. */
-    default java.util.List<RuleResult> evaluateAll(RunContext run) {
-        return java.util.List.of(evaluate(run));
+    default List<RuleResult> evaluateAll(RunContext run) {
+        return List.of(evaluate(run));
     }
 }

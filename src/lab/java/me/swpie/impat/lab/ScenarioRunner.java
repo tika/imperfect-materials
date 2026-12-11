@@ -10,6 +10,7 @@ import me.swpie.impat.foundation.ModDataComponents;
 import me.swpie.impat.foundation.utils.MaterialGrade;
 import me.swpie.impat.lab.rules.ClientView;
 import me.swpie.impat.lab.rules.ItemConservationRule;
+import me.swpie.impat.lab.rules.Items;
 import me.swpie.impat.lab.rules.LabRule;
 import me.swpie.impat.lab.rules.ProbeRule;
 import me.swpie.impat.lab.rules.Replay;
@@ -42,7 +43,11 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.Vec3;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -160,7 +165,7 @@ public final class ScenarioRunner implements RunContext {
         }
         identifyDrops();
         observe();
-        initial.putAll(me.swpie.impat.lab.rules.Items.counts(primaryItems()));
+        initial.putAll(Items.counts(primaryItems()));
         helper.onEachTick(() -> execute(this::tick));
     }
 
@@ -538,16 +543,15 @@ public final class ScenarioRunner implements RunContext {
         var extra = new StringBuilder();
         if (scenario.machineReference() != null && balance != null) {
             for (RuleResult rule : rules) {
-                if (!V1_RULES.contains(rule.name()) && scenario.expectations().stream()
-                        .noneMatch(expectation -> expectation.name().equals(rule.name()))) {
+                if (!inV1Report(rule)) {
                     extra.append("- ").append(rule).append("\n");
                 }
             }
         }
         try {
-            java.nio.file.Files.deleteIfExists(directory.resolve("rules.md"));
-        } catch (java.io.IOException e) {
-            throw new java.io.UncheckedIOException(e);
+            Files.deleteIfExists(directory.resolve("rules.md"));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
         if (!extra.isEmpty()) Reference.write(directory.resolve("rules.md"), "## Always-on rules not in the v1 report\n\n" + extra);
         return summary;
@@ -637,10 +641,7 @@ public final class ScenarioRunner implements RunContext {
         out.append("- Timeline: ").append(projectedCount).append(" events, schema v1\n");
         out.append("\n## Rules\n\n");
         for (RuleResult rule : rules) {
-            if (!V1_RULES.contains(rule.name()) && scenario.expectations().stream()
-                    .noneMatch(expectation -> expectation.name().equals(rule.name()))) {
-                continue; // listed in rules.md so the v1 reference stays stable
-            }
+            if (!inV1Report(rule)) continue; // listed in rules.md so the v1 reference stays stable
             RuleResult presented = switch (rule.name()) {
                 case ItemConservationRule.NAME -> machineBalance(rule, balance, report);
                 case SaveReloadRule.NAME -> machineReplay(rule);
@@ -648,6 +649,12 @@ public final class ScenarioRunner implements RunContext {
             };
             out.append("- ").append(presented).append("\n");
         }
+    }
+
+    /** Whether the single-machine (v1) report shows this rule: the scenario's expectations and the original rules. */
+    private boolean inV1Report(RuleResult rule) {
+        return V1_RULES.contains(rule.name())
+                || scenario.expectations().stream().anyMatch(expectation -> expectation.name().equals(rule.name()));
     }
 
     private static RuleResult machineCollection(RuleResult rule, Scenario.Expectation collection, String result) {
@@ -831,17 +838,17 @@ public final class ScenarioRunner implements RunContext {
 
     @Override
     public Map<BlockPos, String> tracked() {
-        return java.util.Collections.unmodifiableMap(tracked);
+        return Collections.unmodifiableMap(tracked);
     }
 
     @Override
     public Map<Identifier, Long> initialCounts() {
-        return java.util.Collections.unmodifiableMap(initial);
+        return Collections.unmodifiableMap(initial);
     }
 
     @Override
     public List<Replay> replays() {
-        return java.util.Collections.unmodifiableList(replays);
+        return Collections.unmodifiableList(replays);
     }
 
     @Override
