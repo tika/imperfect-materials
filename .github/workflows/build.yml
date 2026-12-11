@@ -37,6 +37,15 @@ jobs:
       - name: Quick fuzz
         run: ./gradlew labFuzzQuick
 
+      - name: Upload fuzz findings
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-findings
+          path: |
+            build/lab/fuzz/quick/
+            lab/scenarios/found/
+
   production-checks:
     # Runs the mod the way players do: static client-class scan, dev dedicated server boot
     # (once per server-side config toggle), and the released jar on a real NeoForge server install.
