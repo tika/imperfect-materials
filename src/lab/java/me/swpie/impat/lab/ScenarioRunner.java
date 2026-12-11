@@ -8,6 +8,7 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import me.swpie.impat.ImperfectMaterials;
 import me.swpie.impat.foundation.ModDataComponents;
 import me.swpie.impat.foundation.utils.MaterialGrade;
+import me.swpie.impat.lab.rules.ClientView;
 import me.swpie.impat.lab.rules.ItemConservationRule;
 import me.swpie.impat.lab.rules.LabRule;
 import me.swpie.impat.lab.rules.Replay;
@@ -58,6 +59,8 @@ import java.util.function.Consumer;
  * Start it with {@link #start}; the results are available once the run finishes.
  */
 public final class ScenarioRunner implements RunContext {
+    /** Rules the single-machine (v1) report already shows. Later rules go to rules.md beside it. */
+    private static final Set<String> V1_RULES = Set.of(ItemConservationRule.NAME, SaveReloadRule.NAME);
     private final Scenario scenario;
     private final GameTestHelper helper;
     private final ServerLevel level;
@@ -76,6 +79,7 @@ public final class ScenarioRunner implements RunContext {
             .map(SaveReloadRule.class::cast).findFirst().orElseThrow();
     private final Consumer<List<RuleResult>> onFinish;
     private ServerPlayer player;
+    private ClientView clientView;
     private int nextAction;
     private int waitStart = -1;
     private boolean finished;
@@ -462,6 +466,7 @@ public final class ScenarioRunner implements RunContext {
 
     private void cleanup() {
         recorder.close();
+        if (clientView != null) clientView.close();
         for (ServerPlayer user : players) level.getServer().getPlayerList().remove(user);
     }
 
@@ -473,10 +478,25 @@ public final class ScenarioRunner implements RunContext {
         } else {
             writeSummary(out, rules);
         }
-        var directory = Reference.runDir(scenario.name());
+        var directory = Reference.runDir(runName());
         recorder.write(directory.resolve("timeline.jsonl"));
         String summary = out.toString();
         Reference.write(directory.resolve("summary.md"), summary);
+        var extra = new StringBuilder();
+        if (scenario.machineReference() != null && balance != null) {
+            for (RuleResult rule : rules) {
+                if (!V1_RULES.contains(rule.name()) && scenario.expectations().stream()
+                        .noneMatch(expectation -> expectation.name().equals(rule.name()))) {
+                    extra.append("- ").append(rule).append("\n");
+                }
+            }
+        }
+        try {
+            java.nio.file.Files.deleteIfExists(directory.resolve("rules.md"));
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        if (!extra.isEmpty()) Reference.write(directory.resolve("rules.md"), "## Always-on rules not in the v1 report\n\n" + extra);
         return summary;
     }
 
@@ -564,6 +584,10 @@ public final class ScenarioRunner implements RunContext {
         out.append("- Timeline: ").append(projectedCount).append(" events, schema v1\n");
         out.append("\n## Rules\n\n");
         for (RuleResult rule : rules) {
+            if (!V1_RULES.contains(rule.name()) && scenario.expectations().stream()
+                    .noneMatch(expectation -> expectation.name().equals(rule.name()))) {
+                continue; // listed in rules.md so the v1 reference stays stable
+            }
             RuleResult presented = switch (rule.name()) {
                 case ItemConservationRule.NAME -> machineBalance(rule, balance, report);
                 case SaveReloadRule.NAME -> machineReplay(rule);
@@ -768,6 +792,11 @@ public final class ScenarioRunner implements RunContext {
     }
 
     @Override
+    public ClientView clientView() {
+        return clientView;
+    }
+
+    @Override
     public BlockPos absolute(BlockPos relative) {
         return helper.absolutePos(relative);
     }
@@ -786,6 +815,11 @@ public final class ScenarioRunner implements RunContext {
         var user = new ServerPlayer(level.getServer(), level, profile, cookie.clientInformation());
         var connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
+        if (players.isEmpty()) {
+            var area = new ArrayList<BlockPos>();
+            helper.forEveryBlockInStructure(relative -> area.add(absolute(relative)));
+            clientView = new ClientView(level, user, area).attach();
+        }
         level.getServer().getPlayerList().placeNewPlayer(connection, user, cookie);
         players.add(user);
         recorder.trackPlayer(user, name);

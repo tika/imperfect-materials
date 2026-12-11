@@ -22,8 +22,13 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Collections;
 import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 
 /** Dispatches the lab mixin callbacks to recordings active on the server thread. */
 public final class LabEffects {
@@ -43,7 +48,21 @@ public final class LabEffects {
     private static final ThreadLocal<Set<Listener>> RECORDINGS = new ThreadLocal<>();
     private static final ThreadLocal<Set<Packet<?>>> BROADCAST_SOUNDS = new ThreadLocal<>();
 
+    private static final Map<ServerPlayer, List<Consumer<Packet<?>>>> PACKET_OBSERVERS = new ConcurrentHashMap<>();
+
     private LabEffects() {
+    }
+
+    /**
+     * Delivers every clientbound game packet sent to one player, bundles unpacked, in send order.
+     * Returns the action that stops the delivery.
+     */
+    public static Runnable observePackets(ServerPlayer player, Consumer<Packet<?>> observer) {
+        PACKET_OBSERVERS.computeIfAbsent(player, ignored -> new CopyOnWriteArrayList<>()).add(observer);
+        return () -> PACKET_OBSERVERS.computeIfPresent(player, (ignored, observers) -> {
+            observers.remove(observer);
+            return observers.isEmpty() ? null : observers;
+        });
     }
 
     static void start(Listener listener) {
@@ -79,8 +98,15 @@ public final class LabEffects {
     }
 
     public static void playerPacket(ServerPlayer player, Packet<?> packet) {
+        if (!(packet instanceof ClientboundBundlePacket)) {
+            var observers = PACKET_OBSERVERS.get(player);
+            if (observers != null) observers.forEach(observer -> observer.accept(packet));
+        }
         Set<Listener> recordings = RECORDINGS.get();
-        if (recordings == null) return;
+        if (recordings == null) {
+            if (packet instanceof ClientboundBundlePacket bundle) bundle.subPackets().forEach(subPacket -> playerPacket(player, subPacket));
+            return;
+        }
         switch (packet) {
             case ClientboundSystemChatPacket chat when chat.overlay() ->
                     recordings.forEach(listener -> listener.overlay(player, chat.content()));

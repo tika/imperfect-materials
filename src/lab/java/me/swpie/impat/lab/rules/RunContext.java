@@ -42,6 +42,9 @@ public interface RunContext {
 
     List<Replay> replays();
 
+    /** What the main player's client knows, from the packets sent to it; null if the run has no client view. */
+    ClientView clientView();
+
     /** Recorded events for one target from an event index, positioned relative to {@code base}, for comparison. */
     List<JsonObject> comparableEvents(int start, String target, BlockPos base);
 }

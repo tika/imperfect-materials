@@ -8,6 +8,6 @@ public final class Rules {
     }
 
     public static List<LabRule> always() {
-        return List.of(new ItemConservationRule(), new SaveReloadRule());
+        return List.of(new ItemConservationRule(), new SaveReloadRule(), new ClientAgreementRule());
     }
 }

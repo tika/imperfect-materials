@@ -81,6 +81,8 @@ tasks.register('labRun') {
             def summary = new File(runsDir, "${name}/summary.md")
             println "Summary: ${summary}"
             println summary.text
+            def extra = new File(runsDir, "${name}/rules.md")
+            if (extra.exists()) println extra.text
         }
     }
 }
