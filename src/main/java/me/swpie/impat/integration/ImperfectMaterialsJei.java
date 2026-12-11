@@ -19,6 +19,7 @@ public final class ImperfectMaterialsJei implements IModPlugin {
         var roasting = Component.translatable("jei.impmat.roasting");
         var bloomery = Component.translatable("jei.impmat.bloomery");
         var hammer = Component.translatable("jei.impmat.hammer");
+        var waterwheel = Component.translatable("jei.impmat.waterwheel");
         registration.addIngredientInfo(ImperfectMaterials.ROASTING_OVEN_ITEM.get(), roasting);
         registration.addIngredientInfo(ImperfectMaterials.RAW_CHALCOPYRITE.get(), roasting, bloomery);
         registration.addIngredientInfo(ImperfectMaterials.ROASTED_COPPER_DUST.get(), roasting, bloomery);
@@ -26,7 +27,8 @@ public final class ImperfectMaterialsJei implements IModPlugin {
         registration.addIngredientInfo(ImperfectMaterials.RAW_MALACHITE.get(), bloomery);
         registration.addIngredientInfo(ImperfectMaterials.RAW_NATIVE_COPPER.get(), bloomery);
         registration.addIngredientInfo(ImperfectMaterials.COPPER_BLOOM.get(), bloomery, hammer);
-        registration.addIngredientInfo(ImperfectMaterials.TRIP_HAMMER_ITEM.get(), hammer);
+        registration.addIngredientInfo(ImperfectMaterials.TRIP_HAMMER_ITEM.get(), hammer, waterwheel);
+        registration.addIngredientInfo(ImperfectMaterials.WATERWHEEL_ITEM.get(), waterwheel);
         registration.addIngredientInfo(ImperfectMaterials.COPPER_INGOT.get(), hammer);
     }
 }

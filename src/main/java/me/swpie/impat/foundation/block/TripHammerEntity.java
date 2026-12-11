@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 public final class TripHammerEntity extends BlockEntity {
     private static final int STRIKES = 4;
@@ -96,7 +97,20 @@ public final class TripHammerEntity extends BlockEntity {
             return;
         }
         if (cooldown > 0) return;
+        performStrike(level, bed, player);
+    }
 
+    /** Triggered by an adjacent spinning waterwheel; only strikes once the bloom is hot and ready. */
+    boolean driveStroke(ServerLevel level) {
+        if (workpiece.isEmpty() || hasIngot() || cooldown > 0 || !isHot()) return false;
+        if (!((TripHammerBlock) getBlockState().getBlock()).hasExtension(level, worldPosition, getBlockState())) {
+            return false;
+        }
+        performStrike(level, bedPos(getBlockState()), null);
+        return true;
+    }
+
+    private void performStrike(ServerLevel level, BlockPos bed, @Nullable ServerPlayer player) {
         boolean hot = isHot();
         hotStrike = hot;
         quality += hot ? 1 : -1;
@@ -115,7 +129,7 @@ public final class TripHammerEntity extends BlockEntity {
             workpiece = new ItemStack(ImperfectMaterials.COPPER_INGOT.get());
             GradeStacks.setGrade(workpiece, grade);
         }
-        if (!hot) message(player, "cold_strike");
+        if (!hot && player != null) message(player, "cold_strike");
         setChanged();
     }
 

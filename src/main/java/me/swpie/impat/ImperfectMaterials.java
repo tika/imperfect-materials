@@ -6,6 +6,8 @@ import me.swpie.impat.foundation.block.CopperFurnaceBlock;
 import me.swpie.impat.foundation.block.CopperFurnaceEntity;
 import me.swpie.impat.foundation.block.TripHammerBlock;
 import me.swpie.impat.foundation.block.TripHammerEntity;
+import me.swpie.impat.foundation.block.WaterwheelBlock;
+import me.swpie.impat.foundation.block.WaterwheelEntity;
 import me.swpie.impat.foundation.item.GradeStacks;
 import me.swpie.impat.foundation.item.GradedItem;
 import me.swpie.impat.foundation.item.CopperMineralItem;
@@ -90,6 +92,13 @@ public class ImperfectMaterials {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TripHammerEntity>> TRIP_HAMMER_ENTITY =
             BLOCK_ENTITIES.register("trip_hammer", () -> new BlockEntityType<>(TripHammerEntity::new, TRIP_HAMMER.get()));
 
+    public static final DeferredBlock<WaterwheelBlock> WATERWHEEL = BLOCKS.registerBlock(
+            "waterwheel", WaterwheelBlock::new, properties -> properties.mapColor(MapColor.WOOD)
+                    .strength(2.5F).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.IMMOVEABLE));
+    public static final DeferredItem<BlockItem> WATERWHEEL_ITEM = ITEMS.registerSimpleBlockItem(WATERWHEEL);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WaterwheelEntity>> WATERWHEEL_ENTITY =
+            BLOCK_ENTITIES.register("waterwheel", () -> new BlockEntityType<>(WaterwheelEntity::new, WATERWHEEL.get()));
+
     private static DeferredHolder<SoundEvent, SoundEvent> machineSound(String id) {
         return SOUNDS.register("block." + id, SoundEvent::createVariableRangeEvent);
     }
@@ -154,6 +163,7 @@ public class ImperfectMaterials {
                 output.accept(ROASTING_OVEN_ITEM.get());
                 output.accept(BLOOMERY_ITEM.get());
                 output.accept(TRIP_HAMMER_ITEM.get());
+                output.accept(WATERWHEEL_ITEM.get());
                 output.accept(RAW_MALACHITE.get());
                 output.accept(RAW_CHALCOPYRITE.get());
                 output.accept(RAW_NATIVE_COPPER.get());

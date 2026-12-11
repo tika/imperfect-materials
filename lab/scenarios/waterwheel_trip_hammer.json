@@ -1,0 +1,156 @@
+{
+  "description": "A waterwheel spun by flowing water automatically drives an adjacent trip hammer to forge a heated copper bloom into a copper ingot, preserving cycle and forge state across save/reload.",
+  "max_ticks": 160,
+  "blocks": {
+    "hammer": {
+      "block": "impmat:trip_hammer",
+      "pos": [2, 1, 2],
+      "properties": {
+        "facing": "east"
+      },
+      "place": true,
+      "item_fields": [
+        "workpiece"
+      ]
+    },
+    "anvil": {
+      "block": "impmat:trip_hammer",
+      "pos": [1, 1, 2],
+      "properties": {
+        "facing": "east",
+        "extension": "true"
+      }
+    },
+    "campfire": {
+      "block": "minecraft:campfire",
+      "pos": [0, 1, 2]
+    },
+    "wheel": {
+      "block": "impmat:waterwheel",
+      "pos": [3, 1, 2],
+      "properties": {
+        "facing": "west"
+      },
+      "place": true
+    },
+    "water_source": {
+      "block": "minecraft:water",
+      "pos": [3, 3, 2]
+    },
+    "water_fall": {
+      "block": "minecraft:water",
+      "pos": [3, 2, 2],
+      "properties": {
+        "level": "8"
+      }
+    },
+    "wall_w2": {
+      "block": "minecraft:cobblestone",
+      "pos": [2, 2, 2]
+    },
+    "wall_e2": {
+      "block": "minecraft:cobblestone",
+      "pos": [4, 2, 2]
+    },
+    "wall_n2": {
+      "block": "minecraft:cobblestone",
+      "pos": [3, 2, 1]
+    },
+    "wall_w3": {
+      "block": "minecraft:cobblestone",
+      "pos": [2, 3, 2]
+    },
+    "wall_e3": {
+      "block": "minecraft:cobblestone",
+      "pos": [4, 3, 2]
+    },
+    "wall_n3": {
+      "block": "minecraft:cobblestone",
+      "pos": [3, 3, 1]
+    }
+  },
+  "inventory": [
+    {
+      "slot": 0,
+      "item": "impmat:copper_bloom",
+      "count": 1,
+      "purity": 0.72
+    }
+  ],
+  "actions": [
+    {
+      "at": 1,
+      "type": "use",
+      "target": "anvil",
+      "slot": 0,
+      "label": "load copper bloom on anvil"
+    },
+    {
+      "at": 2,
+      "type": "use",
+      "target": "wheel",
+      "slot": 8,
+      "label": "inspect spinning waterwheel"
+    },
+    {
+      "at": 20,
+      "type": "save_reload",
+      "target": "hammer",
+      "into": [2, 1, 0],
+      "copy_offsets": [
+        [-1, 0, 0],
+        [-2, 0, 0],
+        [1, 0, 0],
+        [1, 2, 0],
+        [1, 1, 0],
+        [0, 1, 0],
+        [2, 1, 0],
+        [0, 2, 0],
+        [2, 2, 0]
+      ],
+      "label": "save and reload water-powered forge"
+    },
+    {
+      "type": "wait",
+      "target": "hammer",
+      "properties": {
+        "stage": "5"
+      },
+      "timeout": 120,
+      "mark": "forged",
+      "label": "wait for waterwheel to finish forging"
+    },
+    {
+      "type": "use",
+      "target": "anvil",
+      "slot": 8,
+      "label": "collect forged copper ingot"
+    }
+  ],
+  "expectations": [
+    {
+      "name": "wheel_spinning",
+      "type": "block",
+      "target": "wheel",
+      "properties": {
+        "spinning": "true"
+      }
+    },
+    {
+      "name": "ingot_collected",
+      "type": "inventory",
+      "item": "impmat:copper_ingot",
+      "count": 1
+    }
+  ],
+  "transforms": [
+    {
+      "consume": {
+        "impmat:copper_bloom": 1
+      },
+      "produce": {
+        "impmat:copper_ingot": 1
+      }
+    }
+  ]
+}
