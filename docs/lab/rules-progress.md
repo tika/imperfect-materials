@@ -21,3 +21,10 @@ Written at the halfway point of stream C (about 20 minutes in; the work went fas
 - Run the full definition of done (`build labRun labClientRefs labServerSmoke labReleasedJar`) and check
   the jar for lab classes.
 - Measure `labRun` time against the commit before this stream.
+
+## Final state
+
+All of the above is done. `./gradlew build labRun labClientRefs labServerSmoke labReleasedJar` passes
+(build now includes `labSelfTest`: 24 self-test runs), the reference is unchanged, every existing scenario
+and its 12 probe runs pass all rules, and the mod jar contains no lab classes. `labRun` takes about 10 to 11 s
+warm, against 8 to 9 s before (15 runs instead of 2, one batch each). No mod bugs were found.
