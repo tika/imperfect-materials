@@ -14,6 +14,16 @@ public final class HotSwapAgent {
 
     public static void premain(String args, Instrumentation instrument) {
         instrumentation = instrument;
+        long owner = Long.getLong("lab.engine.poolPid", 0);
+        if (owner != 0) {
+            // Pooled JVMs must exit if their supervisor disappears, even while booting.
+            var supervisor = ProcessHandle.current().parent().filter(parent -> parent.pid() == owner);
+            if (supervisor.isPresent()) {
+                supervisor.get().onExit().thenRun(() -> System.exit(0));
+            } else {
+                System.exit(0);
+            }
+        }
     }
 
     public static void redefine(ClassLoader modLoader, Map<String, byte[]> replacements)

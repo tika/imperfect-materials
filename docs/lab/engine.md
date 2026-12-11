@@ -65,8 +65,21 @@ python3 tools/lab-engine/lab.py hotswap me.swpie.impat.foundation.utils.Material
 
 One request redefines the listed classes from the main source set's Java output together. On JBR, adding or removing fields and methods is supported where the VM accepts the class change. New fields on existing objects start at their default values; existing static or instance initializers do not rerun. Registration, inheritance, enum-constant, Java agent, mixin, or class-loading changes should be handled by restarting the engine. Both reload and hot swap require no active scenario.
 
+## Warm engine pool
+
+For fast, disposable servers grouped by registration set, start a background pool supervisor:
+
+```sh
+python3 tools/lab-engine/lab.py pool warm --size 2 --accept-eula
+python3 tools/lab-engine/lab.py lease --wait
+python3 tools/lab-engine/lab.py --socket /path/to/leased/lab.sock status
+python3 tools/lab-engine/lab.py release LEASE_ID
+```
+
+Each pooled engine runs in an isolated directory under `run/lp/` with `pause-when-empty-seconds=0`, loopback binding, and `online-mode=false`. Standby engines start frozen at tick 0 so idle engines do not drift `game_time` or burn CPU; `lease` returns a ready engine in under a second (thawed by default, or still frozen at tick 0 with `--frozen`) and immediately refills the registration set in the background. Pass `--registration-set NAME` to keep engines with different mod registrations separate, `--jbr-home /path/to/jbr25` (or set `LAB_JBR_HOME`) to boot a set on JetBrains Runtime 25 with `-XX:+AllowEnhancedClassRedefinition`, `pool status` to inspect standby and leased engines, `pool drain` to retire a set's standby engines, and `pool stop` to shut down the supervisor and all engines. Both `hotswap` and `reload` work against a leased engine via `--socket` (or `socket` in MCP): `hotswap` reads freshly compiled classes from `build/classes/java/main`, and `reload` refreshes that engine's private copy of `build/resources/main/data` without mutating other engines.
+
 ## MCP and socket
 
-Configure an MCP client for stdio with `python3` as the command and `/absolute/path/to/imperfect-materials/tools/lab-engine/mcp.py` as its argument. Start the engine separately. The wrapper exposes `lab_status`, `lab_run`, `lab_freeze`, `lab_step`, `lab_sprint`, `lab_block`, `lab_block_entity`, `lab_entity`, `lab_timeline`, `lab_reload`, and `lab_hotswap`.
+Configure an MCP client for stdio with `python3` as the command and `/absolute/path/to/imperfect-materials/tools/lab-engine/mcp.py` as its argument. Start the engine or warm a pool separately. The wrapper exposes `lab_status`, `lab_run`, `lab_freeze`, `lab_step`, `lab_sprint`, `lab_block`, `lab_block_entity`, `lab_entity`, `lab_timeline`, `lab_reload`, `lab_hotswap`, `lab_frame`, `lab_lease`, `lab_release`, `lab_pool_warm`, `lab_pool_status`, `lab_pool_drain`, and `lab_pool_stop`. See [rendering.md](rendering.md) for `lab_frame`.
 
-The CLI and wrapper connect to `run/lab-engine/control/lab.sock`. `LAB_SOCKET` overrides the client path, and the CLI accepts `--socket`. The socket directory is owner-only (`0700`). The wire format is one UTF-8 JSON object ending in a newline per connection, with `command` and the corresponding tool's arguments as top-level fields. The response is one JSON line: `{"ok":true,"result":{...}}` or `{"ok":false,"error":"..."}`. A disconnected client does not cancel an operation already submitted to the server.
+The CLI and wrapper connect to `run/lab-engine/control/lab.sock`. `LAB_SOCKET` overrides the client path, and the CLI accepts `--socket`. The socket directory is owner-only (`0700`). `status` reports the actual Minecraft TCP endpoint as `game_address`, including when the server asked the OS for a free port. The wire format is one UTF-8 JSON object ending in a newline per connection, with `command` and the corresponding tool's arguments as top-level fields. The response is one JSON line: `{"ok":true,"result":{...}}` or `{"ok":false,"error":"..."}`. A disconnected client does not cancel an operation already submitted to the server.

@@ -6,6 +6,8 @@ import sys
 
 sys.dont_write_bytecode = True
 from lab import LabError, call
+import pool
+from render_frame import FRAME_PROPERTIES, FRAME_REQUIRED, FrameError, frame as capture_frame
 
 
 def tool(name, description, properties=None, required=()):
@@ -37,7 +39,12 @@ TOOLS = {entry["name"]: entry for entry in [
     tool("reload", "Apply server data-pack changes like /reload. Process resources before calling."),
     tool("hotswap", "Redefine loaded mod classes with freshly compiled build output. Select JBR for enhanced changes.",
          {"classes": {"type": "array", "minItems": 1, "maxItems": 64, "items": STRING}}, ("classes",)),
+    tool("frame", "Capture a deterministic 854x480 PNG frame at a frozen tick and optionally compare against a reference PNG.",
+         FRAME_PROPERTIES, FRAME_REQUIRED),
 ]}
+for entry in TOOLS.values():
+    entry["inputSchema"]["properties"] = {**entry["inputSchema"]["properties"], "socket": STRING}
+TOOLS.update({entry["name"]: entry for entry in pool.tool_entries(tool, STRING, BOOL)})
 VERSIONS = ("2025-11-25", "2025-06-18")
 
 
@@ -66,8 +73,21 @@ def handle(method, params):
                 or set(schema["required"]) - arguments.keys():
             raise RpcError(-32602, "Arguments do not match the tool's input schema")
         try:
-            result = call(name.removeprefix("lab_"), arguments)
-        except (LabError, ValueError) as exc:
+            command = name.removeprefix("lab_")
+            arguments = dict(arguments)
+            result = pool.route(command, arguments, 120)
+            if result is None:
+                endpoint = arguments.pop("socket", None)
+                if endpoint is not None and (not isinstance(endpoint, str) or not endpoint):
+                    raise ValueError("Expected a nonempty Unix socket path")
+                if command == "frame":
+                    result = capture_frame(
+                        arguments,
+                        engine_call=lambda cmd, req=None: call(cmd, req, endpoint=endpoint, timeout=30),
+                    )
+                else:
+                    result = call(command, arguments, endpoint=endpoint)
+        except (LabError, FrameError, ValueError) as exc:
             return {"isError": True, "content": [{"type": "text", "text": str(exc)}]}
         return {"isError": name == "lab_run" and result.get("state") == "failed", "structuredContent": result,
                 "content": [{"type": "text", "text": json.dumps(result)}]}

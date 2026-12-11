@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import socket
+import sys
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -46,9 +47,13 @@ def call(command, arguments=None, *, endpoint=None, timeout=120):
 
 
 def main():
+    sys.dont_write_bytecode = True
+    import pool
+    import render_frame
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--socket", help="Unix socket path (default: LAB_SOCKET or the project's engine socket)")
-    parser.add_argument("--timeout", type=float, default=120, help="Socket timeout in seconds")
+    parser.add_argument("--timeout", type=float, help="Socket or frame timeout in seconds (default: 120, or 220 for frame)")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("status", help="Show server tick state and the most recent scenario")
     run = commands.add_parser("run", help="Start a registered scenario from lab/scenarios")
@@ -73,17 +78,30 @@ def main():
     commands.add_parser("reload", help="Reload server data packs, like /reload")
     hotswap = commands.add_parser("hotswap", help="Redefine already loaded mod classes from build output")
     hotswap.add_argument("classes", nargs="+", metavar="CLASS")
+    frame_parser = commands.add_parser("frame", help="Capture a deterministic PNG frame at a frozen tick")
+    render_frame.add_frame_arguments(frame_parser)
+    pool.add_commands(commands)
     args = vars(parser.parse_args())
     command = args.pop("command").replace("-", "_")
     endpoint = args.pop("socket")
     timeout = args.pop("timeout")
+    if timeout is None:
+        timeout = 220 if command == "frame" else 120
     if command == "thaw":
         command = "freeze"
         args["enabled"] = False
     try:
-        result = call(command, {key: value for key, value in args.items() if value is not None},
-                      endpoint=endpoint, timeout=timeout)
-    except (LabError, ValueError) as exc:
+        result = pool.route(command, args, timeout)
+        if result is None and command == "frame":
+            result = render_frame.frame(
+                {key: value for key, value in args.items() if value is not None},
+                engine_call=lambda cmd, req=None: call(cmd, req, endpoint=endpoint, timeout=min(timeout, 30)),
+                timeout=timeout,
+            )
+        elif result is None:
+            result = call(command, {key: value for key, value in args.items() if value is not None},
+                          endpoint=endpoint, timeout=timeout)
+    except (LabError, render_frame.FrameError, ValueError) as exc:
         parser.exit(1, f"lab: {exc}\n")
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return int(command == "run" and result.get("state") == "failed")

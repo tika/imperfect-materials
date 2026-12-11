@@ -5,8 +5,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import me.swpie.impat.ImperfectMaterials;
+import me.swpie.impat.lab.mixin.ServerConnectionListenerAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.dedicated.DedicatedServer;
+import net.minecraft.server.players.NameAndId;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
@@ -17,6 +19,7 @@ import org.slf4j.Logger;
 
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
+import java.net.InetSocketAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -32,10 +35,12 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class LabEngine {
     static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_TICKS = 100_000;
-    private static LabEngine running;
+    private static volatile LabEngine running;
     private final DedicatedServer server;
+    private final String gameAddress;
     private final LabSocket socket;
     private final LabEngineScenario scenarios;
+    private final LabFrame frames;
     private final Set<CompletableFuture<JsonObject>> requests = ConcurrentHashMap.newKeySet();
     private volatile boolean closing;
     private TickWork ticks;
@@ -44,12 +49,34 @@ public final class LabEngine {
     private LabEngine(DedicatedServer server) throws IOException {
         this.server = server;
         this.scenarios = new LabEngineScenario(server);
+        this.frames = new LabFrame(server);
         if (server.pauseWhenEmptySeconds() != 0) {
             throw new IOException("Set pause-when-empty-seconds=0 in the lab engine's server.properties");
         }
+        if (Boolean.getBoolean("lab.engine.startFrozen")) {
+            server.tickRateManager().setFrozen(true);
+        }
+        this.gameAddress = gameAddress(server);
         var path = Path.of("control", "lab.sock");
         this.socket = new LabSocket(path, this::request);
         LOGGER.info("Lab engine listening at {}", path.toAbsolutePath());
+    }
+
+    private static String gameAddress(DedicatedServer server) throws IOException {
+        // The configured port can be zero, so read the address assigned by the OS.
+        var listener = (ServerConnectionListenerAccessor) server.getConnection();
+        for (var binding : listener.impmat$boundChannels()) {
+            if (binding.channel().localAddress() instanceof InetSocketAddress address) {
+                String host = address.getHostString();
+                if (host.contains(":")) {
+                    host = address.getAddress().isAnyLocalAddress() ? "[::1]" : "[" + host + "]";
+                } else if (address.getAddress().isAnyLocalAddress()) {
+                    host = "127.0.0.1";
+                }
+                return host + ":" + address.getPort();
+            }
+        }
+        throw new IOException("Lab engine has no bound Minecraft TCP listener");
     }
 
     @SubscribeEvent
@@ -83,6 +110,11 @@ public final class LabEngine {
 
     static void recording(String scenario, LabRecorder recorder) {
         if (running != null) running.scenarios.recording(scenario, recorder);
+    }
+
+    public static boolean allowsFramePlayer(DedicatedServer server, NameAndId player) {
+        var engine = running;
+        return engine != null && engine.server == server && engine.frames.allowsPlayer(player);
     }
 
     private JsonObject request(JsonObject request) {
@@ -140,6 +172,12 @@ public final class LabEngine {
                 scenarios.requireInactive();
                 reply.complete(hotswap(request));
             }
+            case "frame_begin" -> {
+                requireIdleTicks();
+                reply.complete(frames.begin(request, gameAddress));
+            }
+            case "frame_pose" -> reply.complete(frames.position(request));
+            case "frame_end" -> reply.complete(frames.end(request));
             default -> throw new IllegalArgumentException("Unknown lab command: " + command);
         }
     }
@@ -148,6 +186,7 @@ public final class LabEngine {
         var manager = server.tickRateManager();
         var result = new JsonObject();
         result.addProperty("game_time", server.overworld().getGameTime());
+        result.addProperty("game_address", gameAddress);
         result.addProperty("frozen", manager.isFrozen());
         result.addProperty("stepping", manager.isSteppingForward());
         result.addProperty("sprinting", manager.isSprinting());
@@ -158,6 +197,7 @@ public final class LabEngine {
     }
 
     private void requireIdleTicks() {
+        frames.requireIdle();
         var manager = server.tickRateManager();
         if (scenarios.isStarting()) throw new IllegalStateException("Wait for the scenario's arena to load");
         if (reloading || ticks != null || manager.isSprinting() || manager.isSteppingForward()) {
@@ -208,9 +248,10 @@ public final class LabEngine {
     private record TickWork(long start, int count, boolean warmUp, CompletableFuture<JsonObject> reply) {
     }
 
-    private void reload(CompletableFuture<JsonObject> reply) {
+    private void reload(CompletableFuture<JsonObject> reply) throws IOException {
         reloading = true;
         try {
+            LabPoolEngine.refreshData();
             // Same pack discovery and ordering as /reload; keep the actual reload future so
             // the caller sees failures and the reply arrives after applying the new resources.
             var repository = server.getPackRepository();

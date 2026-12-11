@@ -17,12 +17,7 @@ tasks.named('check') { dependsOn labAgentJar }
 
 def engineDir = file('run/lab-engine')
 def acceptEula = providers.gradleProperty('lab.acceptEula').map { it.toBoolean() }.orElse(false)
-def prepareEngine = tasks.register('prepareLabEngine') {
-    doLast {
-        engineDir.mkdirs()
-        def settings = new File(engineDir, 'server.properties')
-        if (!settings.exists()) {
-            settings.text = '''\
+def serverSettings = '''\
 server-ip=127.0.0.1
 server-port=0
 pause-when-empty-seconds=0
@@ -31,6 +26,12 @@ generator-settings={"layers":[{"block":"minecraft:bedrock","height":1},{"block":
 generate-structures=false
 enable-rcon=false
 '''.stripIndent()
+def prepareEngine = tasks.register('prepareLabEngine') {
+    doLast {
+        engineDir.mkdirs()
+        def settings = new File(engineDir, 'server.properties')
+        if (!settings.exists()) {
+            settings.text = serverSettings
         }
         if (acceptEula.get()) {
             new File(engineDir, 'eula.txt').text = 'eula=true\n'
@@ -46,27 +47,49 @@ def gameJdk = javaToolchains.launcherFor {
 def projectDirPath = projectDir.absolutePath
 def classesPath = sourceSets.main.java.destinationDirectory.map { it.asFile.absolutePath }
 def agentPath = labAgentJar.flatMap { it.archiveFile }.map { "-javaagent:${it.asFile.absolutePath}".toString() }
+def configureEngine = { run ->
+    run.server()
+    run.sourceSet = sourceSets.lab
+    run.loadedMods = [neoForge.mods.named(project.mod_id).get(), neoForge.mods.named('impmat_lab').get()]
+    run.disableIdeRun()
+    run.logLevel = org.slf4j.event.Level.INFO
+    run.programArgument '--nogui'
+    run.systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+    run.systemProperty 'lab.projectDir', projectDirPath
+    run.systemProperties.put('lab.engine.classes', classesPath)
+    run.systemProperty 'lab.engine', 'true'
+    run.jvmArguments.add(agentPath)
+}
 
 neoForge.runs {
     labEngine {
-        server()
-        sourceSet = sourceSets.lab
-        loadedMods = [neoForge.mods.named(project.mod_id).get(), neoForge.mods.named('impmat_lab').get()]
+        configureEngine(delegate)
         gameDirectory = engineDir
-        disableIdeRun()
-        logLevel = org.slf4j.event.Level.INFO
-        programArgument '--nogui'
-        systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
-        systemProperty 'lab.projectDir', projectDirPath
         systemProperty 'lab.outputDir', layout.buildDirectory.dir('lab/engine-runs').get().asFile.absolutePath
-        systemProperties.put('lab.engine.classes', classesPath)
-        systemProperty 'lab.engine', 'true'
-        jvmArguments.add(agentPath)
         if (enhanced) {
             jvmArgument '-XX:+AllowEnhancedClassRedefinition'
         }
         taskBefore prepareEngine
         taskBefore labAgentJar
+    }
+    labPoolEngine {
+        configureEngine(delegate)
+        gameDirectory = layout.buildDirectory.dir('lab/pool-launch').get().asFile
+        systemProperty 'lab.outputDir', 'LAB_POOL_OUTPUTS'
+        systemProperty 'lab.engine.startFrozen', 'true'
+        jvmArgument '-Xmx512m'
+    }
+}
+
+def poolSettings = layout.buildDirectory.file('moddev/labPoolServer.properties')
+def pooledSettingsText = serverSettings + 'online-mode=false\nenforce-secure-profile=false\nenable-query=false\n'
+tasks.register('prepareLabPoolEngine') {
+    description = 'Builds and writes the launch inputs for the disposable Lab engines.'
+    dependsOn 'createLabPoolEngineLaunchScript', 'classes', 'labClasses', labAgentJar
+    inputs.property('settings', pooledSettingsText)
+    outputs.file(poolSettings)
+    doLast {
+        poolSettings.get().asFile.text = pooledSettingsText
     }
 }
 

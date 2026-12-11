@@ -1,0 +1,62 @@
+// The frame client and its mixins are development-only.
+sourceSets {
+    render {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+tasks.named('check') { dependsOn 'renderClasses' }
+
+def jobProperty = providers.gradleProperty('lab.render.job')
+def capture = jobProperty.present
+def runDirectory = capture ? file(jobProperty.get()) : file('run/render-node')
+def fmlConfig = new File(runDirectory, 'config/fml.toml')
+def clientOptions = new File(runDirectory, 'options.txt')
+def prepareRender = tasks.register('prepareRenderNode') {
+    doLast {
+        fmlConfig.parentFile.mkdirs()
+        if (!fmlConfig.exists()) {
+            fmlConfig.text = 'earlyWindowControl = false\n'
+        }
+        if (capture && !clientOptions.exists()) {
+            // Quick Play starts only after onboarding. Save these settings before client startup.
+            clientOptions.text = '''\
+onboardAccessibility:false
+pauseOnLostFocus:false
+tutorialStep:none
+renderDistance:6
+soundCategory_master:0.0
+'''.stripIndent()
+        }
+    }
+}
+
+neoForge {
+    addModdingDependenciesTo sourceSets.render
+    def productionMod = mods.named(project.mod_id).get()
+    def renderMod = mods.create('impmat_render') { sourceSet sourceSets.render }
+    runs {
+        renderNode {
+            client()
+            sourceSet = sourceSets.render
+            loadedMods = [productionMod, renderMod]
+            gameDirectory = runDirectory
+            disableIdeRun()
+            logLevel = org.slf4j.event.Level.INFO
+            taskBefore prepareRender
+            environment 'ALSOFT_DRIVERS', 'null'
+            environment 'SDL_AUDIO_DRIVER', 'dummy'
+            environment 'SDL_VIDEO_DRIVER', providers.gradleProperty('renderVideoDriver').getOrElse('offscreen')
+            programArguments.addAll('--graphicsBackend', providers.gradleProperty('renderBackend').getOrElse('vulkan'))
+            if (capture) {
+                systemProperty 'lab.render.capture', 'true'
+                programArguments.addAll('--width', '854', '--height', '480')
+                programArguments.addAll('--username', providers.gradleProperty('lab.render.player').get())
+                programArguments.addAll('--quickPlayMultiplayer', providers.gradleProperty('lab.render.address').get())
+            } else {
+                systemProperty 'mcdev.probe.client.port', '39838'
+                systemProperty 'mcdev.probe.token', 'impmat-render'
+            }
+        }
+    }
+}

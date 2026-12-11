@@ -3,6 +3,6 @@
   "minVersion": "0.8.7",
   "compatibilityLevel": "JAVA_25",
   "package": "me.swpie.impat.render.mixin",
-  "client": ["MacosUtilMixin"],
+  "client": ["MacosUtilMixin", "CameraMixin", "TextureManagerMixin", "GuiMixin"],
   "injectors": {"defaultRequire": 1}
 }

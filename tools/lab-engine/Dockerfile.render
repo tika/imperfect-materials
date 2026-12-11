@@ -1,0 +1,5 @@
+FROM eclipse-temurin:25-jdk-noble
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libegl1 libfontconfig1 libgl1 libvulkan1 mesa-vulkan-drivers python3 vulkan-tools \
+    && rm -rf /var/lib/apt/lists/*
