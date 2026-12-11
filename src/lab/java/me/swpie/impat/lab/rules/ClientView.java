@@ -9,6 +9,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
+import net.minecraft.network.protocol.game.ClientboundChunkBatchFinishedPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket;
@@ -108,6 +109,8 @@ public final class ClientView implements AutoCloseable {
         packets++;
         switch (packet) {
             case ClientboundLevelChunkWithLightPacket chunk -> chunk(chunk);
+            // A real client acknowledges each chunk batch; without that the server sends one batch and stops.
+            case ClientboundChunkBatchFinishedPacket ignored -> player.connection.chunkSender.onChunkBatchReceivedByClient(64.0F);
             case ClientboundForgetLevelChunkPacket forget -> forget(forget.pos());
             case ClientboundBlockUpdatePacket update -> setBlock(update.getPos(), update.getBlockState());
             case ClientboundSectionBlocksUpdatePacket section -> section.runUpdates(this::setBlock);

@@ -20,9 +20,44 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * A scenario, read from {@code lab/scenarios/<name>.json} or built in code.
+ *
+ * @param optOuts        always-on rules and probes this scenario skips, each with its written reason
+ * @param probeAt        the tick the derived probe runs act at, or null for the default
+ * @param expectFailures for harness self-tests: rule name to a fragment its failure detail must contain
+ * @param probe          set on a derived probe run, null on a scenario as written
+ */
 public record Scenario(String name, String description, int maxTicks, Map<String, Placement> blocks,
                 List<Supply> inventory, List<Action> actions, List<Expectation> expectations,
-                List<Transform> transforms, MachineReference machineReference) {
+                List<Transform> transforms, MachineReference machineReference,
+                Map<String, String> optOuts, Integer probeAt, Map<String, String> expectFailures, Probe probe) {
+    /** A scenario with no opt-outs, probe settings or expected failures. */
+    public Scenario(String name, String description, int maxTicks, Map<String, Placement> blocks,
+                    List<Supply> inventory, List<Action> actions, List<Expectation> expectations,
+                    List<Transform> transforms, MachineReference machineReference) {
+        this(name, description, maxTicks, blocks, inventory, actions, expectations, transforms, machineReference,
+                Map.of(), null, Map.of(), null);
+    }
+
+    /** A derived run: which probe, against which scenario block, at which tick, settling for how many ticks after. */
+    public record Probe(String kind, String target, int at, int settle) {}
+
+    public Scenario withProbe(String runName, int maxTicks, List<Action> actions, List<Expectation> expectations,
+                              MachineReference machineReference, Probe probe) {
+        // A self-test lists a probe run's expected failures as "<probe>/<rule>".
+        var expected = new LinkedHashMap<String, String>();
+        expectFailures.forEach((key, fragment) -> {
+            if (key.startsWith(probe.kind() + "/")) expected.put(key.substring(probe.kind().length() + 1), fragment);
+        });
+        return new Scenario(runName, description, maxTicks, blocks, inventory, actions, expectations, transforms,
+                machineReference, optOuts, probeAt, Collections.unmodifiableMap(expected), probe);
+    }
+
+    public boolean optedOut(String rule) {
+        return optOuts.containsKey(rule);
+    }
+
     public record Placement(Identifier block, BlockPos pos, Map<String, String> properties, boolean place, List<String> itemFields) {}
     public record Supply(int slot, Identifier item, int count, Float purity) {}
     public record Condition(Identifier block, Map<String, String> properties) {}
@@ -36,7 +71,11 @@ public record Scenario(String name, String description, int maxTicks, Map<String
                             Expectation completion, String startMark, Map<Identifier, String> consumedAs) {}
 
     static List<Scenario> discover() {
-        Path directory = Path.of(System.getProperty("lab.projectDir", ".")).resolve("lab/scenarios");
+        return discover("lab/scenarios");
+    }
+
+    static List<Scenario> discover(String folder) {
+        Path directory = Path.of(System.getProperty("lab.projectDir", ".")).resolve(folder);
         if (!Files.isDirectory(directory)) {
             if (System.getProperty("lab.projectDir") != null) {
                 throw new IllegalStateException("Lab scenario directory is missing: " + directory);
@@ -155,9 +194,11 @@ public record Scenario(String name, String description, int maxTicks, Map<String
                         findExpectation(report, "collection", "inventory", expectations),
                         findExpectation(report, "completion", "tick", expectations), startMark, Map.copyOf(consumedAs));
             }
+            Integer probeAt = json.has("probe_at") ? integer(json, "probe_at", 0, 1, maxTicks - 2) : null;
             return new Scenario(name, string(json, "description", ""), maxTicks,
                     Collections.unmodifiableMap(blocks), List.copyOf(inventory),
-                    List.copyOf(actions), List.copyOf(expectations), List.copyOf(transforms), reference);
+                    List.copyOf(actions), List.copyOf(expectations), List.copyOf(transforms), reference,
+                    reasons(json, "rule_opt_outs"), probeAt, reasons(json, "expect_failures"), null);
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot read " + path, e);
         } catch (RuntimeException e) {
@@ -182,6 +223,19 @@ public record Scenario(String name, String description, int maxTicks, Map<String
         var properties = properties(json);
         require(block != null || !properties.isEmpty(), "a block condition needs a block or properties");
         return new Condition(block, properties);
+    }
+
+    /** A map of names to non-blank text, such as an opt-out and its reason. */
+    private static Map<String, String> reasons(JsonObject json, String key) {
+        var reasons = new LinkedHashMap<String, String>();
+        if (json.has(key)) {
+            for (var entry : json.getAsJsonObject(key).entrySet()) {
+                String text = entry.getValue().getAsString();
+                require(!text.isBlank(), key + "." + entry.getKey() + " needs a written reason");
+                reasons.put(entry.getKey(), text);
+            }
+        }
+        return Collections.unmodifiableMap(reasons);
     }
 
     private static Map<String, String> properties(JsonObject json) {

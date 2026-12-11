@@ -11,6 +11,7 @@ import me.swpie.impat.foundation.utils.MaterialGrade;
 import me.swpie.impat.lab.rules.ClientView;
 import me.swpie.impat.lab.rules.ItemConservationRule;
 import me.swpie.impat.lab.rules.LabRule;
+import me.swpie.impat.lab.rules.ProbeRule;
 import me.swpie.impat.lab.rules.Replay;
 import me.swpie.impat.lab.rules.Replay.Target;
 import me.swpie.impat.lab.rules.RuleResult;
@@ -74,9 +75,10 @@ public final class ScenarioRunner implements RunContext {
     private final Set<UUID> replayDrops = new HashSet<>();
     private final Set<UUID> primaryDrops = new HashSet<>();
     private final Map<Identifier, Long> initial = new TreeMap<>();
-    private final List<LabRule> rules = Rules.always();
-    private final SaveReloadRule saveReload = rules.stream().filter(SaveReloadRule.class::isInstance)
-            .map(SaveReloadRule.class::cast).findFirst().orElseThrow();
+    private final List<LabRule> rules;
+    private final SaveReloadRule saveReload;
+    private final ProbeRule probe;
+    private boolean probed;
     private final Consumer<List<RuleResult>> onFinish;
     private ServerPlayer player;
     private ClientView clientView;
@@ -89,6 +91,10 @@ public final class ScenarioRunner implements RunContext {
         this.scenario = scenario;
         this.helper = helper;
         this.onFinish = onFinish;
+        rules = Rules.forRun(scenario);
+        saveReload = rules.stream().filter(SaveReloadRule.class::isInstance).map(SaveReloadRule.class::cast)
+                .findFirst().orElse(null);
+        probe = rules.stream().filter(ProbeRule.class::isInstance).map(ProbeRule.class::cast).findFirst().orElse(null);
         level = helper.getLevel();
         origin = helper.absolutePos(BlockPos.ZERO);
         recorder = new LabRecorder(level, origin, helper.getBounds());
@@ -160,6 +166,11 @@ public final class ScenarioRunner implements RunContext {
 
     private void tick() {
         int now = recorder.now();
+        if (probe != null && !probed && now >= scenario.probe().at()) {
+            probed = true;
+            probe.apply(this);
+            observe();
+        }
         while (nextAction < scenario.actions().size()) {
             Scenario.Action action = scenario.actions().get(nextAction);
             if (action.at() > now) break;
@@ -193,12 +204,17 @@ public final class ScenarioRunner implements RunContext {
         recorder.snapshot();
         for (Replay replay : replays) compareState(replay, now);
         for (LabRule rule : rules) rule.endOfTick(this);
-        if (nextAction == scenario.actions().size()) {
+        if (nextAction == scenario.actions().size() && (probe == null || probeSettled(now))) {
             finish();
         } else if (now >= scenario.maxTicks() - 2) {
             throw new IllegalStateException("Scenario reached its tick limit at action " + (nextAction + 1)
                     + ": " + scenario.actions().get(nextAction).label());
         }
+    }
+
+    /** A probe run ends once its actions are done and the probe has had time to settle. */
+    private boolean probeSettled(int now) {
+        return probed && now >= scenario.probe().at() + scenario.probe().settle();
     }
 
     private void interact(Scenario.Action action) {
@@ -345,6 +361,9 @@ public final class ScenarioRunner implements RunContext {
     }
 
     private List<ItemStack> drops() {
+        if (probe != null && !ProbeRule.keepsScenario(scenario.probe().kind())) {
+            return level.getEntitiesOfClass(ItemEntity.class, ProbeRule.area(this)).stream().map(ItemEntity::getItem).toList();
+        }
         return helper.getEntities(EntityTypes.ITEM).stream()
                 .filter(entity -> !replayDrops.contains(entity.getUUID())).map(ItemEntity::getItem).toList();
     }
@@ -380,19 +399,49 @@ public final class ScenarioRunner implements RunContext {
     private void finish() {
         var results = new ArrayList<RuleResult>();
         for (Scenario.Expectation expectation : scenario.expectations()) results.add(evaluate(expectation));
-        for (LabRule rule : rules) results.add(rule.evaluate(this));
+        for (LabRule rule : rules) results.addAll(rule.evaluateAll(this));
         ItemConservationRule.Balance balance = ItemConservationRule.balance(this);
         finished = true;
         cleanup();
         String summary = write(results, balance);
         report(results);
+        if (!scenario.expectFailures().isEmpty()) {
+            selfTest(results);
+            return;
+        }
         List<String> failed = results.stream().filter(rule -> !rule.passed()).map(RuleResult::toString).toList();
         if (!failed.isEmpty()) helper.fail("Lab rules failed: " + String.join("; ", failed));
+        if (scenario.probe() != null) {
+            helper.succeed();
+            return;
+        }
         String mismatch = Reference.check(scenario.name(), summary);
         if (mismatch != null) {
             ImperfectMaterials.LOGGER.error("[lab] {}", mismatch);
             helper.fail("Lab summary does not match lab/references/" + scenario.name() + ".md (diff in the log)");
         }
+        helper.succeed();
+    }
+
+    /** A harness self-test passes when exactly the expected rules fail, each with the expected detail. */
+    private void selfTest(List<RuleResult> results) {
+        var problems = new ArrayList<String>();
+        var expected = new LinkedHashMap<String, String>();
+        scenario.expectFailures().forEach((rule, fragment) -> {
+            if (!rule.contains("/")) expected.put(rule, fragment);
+        });
+        for (RuleResult result : results) {
+            String fragment = expected.get(result.name());
+            if (fragment == null && !result.passed()) problems.add("unexpected failure: " + result);
+            if (fragment != null && result.passed()) problems.add("expected " + result.name() + " to fail: " + result);
+            if (fragment != null && !result.passed() && !result.detail().contains(fragment)) {
+                problems.add("expected " + result.name() + " to mention \"" + fragment + "\": " + result);
+            }
+        }
+        for (String rule : expected.keySet()) {
+            if (results.stream().noneMatch(result -> result.name().equals(rule))) problems.add("no result for " + rule);
+        }
+        if (!problems.isEmpty()) helper.fail("Self-test did not fail as intended: " + String.join("; ", problems));
         helper.succeed();
     }
 
@@ -460,6 +509,10 @@ public final class ScenarioRunner implements RunContext {
             var outcome = List.of(new RuleResult("scenario_execution", false, failure.getMessage()));
             write(outcome, null);
             report(outcome);
+            if (!scenario.expectFailures().isEmpty()) {
+                selfTest(outcome);
+                return;
+            }
             throw failure;
         }
     }
@@ -626,7 +679,7 @@ public final class ScenarioRunner implements RunContext {
     }
 
     private RuleResult machineReplay(RuleResult rule) {
-        if (replays.isEmpty() || saveReload.detachedFailed()) {
+        if (replays.isEmpty() || saveReload == null || saveReload.detachedFailed()) {
             return new RuleResult("save_reload_equivalence", rule.passed(), rule.detail());
         }
         return new RuleResult("save_reload_equivalence", rule.passed(), String.join("; ", replays.stream()

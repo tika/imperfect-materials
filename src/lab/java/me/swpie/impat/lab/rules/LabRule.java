@@ -15,4 +15,9 @@ public interface LabRule {
     }
 
     RuleResult evaluate(RunContext run);
+
+    /** For a rule that reports more than one line. */
+    default java.util.List<RuleResult> evaluateAll(RunContext run) {
+        return java.util.List.of(evaluate(run));
+    }
 }
