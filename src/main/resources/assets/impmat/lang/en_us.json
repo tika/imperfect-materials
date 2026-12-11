@@ -1,8 +1,7 @@
 {
   "itemGroup.impmat": "Imperfect Materials",
-  "block.impmat.example_block": "Copper Assay Block",
+  "block.impmat.assay_block": "Copper Assay Block",
   "subtitles.impmat.assay_tap": "Copper rings",
-  "item.impmat.example_item": "Example Item",
   "item.impmat.copper_ingot": "Copper Ingot",
   "item.impmat.raw_malachite": "Malachite Cluster",
   "item.impmat.raw_chalcopyrite": "Chalcopyrite Cluster",

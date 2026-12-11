@@ -22,7 +22,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.food.FoodProperties;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -101,13 +101,19 @@ public class ImperfectMaterials {
                         .lightLevel(state -> state.getValue(CopperFurnaceBlock.LIT) ? 13 : 0));
     }
 
-    // Keep the original registry ID so placed blocks and inventory stacks can still load.
-    public static final DeferredBlock<AssayBlock> EXAMPLE_BLOCK = BLOCKS.registerBlock(
-            "example_block", properties -> new AssayBlock(properties, ASSAY_TAP),
+    public static final DeferredBlock<AssayBlock> ASSAY_BLOCK = BLOCKS.registerBlock(
+            "assay_block", properties -> new AssayBlock(properties, ASSAY_TAP),
             properties -> properties.mapColor(MapColor.TERRACOTTA_ORANGE).strength(1.5F).noOcclusion()
     );
-    // Creates a new BlockItem with the id "impmat:example_block", combining the namespace and path
-    public static final DeferredItem<BlockItem> EXAMPLE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("example_block", EXAMPLE_BLOCK);
+    public static final DeferredItem<BlockItem> ASSAY_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("assay_block", ASSAY_BLOCK);
+
+    static {
+        // The assay block was first registered as impmat:example_block; worlds saved then still load it.
+        Identifier oldId = Identifier.fromNamespaceAndPath(MODID, "example_block");
+        Identifier newId = Identifier.fromNamespaceAndPath(MODID, "assay_block");
+        BLOCKS.addAlias(oldId, newId);
+        ITEMS.addAlias(oldId, newId);
+    }
 
 
     public static final DeferredBlock<Block> ZINC_ORE = registerOre("zinc_ore");
@@ -136,9 +142,6 @@ public class ImperfectMaterials {
             ITEMS.registerItem("copper_ingot", GradedItem::new,
                     () -> new Item.Properties().stacksTo(64));
 
-    // Creates a new food item with the id "impmat:example_id", nutrition 1 and saturation 2
-    public static final DeferredItem<Item> EXAMPLE_ITEM = ITEMS.registerSimpleItem("example_item", p -> p.food(new FoodProperties.Builder()
-            .alwaysEdible().nutrition(1).saturationModifier(2f).build()));
 
 
     // Creates a creative tab with the id "impmat:example_tab" for the example item, that is placed after the combat tab
@@ -147,8 +150,7 @@ public class ImperfectMaterials {
             .withTabsBefore(CreativeModeTabs.COMBAT)
             .icon(() -> COPPER_INGOT.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
-                output.accept(EXAMPLE_BLOCK_ITEM.get());
-                output.accept(EXAMPLE_ITEM.get());
+                output.accept(ASSAY_BLOCK_ITEM.get());
                 output.accept(ROASTING_OVEN_ITEM.get());
                 output.accept(BLOOMERY_ITEM.get());
                 output.accept(TRIP_HAMMER_ITEM.get());
@@ -218,10 +220,10 @@ public class ImperfectMaterials {
         Config.ITEM_STRINGS.get().forEach((item) -> LOGGER.info("ITEM >> {}", item));
     }
 
-    // Add the example block item to the building blocks tab
+    // Add the assay block to the building blocks tab
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
-            event.accept(EXAMPLE_BLOCK_ITEM);
+            event.accept(ASSAY_BLOCK_ITEM);
         }
     }
 

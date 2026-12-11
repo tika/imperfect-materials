@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "impmat:example_block"
+          "name": "impmat:assay_block"
         }
       ],
       "conditions": [

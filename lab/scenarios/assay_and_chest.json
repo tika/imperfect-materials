@@ -2,7 +2,7 @@
   "description": "Tap an assay block, round-trip a vanilla chest, and mine stone with a survival player.",
   "max_ticks": 40,
   "blocks": {
-    "assay": {"block": "impmat:example_block", "pos": [1, 1, 1]},
+    "assay": {"block": "impmat:assay_block", "pos": [1, 1, 1]},
     "chest": {"block": "minecraft:chest", "pos": [3, 1, 1]},
     "stone": {"block": "minecraft:stone", "pos": [2, 1, 2]}
   },

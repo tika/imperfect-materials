@@ -51,7 +51,7 @@ def stage(port):
     commands.extend((
         "tp @s 0.5 81 -2.8 0 17",
         "execute unless block -5 80 -6 minecraft:smooth_stone run fill -5 80 -6 5 80 5 minecraft:smooth_stone",
-        "execute unless block 0 81 0 impmat:example_block run setblock 0 81 0 impmat:example_block",
+        "execute unless block 0 81 0 impmat:assay_block run setblock 0 81 0 impmat:assay_block",
         "execute unless block -2 81 0 minecraft:cut_copper run setblock -2 81 0 minecraft:cut_copper",
         "execute unless block 2 81 0 minecraft:oxidized_cut_copper run setblock 2 81 0 minecraft:oxidized_cut_copper",
         "time set noon",

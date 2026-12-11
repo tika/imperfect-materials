@@ -1,6 +1,6 @@
 # Imperfect Materials
 
-NeoForge mod for Minecraft Java 26.3. The Imperfect Materials creative tab contains five grades of copper ingot, three copper minerals, roasted copper dust, copper bloom, and the Copper Assay Block. The assay block uses the original `impmat:example_block` registry ID. Place it and right-click with an empty hand to hear its copper tap.
+NeoForge mod for Minecraft Java 26.3. The Imperfect Materials creative tab contains five grades of copper ingot, three copper minerals, roasted copper dust, copper bloom, and the Copper Assay Block. Its registry ID is `impmat:assay_block`; worlds that saved it under the old ID `impmat:example_block` load it unchanged. Place it and right-click with an empty hand to hear its copper tap.
 
 See the [design notes](docs/design.md) for the gameplay loop, purity model, and material progression.
 
@@ -13,7 +13,7 @@ Use JDK 25 and the checked-in Gradle wrapper.
 ./gradlew runClient
 ```
 
-The mod JAR is in `build/libs`. In the dev client, create a Creative world with commands enabled and use `/give @s impmat:example_block` or open the Imperfect Materials tab.
+The mod JAR is in `build/libs`. In the dev client, create a Creative world with commands enabled and use `/give @s impmat:assay_block` or open the Imperfect Materials tab.
 
 ## Run a lab scenario
 
