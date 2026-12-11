@@ -74,7 +74,8 @@ neoForge {
             disableIdeRun()
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             systemProperties.putAll(labProps)
-            programArguments.addAll(labScenario.map { ['--tests', "${labModId}:${it}".toString()] }.orElse([]))
+            // The scenario and its derived probe runs (<scenario>/<probe>).
+            programArguments.addAll(labScenario.map { ['--tests', "${labModId}:${it}*".toString()] }.orElse([]))
         }
     }
 }
@@ -97,7 +98,27 @@ tasks.register('labRun') {
             println summary.text
             def extra = new File(runsDir, "${name}/rules.md")
             if (extra.exists()) println extra.text
+            def probes = (new File(runsDir, name).listFiles() ?: []).findAll { new File(it, 'summary.md').isFile() }.sort { it.name }
+            if (probes) {
+                println "## Probe runs\n"
+                probes.each { dir ->
+                    def lines = new File(dir, 'summary.md').readLines().findAll { it ==~ /^- [a-z0-9_]+: (PASS|FAIL) .*/ }
+                    def failed = lines.findAll { it.contains(': FAIL ') }
+                    println "- ${name}/${dir.name}: ${failed ? 'FAIL' : 'PASS'} (${lines.size()} rules)"
+                    failed.each { println "  ${it}" }
+                }
+                println ''
+            }
         }
+    }
+}
+
+// Old runs would otherwise be printed as if they were from this one.
+tasks.matching { it.name == 'runLab' }.configureEach {
+    def runsDir = new File(labProps['lab.outputDir'])
+    def only = labScenario.orElse('')
+    doFirst {
+        if (only.get()) new File(runsDir, only.get()).deleteDir() else runsDir.deleteDir()
     }
 }
 

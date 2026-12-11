@@ -50,7 +50,9 @@ final class LabEngineScenario {
 
     void start(String name, boolean wait, CompletableFuture<JsonObject> reply) throws IOException {
         requireInactive();
-        if (!name.matches("[a-z0-9_-]+")) throw new IllegalArgumentException("Expected a Lab scenario filename without .json");
+        if (!name.matches("[a-z0-9_-]+(/[a-z0-9_-]+)?")) {
+            throw new IllegalArgumentException("Expected a Lab scenario filename without .json, or <scenario>/<probe>");
+        }
         if (wait && server.tickRateManager().isFrozen()) {
             throw new IllegalStateException("The world is frozen; start without wait and use step or sprint");
         }
