@@ -32,6 +32,12 @@ public final class ClientAgreementRule implements LabRule {
     private final Set<Integer> seenItems = new HashSet<>();
     private final Set<String> checkedKeys = new HashSet<>();
     private Map<String, String> previous;
+    /**
+     * Divergences seen at the end of the last tick, by key, with their report text. Two interactions in one tick can
+     * leave the client holding the state between them (the server sends it mid-tick and corrects it next tick, as it
+     * does for a real player), so a divergence fails the rule only if it is still there one tick later.
+     */
+    private Map<String, String> pending = Map.of();
     private String failure;
     private int checks;
 
@@ -55,15 +61,21 @@ public final class ClientAgreementRule implements LabRule {
         keys.addAll(previous.keySet());
         keys.addAll(client.keySet());
         checks++;
+        var diverged = new java.util.LinkedHashMap<String, String>();
         for (String key : keys) {
             String seen = client.get(key);
             if (UNKNOWN.equals(seen)) continue;
             checkedKeys.add(key);
             if (Objects.equals(seen, server.get(key)) || Objects.equals(seen, previous.get(key))) continue;
-            failure = "first divergence at tick %d, %s: client has %s, server has %s".formatted(
+            String report = "first divergence at tick %d, %s: client has %s, server has %s".formatted(
                     run.now(), key, seen == null ? "nothing" : seen, server.get(key) == null ? "nothing" : server.get(key));
-            return;
+            if (pending.containsKey(key)) {
+                failure = pending.get(key) + " (still diverged at tick " + run.now() + ")";
+                return;
+            }
+            diverged.put(key, report);
         }
+        pending = diverged;
         previous = server;
     }
 

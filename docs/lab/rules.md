@@ -41,11 +41,13 @@ At the end of every tick the rule compares that view with the server for every b
 block entity there (the server side is `getUpdateTag`, which is what a client is meant to have), every item
 entity seen in the area and every inventory slot. The server sends changes on the next tick, so the client
 passes if it matches the server either now or at the end of the previous tick. The first tick only records
-the server, since the fixture was just built. The first divergence fails the rule, with tick, what diverged,
-where, and both values:
+the server, since the fixture was just built. A divergence must also last: two interactions in one tick can leave
+the client holding the state between them, which the server sends mid-tick and corrects on the next tick (it does
+the same for a real player). So a divergence fails the rule only if the same key still diverges one tick later.
+The failure names the tick it was first seen, what diverged, where, and both values:
 
 ```
-client_agreement: FAIL (first divergence at tick 11, block entity [1, 1, 1]: client has {uses:0}, server has {uses:1})
+client_agreement: FAIL (first divergence at tick 11, block entity [1, 1, 1]: client has {uses:0}, server has {uses:1} (still diverged at tick 12))
 ```
 
 Moving pistons (`minecraft:piston` block entities) are skipped; their client copy is animated, not synced.
