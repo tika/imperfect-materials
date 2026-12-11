@@ -62,7 +62,9 @@ this.
 directory `build/lab/server-smoke/game`, and no IDE run configuration). For each config variant it:
 
 1. Deletes the game directory and writes `eula.txt` (`eula=true`) and `server.properties` with a
-   free port, `online-mode=false`, and RCON and query turned off.
+   free port, `online-mode=false`, and RCON and query turned off. Both smoke tasks set
+   `use-native-transport=false` so they exercise the Java network transport on every CI host.
+   This also avoids a Linux logging appender error when Minecraft probes the macOS/BSD transport.
 2. Writes the variant's config file.
 3. Launches the server with MDG's generated `build/moddev/runLabServer.sh`.
 4. Waits for `Done (`, sends `stop` on stdin, and waits up to 60 s for the server to exit.

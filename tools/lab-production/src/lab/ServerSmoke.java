@@ -152,6 +152,8 @@ public final class ServerSmoke {
                     "enable-rcon=false",
                     "enable-query=false",
                     "online-mode=false",
+                    // On Linux, formatting the failed KQueue availability probe can break the debug appender.
+                    "use-native-transport=false",
                     "") );
             for (var file : variant.files().entrySet()) {
                 Path target = gameDir.resolve(file.getKey());
