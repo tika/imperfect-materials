@@ -44,8 +44,9 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.function.Consumer;
 
-final class ScenarioRunner {
+public final class ScenarioRunner {
     private final Scenario scenario;
     private final GameTestHelper helper;
     private final ServerLevel level;
@@ -67,6 +68,7 @@ final class ScenarioRunner {
     private int checkedSaves;
     private String detachedFailure;
     private boolean finished;
+    private Consumer<List<RuleResult>> resultListener;
 
     private ScenarioRunner(Scenario scenario, GameTestHelper helper) {
         this.scenario = scenario;
@@ -80,6 +82,30 @@ final class ScenarioRunner {
         var runner = new ScenarioRunner(scenario, helper);
         runner.execute(runner::start);
     }
+
+    // ---- Entry point for scenarios built in code (the fuzzer in me.swpie.impat.lab.fuzz) ----
+
+    /** One rule's outcome, as reported to {@link #run(Scenario, GameTestHelper, Consumer)}. */
+    public record RuleResult(String name, boolean passed, String detail) {}
+
+    /**
+     * Runs a scenario built in code. {@code results} receives the rule results exactly once, when the run ends:
+     * the expectations and the always-on rules, or a single failed {@code scenario_execution} if the run crashed.
+     */
+    public static void run(Scenario scenario, GameTestHelper helper, Consumer<List<RuleResult>> results) {
+        var runner = new ScenarioRunner(scenario, helper);
+        runner.resultListener = results;
+        runner.execute(runner::start);
+    }
+
+    private void report(List<Rule> rules) {
+        if (resultListener == null) return;
+        Consumer<List<RuleResult>> listener = resultListener;
+        resultListener = null;
+        listener.accept(rules.stream().map(rule -> new RuleResult(rule.name(), rule.passed(), rule.detail())).toList());
+    }
+
+    // ---- End of the entry point ----
 
     private void start() {
         recorder.start();
@@ -384,6 +410,7 @@ final class ScenarioRunner {
         finished = true;
         cleanup();
         String summary = write(rules, balance);
+        report(rules);
         List<String> failed = rules.stream().filter(rule -> !rule.passed()).map(Rule::toString).toList();
         if (!failed.isEmpty()) helper.fail("Lab rules failed: " + String.join("; ", failed));
         String mismatch = Reference.check(scenario.name(), summary);
@@ -509,7 +536,9 @@ final class ScenarioRunner {
             if (finished) throw failure; // finish already wrote the report and released resources
             finished = true;
             cleanup();
-            write(List.of(new Rule("scenario_execution", false, failure.getMessage())), null);
+            var crash = new Rule("scenario_execution", false, failure.getMessage());
+            write(List.of(crash), null);
+            report(List.of(crash));
             throw failure;
         }
     }
