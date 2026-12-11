@@ -1,0 +1,3 @@
+Agent-Class: lab.RedefineAgent
+Can-Redefine-Classes: true
+Can-Retransform-Classes: true
