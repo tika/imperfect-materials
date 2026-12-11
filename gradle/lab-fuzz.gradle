@@ -1,0 +1,97 @@
+// The Lab fuzzer: generated scenarios, many per server boot, with shrinking. See docs/lab/fuzz.md.
+//
+//   ./gradlew labFuzz -Pseed=<n> -Pruns=<n>      long run against the mod's blocks
+//   ./gradlew labFuzz -Pseed=<n> -Pindex=<i>     reproduce one run (writes its scenario JSON)
+//   ./gradlew labFuzz -Preplay=<path.json>       run one scenario file once, no shrinking
+//   ./gradlew labFuzzQuick                       fixed seed, under a minute: planted-bug self-test + mod runs (CI)
+
+def fuzzProjectDir = project.projectDir.absolutePath
+def fuzzOut = layout.buildDirectory.dir('lab/fuzz').get().asFile
+def fuzzProperty = { String name, String fallback -> providers.gradleProperty(name).orElse(fallback) }
+
+// Fixed settings for the quick (CI) mode.
+def quickSeed = '20261211'
+def quickRuns = '1500'
+def quickSelfTestSeed = '7'
+def quickSelfTestRuns = '40'
+
+def fuzzRun = { run, String outDir, Map settings ->
+    run.type = 'gameTestServer'
+    run.sourceSet = sourceSets.lab
+    run.loadedMods = [neoForge.mods.named(project.mod_id).get(), neoForge.mods.named('impmat_lab').get()]
+    run.gameDirectory = project.file("run/${run.name}")
+    run.disableIdeRun()
+    run.logLevel = org.slf4j.event.Level.INFO
+    run.systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+    run.systemProperty 'lab.projectDir', fuzzProjectDir
+    run.systemProperty 'lab.outputDir', new File(fuzzOut, "${outDir}/runs").absolutePath
+    run.systemProperty 'lab.fuzz', 'true'
+    run.systemProperty 'lab.fuzz.outputDir', new File(fuzzOut, outDir).absolutePath
+    settings.each { key, value -> run.systemProperties.put("lab.fuzz.${key}".toString(), value) }
+    run.programArguments.addAll('--tests', "${project.mod_id}:fuzz".toString())
+}
+
+neoForge.runs {
+    labFuzz {
+        fuzzRun(it, 'long', [
+                seed        : fuzzProperty('seed', '1'),
+                runs        : fuzzProperty('runs', '200'),
+                index       : fuzzProperty('index', ''),
+                replay      : fuzzProperty('replay', ''),
+                mod         : fuzzProperty('mod', 'true'),
+                selftest    : fuzzProperty('selftest', 'false'),
+                selftestSeed: fuzzProperty('selftestSeed', quickSelfTestSeed),
+                selftestRuns: fuzzProperty('selftestRuns', quickSelfTestRuns),
+                parallel    : fuzzProperty('parallel', '8'),
+                shrinkBudget: fuzzProperty('shrinkBudget', '240'),
+                shrinkPerRule: fuzzProperty('shrinkPerRule', '1'),
+                exclude     : fuzzProperty('exclude', ''),
+        ])
+    }
+    labFuzzQuick {
+        fuzzRun(it, 'quick', [
+                seed        : quickSeed,
+                runs        : quickRuns,
+                selftest    : 'true',
+                selftestSeed: quickSelfTestSeed,
+                selftestRuns: quickSelfTestRuns,
+                parallel    : '8',
+                shrinkBudget: '160',
+                shrinkPerRule: '1',
+        ])
+    }
+}
+
+def printSummary = { File summary ->
+    if (summary.exists()) {
+        println "Summary: ${summary}"
+        println summary.text
+    }
+}
+
+def longSummary = new File(fuzzOut, 'long/summary.md')
+def quickSummary = new File(fuzzOut, 'quick/summary.md')
+
+// Print the summary even when the run fails, so the failure is readable in the build log.
+tasks.matching { it.name == 'runLabFuzz' }.configureEach {
+    doFirst { longSummary.delete(); new File(fuzzOut, 'long/selftest').deleteDir() }
+    finalizedBy 'labFuzzSummary'
+}
+tasks.matching { it.name == 'runLabFuzzQuick' }.configureEach {
+    doFirst { quickSummary.delete(); new File(fuzzOut, 'quick/selftest').deleteDir() }
+    finalizedBy 'labFuzzQuickSummary'
+}
+tasks.register('labFuzzSummary') { doLast { printSummary(longSummary) } }
+tasks.register('labFuzzQuickSummary') { doLast { printSummary(quickSummary) } }
+
+tasks.register('labFuzz') {
+    group = 'verification'
+    description = 'Fuzzes generated Lab scenarios headless. -Pseed, -Pruns, -Pindex, -Preplay; see docs/lab/fuzz.md.'
+    dependsOn 'runLabFuzz'
+}
+
+tasks.register('labFuzzQuick') {
+    group = 'verification'
+    description = 'Fixed-seed fuzz for CI (under a minute): the planted-bug self-test, then generated mod scenarios.'
+    dependsOn 'runLabFuzzQuick'
+}

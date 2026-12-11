@@ -86,3 +86,4 @@ tasks.register('labRun') {
 }
 
 apply from: 'gradle/lab-engine.gradle'
+apply from: 'gradle/lab-fuzz.gradle'
