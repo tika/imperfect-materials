@@ -36,16 +36,18 @@ public final class FluidTankBlock extends BaseEntityBlock {
 
     /** Visual fluid fill level: 0 = empty, 1..4 = quarter increments up to 16,000 mB. */
     public static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, 4);
+    /** Visual fluid tint: 0 = water, 1 = crude oil, 2 = naphtha / sulfuric acid, 3 = liquid latex. */
+    public static final IntegerProperty FLUID_KIND = IntegerProperty.create("fluid", 0, 3);
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 16, 15);
 
     public FluidTankBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(LEVEL, 0));
+        registerDefaultState(stateDefinition.any().setValue(LEVEL, 0).setValue(FLUID_KIND, 0));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(LEVEL);
+        builder.add(LEVEL, FLUID_KIND);
     }
 
     @Override

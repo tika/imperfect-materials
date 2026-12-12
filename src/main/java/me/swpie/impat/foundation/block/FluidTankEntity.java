@@ -1,6 +1,7 @@
 package me.swpie.impat.foundation.block;
 
 import me.swpie.impat.ImperfectMaterials;
+import me.swpie.impat.foundation.fluid.ModFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -140,28 +141,58 @@ public final class FluidTankEntity extends BlockEntity {
     }
 
     private int visualLevel() {
-        int mb = waterAmount();
+        int mb = handler.getAmountAsInt(0);
         if (mb <= 0) return 0;
         return Math.clamp((mb + 3999) / 4000, 1, 4);
     }
 
+    private int visualFluidKind() {
+        if (handler.getAmountAsInt(0) <= 0) return 0;
+        Fluid f = handler.getResource(0).getFluid();
+        if (f == ModFluids.CRUDE_OIL.get()) return 1;
+        if (f == ModFluids.NAPHTHA.get() || f == ModFluids.SULFURIC_ACID_FLUID.get()) return 2;
+        if (f == ModFluids.LIQUID_LATEX.get()) return 3;
+        return 0;
+    }
+
     private void syncState(ServerLevel server, BlockPos pos, BlockState state) {
         int lvl = visualLevel();
-        if (state.is(ImperfectMaterials.FLUID_TANK.get()) && state.getValue(FluidTankBlock.LEVEL) != lvl) {
-            server.setBlock(pos, state.setValue(FluidTankBlock.LEVEL, lvl), Block.UPDATE_CLIENTS);
+        int kind = visualFluidKind();
+        if (state.is(ImperfectMaterials.FLUID_TANK.get())
+                && (state.getValue(FluidTankBlock.LEVEL) != lvl || state.getValue(FluidTankBlock.FLUID_KIND) != kind)) {
+            server.setBlock(pos,
+                    state.setValue(FluidTankBlock.LEVEL, lvl).setValue(FluidTankBlock.FLUID_KIND, kind),
+                    Block.UPDATE_CLIENTS);
         }
     }
 
     @Override
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
-        out.putInt("water_mb", waterAmount());
+        int amt = handler.getAmountAsInt(0);
+        out.putInt("water_mb", amt);
+        if (amt > 0) {
+            Fluid f = handler.getResource(0).getFluid();
+            int fid = f == ModFluids.CRUDE_OIL.get() ? 1
+                    : f == ModFluids.NAPHTHA.get() ? 2
+                    : f == ModFluids.SULFURIC_ACID_FLUID.get() ? 3
+                    : f == ModFluids.LIQUID_LATEX.get() ? 4 : 0;
+            out.putInt("fluid_id", fid);
+        }
     }
 
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
         int saved = Math.clamp(in.getIntOr("water_mb", 0), 0, CAPACITY_MB);
-        handler.set(0, FluidResource.of(Fluids.WATER), saved);
+        int fid = in.getIntOr("fluid_id", 0);
+        Fluid f = switch (fid) {
+            case 1 -> ModFluids.CRUDE_OIL.get();
+            case 2 -> ModFluids.NAPHTHA.get();
+            case 3 -> ModFluids.SULFURIC_ACID_FLUID.get();
+            case 4 -> ModFluids.LIQUID_LATEX.get();
+            default -> Fluids.WATER;
+        };
+        handler.set(0, FluidResource.of(f), saved);
     }
 }

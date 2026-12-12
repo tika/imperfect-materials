@@ -1,9 +1,64 @@
 {
   "variants": {
-    "level=0": { "model": "impmat:block/fluid_tank_0" },
-    "level=1": { "model": "impmat:block/fluid_tank_1" },
-    "level=2": { "model": "impmat:block/fluid_tank_2" },
-    "level=3": { "model": "impmat:block/fluid_tank_3" },
-    "level=4": { "model": "impmat:block/fluid_tank_4" }
+    "fluid=0,level=0": {
+      "model": "impmat:block/fluid_tank_0"
+    },
+    "fluid=1,level=0": {
+      "model": "impmat:block/fluid_tank_0"
+    },
+    "fluid=2,level=0": {
+      "model": "impmat:block/fluid_tank_0"
+    },
+    "fluid=3,level=0": {
+      "model": "impmat:block/fluid_tank_0"
+    },
+    "fluid=0,level=1": {
+      "model": "impmat:block/fluid_tank_1"
+    },
+    "fluid=1,level=1": {
+      "model": "impmat:block/fluid_tank_oil_1"
+    },
+    "fluid=2,level=1": {
+      "model": "impmat:block/fluid_tank_gold_1"
+    },
+    "fluid=3,level=1": {
+      "model": "impmat:block/fluid_tank_latex_1"
+    },
+    "fluid=0,level=2": {
+      "model": "impmat:block/fluid_tank_2"
+    },
+    "fluid=1,level=2": {
+      "model": "impmat:block/fluid_tank_oil_2"
+    },
+    "fluid=2,level=2": {
+      "model": "impmat:block/fluid_tank_gold_2"
+    },
+    "fluid=3,level=2": {
+      "model": "impmat:block/fluid_tank_latex_2"
+    },
+    "fluid=0,level=3": {
+      "model": "impmat:block/fluid_tank_3"
+    },
+    "fluid=1,level=3": {
+      "model": "impmat:block/fluid_tank_oil_3"
+    },
+    "fluid=2,level=3": {
+      "model": "impmat:block/fluid_tank_gold_3"
+    },
+    "fluid=3,level=3": {
+      "model": "impmat:block/fluid_tank_latex_3"
+    },
+    "fluid=0,level=4": {
+      "model": "impmat:block/fluid_tank_4"
+    },
+    "fluid=1,level=4": {
+      "model": "impmat:block/fluid_tank_oil_4"
+    },
+    "fluid=2,level=4": {
+      "model": "impmat:block/fluid_tank_gold_4"
+    },
+    "fluid=3,level=4": {
+      "model": "impmat:block/fluid_tank_latex_4"
+    }
   }
 }

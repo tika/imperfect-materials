@@ -184,6 +184,13 @@ public final class AlloyCrucibleEntity extends BlockEntity {
         return sim.temperature();
     }
 
+    private static boolean isAerogelInsulated(ServerLevel level, BlockPos pos) {
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            if (level.getBlockState(pos.relative(d)).is(ImperfectMaterials.AEROGEL_BLOCK.get())) return true;
+        }
+        return false;
+    }
+
     public void measureWithPyrometer(ServerPlayer player) {
         String lid = sim.isSealed() ? "Sealed" : "Open";
         Component lining = sim.lining() == CrucibleSim.Lining.FIREBRICK
@@ -220,8 +227,9 @@ public final class AlloyCrucibleEntity extends BlockEntity {
         }
 
         if (sim.isBurning() && !sim.isLiningCracked() && output.isEmpty() && !inputs.isEmpty()) {
-            // Rain hitting an open hot crucible cools it down with steam (build a roof or seal the lid!)
-            if (!sim.isSealed() && level.isRainingAt(pos.above()) && (level.getGameTime() & 7L) == 0L) {
+            boolean aerogelInsulated = isAerogelInsulated(level, pos);
+            // Rain hitting an open hot crucible cools it down unless insulated by Silica Aerogel!
+            if (!aerogelInsulated && !sim.isSealed() && level.isRainingAt(pos.above()) && (level.getGameTime() & 7L) == 0L) {
                 int cooled = Math.max(CrucibleSim.AMBIENT_TEMP, sim.temperature() - 18);
                 sim.restore(sim.lining(), sim.atmosphere(), sim.draft(), sim.isSealed(),
                         cooled, sim.fuelTicks(), sim.liningStress(), sim.isLiningCracked());

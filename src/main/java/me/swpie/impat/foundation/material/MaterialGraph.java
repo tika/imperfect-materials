@@ -1,6 +1,7 @@
 package me.swpie.impat.foundation.material;
 
 import me.swpie.impat.ImperfectMaterials;
+import me.swpie.impat.foundation.fluid.ModFluids;
 import me.swpie.impat.foundation.item.GradeStacks;
 import me.swpie.impat.foundation.utils.MaterialGrade;
 import net.minecraft.world.item.ItemStack;
@@ -139,6 +140,13 @@ public final class MaterialGraph {
         b.node("gas_tank",    4, "Gas Cylinder",  "64x Pressurized",stack(ImperfectMaterials.GAS_TANK_ITEM.get()));
         b.node("water_pump",  4, "Water Pump",    "Sealed Lift",    stack(ImperfectMaterials.WATER_PUMP_ITEM.get()));
         b.node("dynamo",      4, "Electrical Grid","120 FE/t",      stack(ImperfectMaterials.DYNAMO_ITEM.get()));
+        b.node("naphtha",     4, "Liquid Naphtha","4000t Distill",  stack(ModFluids.NAPHTHA_BUCKET.get()));
+        b.node("aerogel",     4, "Silica Aerogel","99.8% Air",      stack(ImperfectMaterials.AEROGEL_BLOCK_ITEM.get()));
+        b.node("prec_coil",   4, "Precision Coil","Lost-Wax Cast",  stack(ImperfectMaterials.PRECISION_COIL.get()));
+        b.node("graphene",    4, "CVD Graphene",  "CVD Plasma",     stack(ImperfectMaterials.GRAPHENE_SHEET.get()));
+        b.node("magnet",      4, "Ceramic Magnet","Sintered Press", stack(ImperfectMaterials.CERAMIC_MAGNET.get()));
+        b.node("levitator",   4, "Flux Levitator","Flux Pinning",   stack(ImperfectMaterials.FLUX_LEVITATOR_ITEM.get()));
+        b.node("singularity", 4, "Flux Singularity","Endgame Core", stack(ImperfectMaterials.FLUX_SINGULARITY.get()));
 
         // Edges
         b.link("malachite", "cu_bloom")
@@ -179,7 +187,12 @@ public final class MaterialGraph {
          .link("cryst_seed", "piezo").link("brass", "piezo").link("quartz", "piezo")
          .link("cured_rub", "dilatant").link("bone_ash", "dilatant").link("clay", "dilatant")
          .link("gasket", "water_pump").link("copper", "water_pump").link("water_pump", "fluid_tank")
-         .link("copper", "dynamo").link("cured_rub", "dynamo");
+         .link("copper", "dynamo").link("cured_rub", "dynamo")
+         .link("bitumen", "naphtha").link("naphtha", "graphene").link("h2", "graphene").link("coal_coke", "graphene")
+         .link("lab_glass", "aerogel").link("h2so4", "aerogel").link("quicklime", "aerogel")
+         .link("kaolin", "prec_coil").link("ag_wire", "prec_coil").link("cu_wire", "prec_coil")
+         .link("graphene", "levitator").link("prec_coil", "levitator").link("aerogel", "levitator")
+         .link("levitator", "singularity").link("graphene", "singularity").link("nitinol", "singularity");
 
         return b.finish();
     }
