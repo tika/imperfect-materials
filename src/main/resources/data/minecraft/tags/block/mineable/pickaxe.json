@@ -13,6 +13,9 @@
     "impmat:workshop_lamp",
     "impmat:zinc_ore",
     "impmat:deepslate_zinc_ore",
-    "impmat:tin_ore"
+    "impmat:tin_ore",
+    "impmat:galena_ore",
+    "impmat:deepslate_galena_ore",
+    "impmat:limestone"
   ]
 }

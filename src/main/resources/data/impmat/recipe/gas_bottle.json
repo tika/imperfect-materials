@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " R ",
+    "G G",
+    " G "
+  ],
+  "key": {
+    "R": "impmat:cured_rubber",
+    "G": "minecraft:glass"
+  },
+  "result": {
+    "id": "impmat:gas_bottle",
+    "count": 3
+  }
+}

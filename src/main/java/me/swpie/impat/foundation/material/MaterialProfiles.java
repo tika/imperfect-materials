@@ -51,7 +51,17 @@ public final class MaterialProfiles {
                 Map.entry(ImperfectMaterials.FIREBRICK.get(), new Profile("1600 C max", List.of(MaterialTrait.HARDENED))),
                 Map.entry(ImperfectMaterials.CRYSTAL_SEED.get(), new Profile("SiO2", List.of(MaterialTrait.PIEZOELECTRIC))),
                 Map.entry(ImperfectMaterials.PIEZO_CRYSTAL_ITEM.get(), new Profile("SiO2", List.of(MaterialTrait.PIEZOELECTRIC))),
-                Map.entry(ImperfectMaterials.DILATANT_PAD_ITEM.get(), new Profile("Dilatant Gel", List.of(MaterialTrait.NON_NEWTONIAN, MaterialTrait.ELASTIC)))
+                Map.entry(ImperfectMaterials.DILATANT_PAD_ITEM.get(), new Profile("Dilatant Gel", List.of(MaterialTrait.NON_NEWTONIAN, MaterialTrait.ELASTIC))),
+                Map.entry(ImperfectMaterials.RAW_GALENA.get(), new Profile("PbS (+Ag)", List.of(MaterialTrait.DENSE))),
+                Map.entry(ImperfectMaterials.LEAD_INGOT.get(), new Profile("Pb", List.of(MaterialTrait.DENSE, MaterialTrait.LOW_MELTING))),
+                Map.entry(ImperfectMaterials.SILVER_INGOT.get(), new Profile("Ag", List.of(MaterialTrait.CONDUCTIVE, MaterialTrait.DUCTILE))),
+                Map.entry(ImperfectMaterials.SOLDER_INGOT.get(), new Profile("Sn-Pb · 183 C", List.of(MaterialTrait.EUTECTIC))),
+                Map.entry(ImperfectMaterials.KAOLIN_CLAY.get(), new Profile("Al2Si2O5(OH)4", List.of())),
+                Map.entry(ImperfectMaterials.PORCELAIN.get(), new Profile("Glazed Ceramic", List.of(MaterialTrait.INSULATING, MaterialTrait.HARDENED))),
+                Map.entry(ImperfectMaterials.QUICKLIME.get(), new Profile("CaO", List.of())),
+                Map.entry(ImperfectMaterials.SO2_BOTTLE.get(), new Profile("SO2 Gas", List.of(MaterialTrait.VOLATILE))),
+                Map.entry(ImperfectMaterials.HYDROGEN_BOTTLE.get(), new Profile("H2 Gas", List.of(MaterialTrait.FLAMMABLE))),
+                Map.entry(ImperfectMaterials.SULFURIC_ACID.get(), new Profile("H2SO4", List.of(MaterialTrait.CORROSIVE)))
         );
         profiles = map;
         return map;

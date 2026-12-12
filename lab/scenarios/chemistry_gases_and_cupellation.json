@@ -1,0 +1,45 @@
+{
+  "description": "Bubble SO2 gas in a filled Quench Trough to make Sulfuric Acid, then perform Bone Ash Silver Cupellation (2 Raw Galena + 1 Bone Ash) in an Alloy Crucible boosted by a Hydrogen Gas flare (+400 C) to collect 1 Refined Silver Ingot.",
+  "max_ticks": 220,
+  "blocks": {
+    "trough": {
+      "block": "impmat:quench_trough",
+      "pos": [1, 1, 1],
+      "properties": { "filled": "true" },
+      "place": true
+    },
+    "crucible": {
+      "block": "impmat:alloy_crucible",
+      "pos": [2, 1, 1],
+      "place": true,
+      "item_fields": ["in_0", "in_1", "in_2", "in_3", "output"]
+    }
+  },
+  "inventory": [
+    { "slot": 0, "item": "impmat:so2_bottle", "count": 1 },
+    { "slot": 1, "item": "impmat:raw_galena", "count": 2 },
+    { "slot": 2, "item": "impmat:bone_ash", "count": 1 },
+    { "slot": 3, "item": "minecraft:charcoal", "count": 1 },
+    { "slot": 4, "item": "impmat:hydrogen_bottle", "count": 1 }
+  ],
+  "actions": [
+    { "at": 2, "type": "use", "target": "trough", "slot": 0, "label": "bubble SO2 into water for sulfuric acid" },
+    { "at": 4, "type": "use", "target": "crucible", "slot": 1, "label": "load galena 1" },
+    { "at": 5, "type": "use", "target": "crucible", "slot": 1, "label": "load galena 2" },
+    { "at": 6, "type": "use", "target": "crucible", "slot": 2, "label": "load bone ash cupel flux" },
+    { "at": 7, "type": "use", "target": "crucible", "slot": 3, "label": "fire crucible" },
+    { "at": 10, "type": "use", "target": "crucible", "slot": 4, "label": "ignite hydrogen flare (+400 C boost)" },
+    { "type": "wait", "target": "crucible", "properties": { "stage": "2" }, "timeout": 180, "mark": "silver_ready", "label": "wait for silver cupellation" },
+    { "type": "use", "target": "crucible", "slot": 8, "label": "collect refined silver ingot" }
+  ],
+  "expectations": [
+    { "name": "acid_made", "type": "inventory", "item": "impmat:sulfuric_acid", "count": 1 },
+    { "name": "silver_cupelled", "type": "inventory", "item": "impmat:silver_ingot", "count": 1 },
+    { "name": "gas_bottle_returned", "type": "inventory", "item": "impmat:gas_bottle", "count": 1 }
+  ],
+  "transforms": [
+    { "consume": { "impmat:so2_bottle": 1 }, "produce": { "impmat:sulfuric_acid": 1 } },
+    { "consume": { "impmat:hydrogen_bottle": 1 }, "produce": { "impmat:gas_bottle": 1 } },
+    { "consume": { "impmat:raw_galena": 2, "impmat:bone_ash": 1, "minecraft:charcoal": 1 }, "produce": { "impmat:silver_ingot": 1 } }
+  ]
+}

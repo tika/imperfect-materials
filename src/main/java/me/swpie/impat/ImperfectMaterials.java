@@ -116,6 +116,9 @@ public class ImperfectMaterials {
     public static final DeferredHolder<SoundEvent, SoundEvent> PIEZO_CHIME = machineSound("piezo_crystal.chime");
     public static final DeferredHolder<SoundEvent, SoundEvent> QUENCH_SIZZLE = machineSound("quench_trough.sizzle");
     public static final DeferredHolder<SoundEvent, SoundEvent> DILATANT_ABSORB = machineSound("dilatant_pad.absorb");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GAS_CAPTURE = machineSound("chemistry.gas_capture");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ACID_BUBBLE = machineSound("chemistry.acid_bubble");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HYDROGEN_POP = machineSound("chemistry.hydrogen_pop");
 
     public static final DeferredBlock<QuenchTroughBlock> QUENCH_TROUGH = BLOCKS.registerBlock(
             "quench_trough", QuenchTroughBlock::new, properties -> properties.mapColor(MapColor.WOOD)
@@ -281,15 +284,43 @@ public class ImperfectMaterials {
             properties -> properties.mapColor(MapColor.DEEPSLATE).strength(4.5F, 3.0F)
                     .sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> TIN_ORE = registerOre("tin_ore");
+    public static final DeferredBlock<Block> GALENA_ORE = registerOre("galena_ore");
+    public static final DeferredBlock<Block> DEEPSLATE_GALENA_ORE = BLOCKS.registerBlock(
+            "deepslate_galena_ore", Block::new,
+            properties -> properties.mapColor(MapColor.DEEPSLATE).strength(4.5F, 3.0F)
+                    .sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> KAOLIN_ORE = BLOCKS.registerBlock(
+            "kaolin_ore", Block::new,
+            properties -> properties.mapColor(MapColor.QUARTZ).strength(0.8F).sound(SoundType.GRAVEL));
+    public static final DeferredBlock<Block> LIMESTONE = BLOCKS.registerBlock(
+            "limestone", Block::new,
+            properties -> properties.mapColor(MapColor.SAND).strength(1.8F, 4.0F)
+                    .sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredItem<BlockItem> ZINC_ORE_ITEM = ITEMS.registerSimpleBlockItem(ZINC_ORE);
     public static final DeferredItem<BlockItem> DEEPSLATE_ZINC_ORE_ITEM = ITEMS.registerSimpleBlockItem(DEEPSLATE_ZINC_ORE);
     public static final DeferredItem<BlockItem> TIN_ORE_ITEM = ITEMS.registerSimpleBlockItem(TIN_ORE);
+    public static final DeferredItem<BlockItem> GALENA_ORE_ITEM = ITEMS.registerSimpleBlockItem(GALENA_ORE);
+    public static final DeferredItem<BlockItem> DEEPSLATE_GALENA_ORE_ITEM = ITEMS.registerSimpleBlockItem(DEEPSLATE_GALENA_ORE);
+    public static final DeferredItem<BlockItem> KAOLIN_ORE_ITEM = ITEMS.registerSimpleBlockItem(KAOLIN_ORE);
+    public static final DeferredItem<BlockItem> LIMESTONE_ITEM = ITEMS.registerSimpleBlockItem(LIMESTONE);
     public static final DeferredItem<Item> RAW_ZINC = ITEMS.registerSimpleItem("raw_zinc");
     public static final DeferredItem<Item> RAW_TIN = ITEMS.registerSimpleItem("raw_tin");
+    public static final DeferredItem<Item> RAW_GALENA = ITEMS.registerSimpleItem("raw_galena");
     public static final DeferredItem<GradedItem> ZINC_INGOT = ITEMS.registerItem("zinc_ingot", GradedItem::new, () -> new Item.Properties().stacksTo(64));
     public static final DeferredItem<GradedItem> TIN_INGOT = ITEMS.registerItem("tin_ingot", GradedItem::new, () -> new Item.Properties().stacksTo(64));
+    public static final DeferredItem<GradedItem> LEAD_INGOT = ITEMS.registerItem("lead_ingot", GradedItem::new, () -> new Item.Properties().stacksTo(64));
+    public static final DeferredItem<GradedItem> SILVER_INGOT = ITEMS.registerItem("silver_ingot", GradedItem::new, () -> new Item.Properties().stacksTo(64));
     public static final DeferredItem<GradedItem> BRASS_INGOT = ITEMS.registerItem("brass_ingot", GradedItem::new, () -> new Item.Properties().stacksTo(64));
     public static final DeferredItem<GradedItem> BRONZE_INGOT = ITEMS.registerItem("bronze_ingot", GradedItem::new, () -> new Item.Properties().stacksTo(64));
+    public static final DeferredItem<Item> SOLDER_INGOT = ITEMS.registerSimpleItem("solder_ingot");
+    public static final DeferredItem<Item> KAOLIN_CLAY = ITEMS.registerSimpleItem("kaolin_clay");
+    public static final DeferredItem<Item> UNFIRED_PORCELAIN = ITEMS.registerSimpleItem("unfired_porcelain");
+    public static final DeferredItem<Item> PORCELAIN = ITEMS.registerSimpleItem("porcelain");
+    public static final DeferredItem<Item> QUICKLIME = ITEMS.registerSimpleItem("quicklime");
+    public static final DeferredItem<Item> GAS_BOTTLE = ITEMS.registerSimpleItem("gas_bottle");
+    public static final DeferredItem<Item> SO2_BOTTLE = ITEMS.registerSimpleItem("so2_bottle");
+    public static final DeferredItem<Item> HYDROGEN_BOTTLE = ITEMS.registerSimpleItem("hydrogen_bottle");
+    public static final DeferredItem<Item> SULFURIC_ACID = ITEMS.registerSimpleItem("sulfuric_acid");
 
     private static DeferredBlock<Block> registerOre(String name) {
         return BLOCKS.registerBlock(name, Block::new,
@@ -356,17 +387,33 @@ public class ImperfectMaterials {
                 output.accept(ZINC_ORE_ITEM.get());
                 output.accept(DEEPSLATE_ZINC_ORE_ITEM.get());
                 output.accept(TIN_ORE_ITEM.get());
+                output.accept(GALENA_ORE_ITEM.get());
+                output.accept(DEEPSLATE_GALENA_ORE_ITEM.get());
+                output.accept(KAOLIN_ORE_ITEM.get());
+                output.accept(LIMESTONE_ITEM.get());
                 output.accept(RAW_ZINC.get());
                 output.accept(RAW_TIN.get());
+                output.accept(RAW_GALENA.get());
                 output.accept(SULFUR.get());
                 output.accept(BONE_ASH.get());
+                output.accept(QUICKLIME.get());
+                output.accept(KAOLIN_CLAY.get());
                 output.accept(UNFIRED_CRUCIBLE.get());
                 output.accept(CLAY_CRUCIBLE.get());
                 output.accept(FIREBRICK.get());
+                output.accept(UNFIRED_PORCELAIN.get());
+                output.accept(PORCELAIN.get());
                 output.accept(CRYSTAL_SEED.get());
+                output.accept(SOLDER_INGOT.get());
+                // Gases & reagents
+                output.accept(GAS_BOTTLE.get());
+                output.accept(SO2_BOTTLE.get());
+                output.accept(HYDROGEN_BOTTLE.get());
+                output.accept(SULFURIC_ACID.get());
                 // All quality variants (Crude -> Electrolytic) for each metal & alloy
                 for (GradedItem ingot : new GradedItem[]{
-                        COPPER_INGOT.get(), TIN_INGOT.get(), ZINC_INGOT.get(), BRONZE_INGOT.get(), BRASS_INGOT.get()}) {
+                        COPPER_INGOT.get(), TIN_INGOT.get(), ZINC_INGOT.get(),
+                        LEAD_INGOT.get(), SILVER_INGOT.get(), BRONZE_INGOT.get(), BRASS_INGOT.get()}) {
                     for (MaterialGrade grade : MaterialGrade.values()) {
                         ItemStack stack = new ItemStack(ingot);
                         GradeStacks.setGrade(stack, grade);

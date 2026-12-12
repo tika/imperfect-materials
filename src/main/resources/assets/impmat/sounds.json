@@ -82,5 +82,23 @@
     "sounds": [
       "impmat:block/dilatant_absorb"
     ]
+  },
+  "block.chemistry.gas_capture": {
+    "subtitle": "subtitles.impmat.gas_capture",
+    "sounds": [
+      "impmat:block/gas_capture"
+    ]
+  },
+  "block.chemistry.acid_bubble": {
+    "subtitle": "subtitles.impmat.acid_bubble",
+    "sounds": [
+      "impmat:block/acid_bubble"
+    ]
+  },
+  "block.chemistry.hydrogen_pop": {
+    "subtitle": "subtitles.impmat.hydrogen_pop",
+    "sounds": [
+      "impmat:block/hydrogen_pop"
+    ]
   }
 }

@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "impmat:galena_ore",
+    "impmat:kaolin_ore",
+    "impmat:limestone"
+  ],
+  "step": "underground_ores"
+}

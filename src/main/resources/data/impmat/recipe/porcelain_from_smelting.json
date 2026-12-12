@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "impmat:unfired_porcelain",
+  "result": {
+    "id": "impmat:porcelain"
+  },
+  "experience": 0.4,
+  "cookingtime": 200
+}

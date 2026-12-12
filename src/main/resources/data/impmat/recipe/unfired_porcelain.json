@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "impmat:kaolin_clay",
+    "impmat:kaolin_clay",
+    "impmat:bone_ash",
+    "minecraft:quartz"
+  ],
+  "result": {
+    "id": "impmat:unfired_porcelain",
+    "count": 2
+  }
+}

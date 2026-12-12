@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "impmat:gas_bottle",
+    "impmat:sulfur",
+    "minecraft:charcoal"
+  ],
+  "result": {
+    "id": "impmat:so2_bottle"
+  }
+}

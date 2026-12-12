@@ -76,6 +76,23 @@ public final class AlloyCrucibleEntity extends BlockEntity {
             return false;
         }
 
+        // Hydrogen gas flare: injects a clean +400 C oxy-hydrogen heat spike into a burning crucible!
+        if (held.is(ImperfectMaterials.HYDROGEN_BOTTLE.get())) {
+            held.consume(1, player);
+            player.getInventory().placeItemBackInInventory(new ItemStack(ImperfectMaterials.GAS_BOTTLE.get()), false);
+            int boosted = Math.min(CrucibleSim.MAX_TEMP, sim.temperature() + 400);
+            sim.restore(sim.lining(), sim.atmosphere(), sim.draft(), sim.isSealed(),
+                    boosted, Math.max(sim.fuelTicks(), 80), sim.liningStress(), sim.isLiningCracked());
+            setChanged();
+            syncState(server, worldPosition, state);
+            server.playSound(null, worldPosition, ImperfectMaterials.HYDROGEN_POP.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
+            server.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
+                    worldPosition.getX() + 0.5, worldPosition.getY() + 0.95, worldPosition.getZ() + 0.5,
+                    14, 0.18, 0.25, 0.18, 0.05);
+            player.sendOverlayMessage(Component.translatable("machine.impmat.crucible.hydrogen_boost", boosted));
+            return true;
+        }
+
         // Fuel with Charcoal or Coal
         if (held.is(Items.CHARCOAL) || held.is(Items.COAL)) {
             if (inputs.isEmpty()) {
@@ -231,14 +248,48 @@ public final class AlloyCrucibleEntity extends BlockEntity {
             return;
         }
 
-        // 2. Bronze Alloying: 3 Copper + 1 Tin at >= 1085 C
-        int copperCount = 0, tinCount = 0, zincCount = 0;
+        // 2. Tin-Lead Eutectic Solder: 2 Lead + 2 Tin at >= 232 C (low-melt eutectic!)
+        int copperCount = 0, tinCount = 0, zincCount = 0, leadCount = 0, galenaCount = 0, boneAshCount = 0;
         float[] copperPurities = new float[MAX_INPUTS];
         for (ItemStack s : inputs) {
             if (isCopperIngot(s)) copperPurities[copperCount++] = purityOf(s);
             else if (s.is(ImperfectMaterials.TIN_INGOT.get())) tinCount++;
             else if (s.is(ImperfectMaterials.ZINC_INGOT.get())) zincCount++;
+            else if (s.is(ImperfectMaterials.LEAD_INGOT.get())) leadCount++;
+            else if (s.is(ImperfectMaterials.RAW_GALENA.get())) galenaCount++;
+            else if (s.is(ImperfectMaterials.BONE_ASH.get())) boneAshCount++;
         }
+
+        if (leadCount == 2 && tinCount == 2 && inputs.size() == 4 && sim.temperature() >= CrucibleSim.Metal.TIN.meltingPoint()) {
+            inputs.clear();
+            output = new ItemStack(ImperfectMaterials.SOLDER_INGOT.get(), 4);
+            sim.restore(sim.lining(), sim.atmosphere(), sim.draft(), sim.isSealed(),
+                    sim.temperature(), 0, sim.liningStress(), sim.isLiningCracked());
+            level.playSound(null, pos, ImperfectMaterials.BATCH_READY.get(), SoundSource.BLOCKS, 0.85F, 1.2F);
+            level.sendParticles(ParticleTypes.POOF, pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5,
+                    5, 0.15, 0.08, 0.15, 0.02);
+            setChanged();
+            syncState(level, pos, state);
+            return;
+        }
+
+        // 3. Bone Ash Cupellation: 2 Raw Galena + 1 Bone Ash at >= 960 C -> 1 Refined Silver Ingot!
+        if (galenaCount == 2 && boneAshCount == 1 && inputs.size() == 3 && sim.temperature() >= 960) {
+            inputs.clear();
+            ItemStack silver = new ItemStack(ImperfectMaterials.SILVER_INGOT.get(), 1);
+            GradeStacks.setGrade(silver, MaterialGrade.A);
+            output = silver;
+            sim.restore(sim.lining(), sim.atmosphere(), sim.draft(), sim.isSealed(),
+                    sim.temperature(), 0, sim.liningStress(), sim.isLiningCracked());
+            level.playSound(null, pos, ImperfectMaterials.BATCH_READY.get(), SoundSource.BLOCKS, 0.9F, 1.25F);
+            level.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 0.95, pos.getZ() + 0.5,
+                    8, 0.18, 0.15, 0.18, 0.03);
+            setChanged();
+            syncState(level, pos, state);
+            return;
+        }
+
+        // 4. Bronze Alloying: 3 Copper + 1 Tin at >= 1085 C
 
         if (copperCount == 3 && tinCount == 1 && zincCount == 0 && sim.temperature() >= CrucibleSim.Metal.COPPER.meltingPoint()) {
             float[] p = new float[]{copperPurities[0], copperPurities[1], copperPurities[2]};
@@ -305,6 +356,9 @@ public final class AlloyCrucibleEntity extends BlockEntity {
         return isCopperIngot(s)
                 || s.is(ImperfectMaterials.TIN_INGOT.get())
                 || s.is(ImperfectMaterials.ZINC_INGOT.get())
+                || s.is(ImperfectMaterials.LEAD_INGOT.get())
+                || s.is(ImperfectMaterials.RAW_GALENA.get())
+                || s.is(ImperfectMaterials.BONE_ASH.get())
                 || s.is(ImperfectMaterials.RAW_LATEX.get())
                 || s.is(ImperfectMaterials.SULFUR.get());
     }

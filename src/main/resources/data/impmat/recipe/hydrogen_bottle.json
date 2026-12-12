@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "impmat:gas_bottle",
+    "impmat:zinc_ingot",
+    "impmat:sulfuric_acid"
+  ],
+  "result": {
+    "id": "impmat:hydrogen_bottle"
+  }
+}

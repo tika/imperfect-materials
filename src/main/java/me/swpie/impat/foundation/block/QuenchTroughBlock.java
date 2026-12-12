@@ -80,6 +80,18 @@ public final class QuenchTroughBlock extends Block {
             return InteractionResult.SUCCESS;
         }
 
+        if (filled && stack.is(ImperfectMaterials.SO2_BOTTLE.get())) {
+            if (level instanceof ServerLevel server && player instanceof ServerPlayer sp) {
+                stack.consume(1, sp);
+                sp.getInventory().placeItemBackInInventory(new ItemStack(ImperfectMaterials.SULFURIC_ACID.get()), false);
+                server.playSound(null, pos, ImperfectMaterials.ACID_BUBBLE.get(), SoundSource.BLOCKS, 0.85F, 1.0F);
+                server.sendParticles(ParticleTypes.BUBBLE_POP, pos.getX() + 0.5, pos.getY() + 0.65, pos.getZ() + 0.5,
+                        12, 0.22, 0.15, 0.22, 0.04);
+                sp.sendOverlayMessage(Component.translatable("machine.impmat.quench_trough.acid_made"));
+            }
+            return InteractionResult.SUCCESS;
+        }
+
         if (filled && stack.is(ImperfectMaterials.COPPER_BLOOM.get())) {
             if (level instanceof ServerLevel server && player instanceof ServerPlayer sp) {
                 server.playSound(null, pos, ImperfectMaterials.QUENCH_SIZZLE.get(), SoundSource.BLOCKS, 0.85F, 1.0F);

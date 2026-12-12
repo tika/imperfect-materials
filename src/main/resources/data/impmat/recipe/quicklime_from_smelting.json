@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "impmat:limestone",
+  "result": {
+    "id": "impmat:quicklime",
+    "count": 2
+  },
+  "experience": 0.25,
+  "cookingtime": 180
+}

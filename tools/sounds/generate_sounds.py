@@ -780,6 +780,232 @@ def synth_dilatant_absorb() -> list[float]:
     return finalize(buf, fade_in_ms=1.5, fade_out_ms=26.0)
 
 
+def synth_gas_capture() -> list[float]:
+    """Crisp glass-bottle rubber-stopper pop + brief pressurized SO2 gas fill hiss (~0.50s)."""
+    rng = random.Random(92501)
+    dur = 0.50
+    n = int(dur * SAMPLE_RATE)
+    buf = [0.0] * n
+
+    noise_a = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+    noise_b = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+
+    # Rubber-stopper friction/pop transient & pressurized gas fill bands
+    stopper_click = Biquad.bandpass(1350.0, q=1.8).process(noise_a)
+    gas_cavity = Biquad.bandpass(980.0, q=2.2).process(noise_a)
+    gas_mid = Biquad.bandpass(2550.0, q=1.3).process(noise_b)
+    gas_hi = Biquad.bandpass(4750.0, q=1.5).process(noise_b)
+
+    # Glass bottle wall modes (short, delicate clink/ring under the stopper pop)
+    glass_modes = [
+        (1620.0, 0.14, 0.026),
+        (2780.0, 0.11, 0.020),
+        (3960.0, 0.07, 0.014),
+    ]
+
+    pop_phase = 0.0
+    cavity_phase = 0.0
+    for i in range(n):
+        t = i / SAMPLE_RATE
+
+        # 1. Crisp rubber-stopper Helmholtz bottle-neck pop (t=0.002..0.065s)
+        t_pop = t - 0.002
+        if t_pop > 0.0:
+            # Upward-chirping hollow bottle-neck pop (285 Hz -> 560 Hz)
+            f_pop = 285.0 + 275.0 * (1.0 - math.exp(-t_pop / 0.014))
+            pop_phase += 2.0 * math.pi * f_pop / SAMPLE_RATE
+            pop_body = 0.72 * exp_env(t_pop, 0.0018, 0.020) * math.sin(pop_phase)
+            pop_sub = 0.24 * exp_env(t_pop, 0.0015, 0.012) * math.sin(2.0 * math.pi * 165.0 * t_pop)
+            pop_rub = 0.42 * exp_env(t_pop, 0.0012, 0.010) * stopper_click[i]
+
+            glass = 0.0
+            for freq, amp, tau in glass_modes:
+                glass += amp * exp_env(t_pop, 0.0010, tau) * math.sin(2.0 * math.pi * freq * t_pop)
+        else:
+            pop_body = 0.0
+            pop_sub = 0.0
+            pop_rub = 0.0
+            glass = 0.0
+
+        # 2. Brief pressurized SO2 gas hiss filling the glass bottle (t=0.032..0.48s)
+        t_gas = t - 0.032
+        if t_gas > 0.0:
+            u = min(1.0, t_gas / (dur - 0.032))
+            gas_env = smooth_env(t_gas, 0.022, 0.140, dur - 0.032) * (0.35 + 0.65 * math.exp(-t_gas / 0.22))
+            flutter = 0.88 + 0.12 * math.sin(2.0 * math.pi * 29.0 * t_gas + 0.4 * math.sin(2.0 * math.pi * 9.0 * t_gas))
+
+            # Subtle rising bottle-fill resonance as chamber pressurizes (540 Hz -> 820 Hz)
+            f_cav = 540.0 + 280.0 * (u ** 0.75)
+            cavity_phase += 2.0 * math.pi * f_cav / SAMPLE_RATE
+            cav_tone = 0.065 * gas_env * math.sin(cavity_phase) * (0.7 + 0.3 * gas_cavity[i])
+
+            # Spectral shift: airy high hiss early, slightly warmer pressurized hiss as bottle fills
+            hi_w = 1.0 - 0.55 * u
+            hiss = gas_env * flutter * (
+                0.28 * gas_cavity[i] * (0.6 + 0.4 * u)
+                + 0.48 * gas_mid[i]
+                + 0.40 * gas_hi[i] * hi_w
+            )
+            gas = hiss + cav_tone
+        else:
+            gas = 0.0
+
+        buf[i] = pop_body + pop_sub + pop_rub + glass + gas
+
+    buf = Biquad.lowpass(7400.0, q=0.7071).process(buf)
+    return finalize(buf, fade_in_ms=1.5, fade_out_ms=24.0)
+
+
+def synth_acid_bubble() -> list[float]:
+    """Vigorous chemical effervescence / acid bubbling into water (~0.70s)."""
+    rng = random.Random(93701)
+    dur = 0.70
+    n = int(dur * SAMPLE_RATE)
+    buf = [0.0] * n
+
+    noise_a = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+    noise_b = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+    noise_c = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+
+    # Warm liquid churn + sparkling chemical effervescence fizz bed
+    churn_lo = Biquad.bandpass(620.0, q=1.1).process(noise_a)
+    fizz_mid = Biquad.bandpass(1680.0, q=1.2).process(noise_a)
+    fizz_hi = Biquad.bandpass(3650.0, q=1.3).process(noise_b)
+    fizz_sparkle = Biquad.bandpass(5900.0, q=1.6).process(noise_c)
+
+    for i in range(n):
+        t = i / SAMPLE_RATE
+        macro = smooth_env(t, 0.032, 0.40, dur)
+        # Lively organic effervescence shimmer
+        shimmer = (
+            0.78
+            + 0.13 * math.sin(2.0 * math.pi * 17.5 * t + 0.5 * math.sin(2.0 * math.pi * 5.2 * t))
+            + 0.09 * math.sin(2.0 * math.pi * 31.0 * t + 1.4)
+        )
+        churn_mod = 0.76 + 0.24 * math.sin(2.0 * math.pi * 11.0 * t + 0.7)
+
+        bed = macro * (
+            0.30 * churn_lo[i] * churn_mod
+            + 0.36 * fizz_mid[i] * shimmer
+            + 0.34 * fizz_hi[i] * shimmer
+            + 0.22 * fizz_sparkle[i] * (0.85 + 0.15 * math.sin(2.0 * math.pi * 43.0 * t))
+        )
+        buf[i] = bed
+
+    # Rapid multi-frequency bubble pops (vigorous cluster of medium + fine acid bubbles)
+    bubbles = [
+        (0.018, 0.034, 480.0, 920.0, 0.20),
+        (0.042, 0.028, 780.0, 1460.0, 0.18),
+        (0.068, 0.042, 310.0, 660.0, 0.24),
+        (0.095, 0.026, 940.0, 1720.0, 0.16),
+        (0.118, 0.036, 420.0, 840.0, 0.22),
+        (0.145, 0.030, 680.0, 1310.0, 0.19),
+        (0.172, 0.044, 275.0, 590.0, 0.25),
+        (0.198, 0.024, 1080.0, 1920.0, 0.15),
+        (0.222, 0.034, 520.0, 990.0, 0.22),
+        (0.250, 0.028, 840.0, 1540.0, 0.18),
+        (0.278, 0.040, 340.0, 710.0, 0.23),
+        (0.306, 0.025, 990.0, 1780.0, 0.15),
+        (0.332, 0.036, 460.0, 890.0, 0.20),
+        (0.364, 0.030, 720.0, 1360.0, 0.17),
+        (0.394, 0.042, 295.0, 620.0, 0.20),
+        (0.425, 0.026, 910.0, 1650.0, 0.14),
+        (0.458, 0.034, 495.0, 940.0, 0.17),
+        (0.492, 0.028, 760.0, 1410.0, 0.14),
+        (0.528, 0.038, 350.0, 700.0, 0.14),
+        (0.566, 0.028, 670.0, 1240.0, 0.11),
+        (0.605, 0.034, 410.0, 780.0, 0.085),
+    ]
+    for start_s, bdur, f0, f1, amp in bubbles:
+        add_droplet(buf, start_s, bdur, f0, f1, amp)
+
+    # Crisp micro-burst surface fizz ticks synchronized with vigorous effervescence
+    tick_times = [0.055, 0.132, 0.210, 0.292, 0.378, 0.472, 0.550]
+    for idx_t, tt in enumerate(tick_times):
+        start_i = int(tt * SAMPLE_RATE)
+        amp_t = 0.16 * (0.88 ** idx_t)
+        span = int(0.012 * SAMPLE_RATE)
+        for k in range(span):
+            pos = start_i + k
+            if pos >= n:
+                break
+            kt = k / SAMPLE_RATE
+            buf[pos] += amp_t * exp_env(kt, 0.0005, 0.0028) * fizz_sparkle[pos]
+
+    buf = Biquad.lowpass(7800.0, q=0.7071).process(buf)
+    return finalize(buf, fade_in_ms=3.0, fade_out_ms=30.0)
+
+
+def synth_hydrogen_pop() -> list[float]:
+    """Classic chemistry-lab hydrogen bark/pop-whoosh ignition transient (~0.45s)."""
+    rng = random.Random(94451)
+    dur = 0.45
+    n = int(dur * SAMPLE_RATE)
+    buf = [0.0] * n
+
+    noise_a = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+    noise_b = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+
+    # Ignition snap + bright brief flame whoosh bands
+    snap_hi = Biquad.bandpass(2800.0, q=1.4).process(noise_a)
+    flame_lo = Biquad.bandpass(540.0, q=1.1).process(noise_a)
+    flame_mid = Biquad.bandpass(1580.0, q=1.2).process(noise_b)
+    flame_hi = Biquad.bandpass(3600.0, q=1.3).process(noise_b)
+    flame_air = Biquad.bandpass(5600.0, q=1.6).process(noise_b)
+
+    bark_phase = 0.0
+    bark2_phase = 0.0
+    thump_phase = 0.0
+    for i in range(n):
+        t = i / SAMPLE_RATE
+
+        # 1. Tight sharp low-mid hydrogen "bark" / pop ignition transient (0..0.085s)
+        # Characteristic rapid downward tube-combustion pitch drop (280 Hz -> 98 Hz)
+        f_bark = 98.0 + 182.0 * math.exp(-t / 0.022)
+        bark_phase += 2.0 * math.pi * f_bark / SAMPLE_RATE
+        f_bark2 = 210.0 + 360.0 * math.exp(-t / 0.016)
+        bark2_phase += 2.0 * math.pi * f_bark2 / SAMPLE_RATE
+
+        # Slightly asymmetric resonant bark waveform for hollow lab-ignition punch
+        bark_env = exp_env(t, 0.0012, 0.028)
+        bark = bark_env * (
+            0.78 * math.sin(bark_phase)
+            + 0.34 * math.sin(bark2_phase)
+            + 0.16 * math.sin(3.0 * bark_phase)
+        )
+
+        # Tight chest-thump anchor (88 Hz -> 48 Hz)
+        f_thump = 48.0 + 40.0 * math.exp(-t / 0.026)
+        thump_phase += 2.0 * math.pi * f_thump / SAMPLE_RATE
+        thump = 0.38 * exp_env(t, 0.0018, 0.036) * math.sin(thump_phase)
+
+        # Crisp ignition front crack/snap
+        snap = 0.56 * exp_env(t, 0.0007, 0.010) * snap_hi[i]
+
+        # 2. Bright brief flame whoosh (flares right behind the bark, cools cleanly)
+        t_w = t - 0.009
+        if t_w > 0.0:
+            u = min(1.0, t_w / (dur - 0.009))
+            cool = u ** 0.65
+            whoosh_env = exp_env(t_w, 0.009, 0.105)
+            flare_env = exp_env(t_w, 0.006, 0.068)
+            turb = 0.86 + 0.14 * math.sin(2.0 * math.pi * 24.0 * t_w + 0.5 * math.sin(2.0 * math.pi * 8.0 * t_w))
+
+            whoosh = turb * (
+                0.42 * flame_lo[i] * whoosh_env * (0.65 + 0.35 * cool)
+                + 0.52 * flame_mid[i] * whoosh_env * (1.0 - 0.40 * cool)
+                + 0.46 * flame_hi[i] * flare_env * (1.0 - 0.72 * cool)
+                + 0.28 * flame_air[i] * flare_env * (1.0 - 0.85 * cool)
+            )
+        else:
+            whoosh = 0.0
+
+        buf[i] = bark + thump + snap + whoosh
+
+    buf = Biquad.lowpass(7800.0, q=0.7071).process(buf)
+    return finalize(buf, fade_in_ms=1.0, fade_out_ms=26.0)
+
+
 SOUNDS: dict[str, Callable[[], list[float]]] = {
     "waterwheel_turn": synth_waterwheel_turn,
     "pump_leak": synth_pump_leak,
@@ -791,6 +1017,9 @@ SOUNDS: dict[str, Callable[[], list[float]]] = {
     "piezo_chime": synth_piezo_chime,
     "quench_sizzle": synth_quench_sizzle,
     "dilatant_absorb": synth_dilatant_absorb,
+    "gas_capture": synth_gas_capture,
+    "acid_bubble": synth_acid_bubble,
+    "hydrogen_pop": synth_hydrogen_pop,
 }
 
 
