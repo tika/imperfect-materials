@@ -1,9 +1,8 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "impmat:block/rubber_gasket_seal",
-    "jacket": "impmat:block/rubber_gasket_seal",
-    "copper": "impmat:block/furnace_copper"
+    "particle": "impmat:block/cable_cool",
+    "jacket": "impmat:block/cable_cool"
   },
   "elements": [
     {
@@ -15,7 +14,7 @@
       "to": [
         10,
         10,
-        4
+        6
       ],
       "faces": {
         "west": {
@@ -23,7 +22,7 @@
           "uv": [
             0,
             0,
-            4,
+            6,
             4
           ]
         },
@@ -32,7 +31,7 @@
           "uv": [
             0,
             0,
-            4,
+            6,
             4
           ]
         },
@@ -42,7 +41,7 @@
             0,
             0,
             4,
-            4
+            6
           ]
         },
         "down": {
@@ -51,57 +50,7 @@
             0,
             0,
             4,
-            4
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        6,
-        6,
-        4
-      ],
-      "to": [
-        10,
-        10,
-        5
-      ],
-      "faces": {
-        "west": {
-          "texture": "#copper",
-          "uv": [
-            0,
-            0,
-            1,
-            4
-          ]
-        },
-        "east": {
-          "texture": "#copper",
-          "uv": [
-            0,
-            0,
-            1,
-            4
-          ]
-        },
-        "up": {
-          "texture": "#copper",
-          "uv": [
-            0,
-            0,
-            4,
-            1
-          ]
-        },
-        "down": {
-          "texture": "#copper",
-          "uv": [
-            0,
-            0,
-            4,
-            1
+            6
           ]
         }
       }

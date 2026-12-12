@@ -223,10 +223,10 @@ public class ImperfectMaterials {
     public static final DeferredItem<BlockItem> TIN_ORE_ITEM = ITEMS.registerSimpleBlockItem(TIN_ORE);
     public static final DeferredItem<Item> RAW_ZINC = ITEMS.registerSimpleItem("raw_zinc");
     public static final DeferredItem<Item> RAW_TIN = ITEMS.registerSimpleItem("raw_tin");
-    public static final DeferredItem<Item> ZINC_INGOT = ITEMS.registerSimpleItem("zinc_ingot");
-    public static final DeferredItem<Item> TIN_INGOT = ITEMS.registerSimpleItem("tin_ingot");
-    public static final DeferredItem<Item> BRASS_INGOT = ITEMS.registerSimpleItem("brass_ingot");
-    public static final DeferredItem<Item> BRONZE_INGOT = ITEMS.registerSimpleItem("bronze_ingot");
+    public static final DeferredItem<GradedItem> ZINC_INGOT = ITEMS.registerItem("zinc_ingot", GradedItem::new, () -> new Item.Properties().stacksTo(64));
+    public static final DeferredItem<GradedItem> TIN_INGOT = ITEMS.registerItem("tin_ingot", GradedItem::new, () -> new Item.Properties().stacksTo(64));
+    public static final DeferredItem<GradedItem> BRASS_INGOT = ITEMS.registerItem("brass_ingot", GradedItem::new, () -> new Item.Properties().stacksTo(64));
+    public static final DeferredItem<GradedItem> BRONZE_INGOT = ITEMS.registerItem("bronze_ingot", GradedItem::new, () -> new Item.Properties().stacksTo(64));
 
     private static DeferredBlock<Block> registerOre(String name) {
         return BLOCKS.registerBlock(name, Block::new,
@@ -252,7 +252,6 @@ public class ImperfectMaterials {
             .icon(() -> COPPER_INGOT.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
                 // Machines & power
-                output.accept(ASSAY_BLOCK_ITEM.get());
                 output.accept(ROASTING_OVEN_ITEM.get());
                 output.accept(BLOOMERY_ITEM.get());
                 output.accept(TRIP_HAMMER_ITEM.get());
@@ -281,16 +280,13 @@ public class ImperfectMaterials {
                 output.accept(TIN_ORE_ITEM.get());
                 output.accept(RAW_ZINC.get());
                 output.accept(RAW_TIN.get());
-                // Metals & alloys (representative Crude/Standard/Pure copper grades + alloying metals)
-                for (MaterialGrade grade : new MaterialGrade[]{MaterialGrade.D, MaterialGrade.B, MaterialGrade.S}) {
-                    ItemStack stack = new ItemStack(COPPER_INGOT.get());
-                    GradeStacks.setGrade(stack, grade);
+                // Metals & alloys (all graded; 1 clean standard B-grade ingot per metal in the tab)
+                for (GradedItem ingot : new GradedItem[]{
+                        COPPER_INGOT.get(), TIN_INGOT.get(), ZINC_INGOT.get(), BRONZE_INGOT.get(), BRASS_INGOT.get()}) {
+                    ItemStack stack = new ItemStack(ingot);
+                    GradeStacks.setGrade(stack, MaterialGrade.B);
                     output.accept(stack);
                 }
-                output.accept(ZINC_INGOT.get());
-                output.accept(TIN_INGOT.get());
-                output.accept(BRASS_INGOT.get());
-                output.accept(BRONZE_INGOT.get());
             }).build());
 
     // The constructor for the mod class is the first code that is run when your mod is loaded.
@@ -343,11 +339,7 @@ public class ImperfectMaterials {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, WORKSHOP_LAMP_ENTITY.get(), (be, side) -> be.energyHandler());
     }
 
-    // Add the assay block to the building blocks tab
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
-            event.accept(ASSAY_BLOCK_ITEM);
-        }
     }
 
     // You can use SubscribeEvent and let the Event Bus discover methods to call

@@ -28,12 +28,11 @@ public class ImperfectMaterialsClient {
 
     @SubscribeEvent
     static void registerItemDecorations(RegisterItemDecorationsEvent event) {
-        event.register(ImperfectMaterials.COPPER_INGOT.get(), (graphics, font, stack, x, y) -> {
+        net.neoforged.neoforge.client.IItemDecorator gradeBadge = (graphics, font, stack, x, y) -> {
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft.gui.screen() == null || !minecraft.hasShiftDown()) {
                 return false;
             }
-
             // Fit the grade to the left of the vanilla stack count.
             graphics.pose().pushMatrix();
             graphics.pose().translate(x, y + 10);
@@ -41,7 +40,12 @@ public class ImperfectMaterialsClient {
             graphics.text(font, GradeStacks.getGrade(stack).name(), 0, 0, 0xFFFFFFFF);
             graphics.pose().popMatrix();
             return false;
-        });
+        };
+        event.register(ImperfectMaterials.COPPER_INGOT.get(), gradeBadge);
+        event.register(ImperfectMaterials.TIN_INGOT.get(), gradeBadge);
+        event.register(ImperfectMaterials.ZINC_INGOT.get(), gradeBadge);
+        event.register(ImperfectMaterials.BRONZE_INGOT.get(), gradeBadge);
+        event.register(ImperfectMaterials.BRASS_INGOT.get(), gradeBadge);
     }
 
     @SubscribeEvent

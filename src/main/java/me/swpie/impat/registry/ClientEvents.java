@@ -22,7 +22,8 @@ public class ClientEvents {
         if (stack.getItem() instanceof GradedItem) {
             MaterialGrade grade = GradeStacks.getGrade(stack);
             event.getToolTip().add(Component.translatable("tooltip.impmat.grade", grade.name()));
-        } else if (Config.TECHNICAL_TOOLTIPS.get()) {
+        }
+        if (Config.TECHNICAL_TOOLTIPS.get()) {
             if (stack.is(ImperfectMaterials.RAW_MALACHITE.get())) {
                 event.getToolTip().add(Component.translatable("tooltip.impmat.malachite"));
             } else if (stack.is(ImperfectMaterials.RAW_CHALCOPYRITE.get())) {
