@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "filled=false": { "model": "impmat:block/quench_trough_empty" },
+    "filled=true":  { "model": "impmat:block/quench_trough_filled" }
+  }
+}

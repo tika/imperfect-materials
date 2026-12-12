@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "hardened=false": { "model": "impmat:block/dilatant_pad_soft" },
+    "hardened=true":  { "model": "impmat:block/dilatant_pad_hard" }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "description": "Fill a Workshop Quench Trough with a Water Bucket and pan Gravel by gravity separation into Raw Tin.",
+  "max_ticks": 40,
+  "blocks": {
+    "trough": {
+      "block": "impmat:quench_trough",
+      "pos": [1, 1, 1],
+      "place": true
+    }
+  },
+  "inventory": [
+    { "slot": 0, "item": "minecraft:water_bucket", "count": 1 },
+    { "slot": 1, "item": "minecraft:gravel", "count": 2 }
+  ],
+  "actions": [
+    { "at": 2, "type": "use", "target": "trough", "slot": 0, "label": "fill quench trough with water" },
+    { "at": 6, "type": "use", "target": "trough", "slot": 1, "label": "pan gravel 1 for raw tin" },
+    { "at": 10, "type": "use", "target": "trough", "slot": 1, "label": "pan gravel 2 for raw tin" }
+  ],
+  "expectations": [
+    {
+      "name": "trough_filled",
+      "type": "block",
+      "target": "trough",
+      "properties": { "filled": "true" }
+    },
+    {
+      "name": "raw_tin_panned",
+      "type": "inventory",
+      "item": "impmat:raw_tin",
+      "count": 2
+    },
+    {
+      "name": "bucket_returned",
+      "type": "inventory",
+      "item": "minecraft:bucket",
+      "count": 1
+    }
+  ],
+  "transforms": [
+    {
+      "consume": { "minecraft:water_bucket": 1 },
+      "produce": { "minecraft:bucket": 1 }
+    },
+    {
+      "consume": { "minecraft:gravel": 2 },
+      "produce": { "impmat:raw_tin": 2 }
+    }
+  ]
+}

@@ -85,6 +85,15 @@ public enum MaterialTrait {
             ".##.##.",
             "..###..",
             "...#..."
+    }),
+    NON_NEWTONIAN("Shear-Thickening", 0xFF9ADCF2, 0xFF18242E, new String[]{
+            ".......",
+            "##...##",
+            ".##.##.",
+            "..###..",
+            "#######",
+            "#######",
+            "......."
     });
 
     private final String label;

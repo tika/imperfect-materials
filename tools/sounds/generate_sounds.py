@@ -625,6 +625,161 @@ def synth_piezo_chime() -> list[float]:
     return finalize(buf, fade_in_ms=1.2, fade_out_ms=28.0)
 
 
+def synth_quench_sizzle() -> list[float]:
+    """Hot-metal-into-water quench sizzle: bright steam-hiss burst + warm boiling bubble tail (~0.85s)."""
+    rng = random.Random(90851)
+    dur = 0.85
+    n = int(dur * SAMPLE_RATE)
+    buf = [0.0] * n
+
+    noise_a = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+    noise_b = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+    noise_c = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+
+    # Multi-band steam hiss (bright flash-boil -> cooling mid-hiss -> warm boiling churn)
+    steam_air = Biquad.bandpass(6400.0, q=1.3).process(noise_a)
+    steam_hi = Biquad.bandpass(4100.0, q=1.2).process(noise_a)
+    steam_mid = Biquad.bandpass(2100.0, q=1.1).process(noise_b)
+    boil_warm = Biquad.bandpass(780.0, q=1.1).process(noise_b)
+    plunge_splash = Biquad.bandpass(540.0, q=1.0).process(noise_c)
+
+    plunge_phase = 0.0
+    for i in range(n):
+        t = i / SAMPLE_RATE
+        u = min(1.0, t / dur)
+
+        # 1. Brief immersion plunge anchor (metal entering water at t=0..0.06s)
+        f_plunge = 72.0 + 78.0 * math.exp(-t / 0.018)
+        plunge_phase += 2.0 * math.pi * f_plunge / SAMPLE_RATE
+        plunge = (
+            0.22 * exp_env(t, 0.005, 0.028) * math.sin(plunge_phase)
+            + 0.28 * exp_env(t, 0.006, 0.042) * plunge_splash[i]
+        )
+
+        # 2. Flash-steam sizzle burst with organic turbulence and cooling spectral sweep
+        turb = (
+            0.84
+            + 0.10 * math.sin(2.0 * math.pi * 19.0 * t + 0.6 * math.sin(2.0 * math.pi * 6.5 * t))
+            + 0.06 * math.sin(2.0 * math.pi * 33.0 * t + 1.1)
+        )
+        burst_env = exp_env(t, 0.005, 0.145)
+        sizzle_env = exp_env(t, 0.008, 0.300)
+        cool = u ** 0.72
+
+        steam = (
+            0.46 * steam_air[i] * burst_env * (1.0 - 0.85 * cool)
+            + 0.62 * steam_hi[i] * sizzle_env * (1.0 - 0.68 * cool) * turb
+            + 0.54 * steam_mid[i] * sizzle_env * (0.35 + 0.65 * (1.0 - 0.45 * cool)) * turb
+        )
+
+        # 3. Warm boiling water churn rising slightly as the vapor jacket collapses
+        t_boil = t - 0.045
+        if t_boil > 0.0:
+            boil_mod = 0.72 + 0.18 * math.sin(2.0 * math.pi * 12.5 * t_boil) + 0.10 * math.sin(2.0 * math.pi * 23.0 * t_boil)
+            boil_env = smooth_env(t_boil, 0.065, 0.34, dur - 0.045)
+            boil = 0.34 * boil_warm[i] * boil_env * boil_mod
+        else:
+            boil = 0.0
+
+        buf[i] = plunge + steam + boil
+
+    # 4. Warm boiling bubble tail (vigorous nucleate bubbles settling into gentler pops)
+    bubbles = [
+        (0.085, 0.042, 340.0, 690.0, 0.14),
+        (0.132, 0.036, 460.0, 860.0, 0.13),
+        (0.185, 0.048, 290.0, 610.0, 0.16),
+        (0.242, 0.040, 410.0, 780.0, 0.15),
+        (0.298, 0.046, 320.0, 640.0, 0.14),
+        (0.356, 0.052, 265.0, 540.0, 0.15),
+        (0.418, 0.044, 385.0, 710.0, 0.13),
+        (0.482, 0.056, 250.0, 495.0, 0.13),
+        (0.550, 0.048, 330.0, 615.0, 0.11),
+        (0.618, 0.058, 235.0, 460.0, 0.10),
+        (0.692, 0.054, 295.0, 540.0, 0.075),
+        (0.758, 0.050, 220.0, 410.0, 0.050),
+    ]
+    for start_s, bdur, f0, f1, amp in bubbles:
+        add_droplet(buf, start_s, bdur, f0, f1, amp)
+
+    buf = Biquad.lowpass(8400.0, q=0.7071).process(buf)
+    return finalize(buf, fade_in_ms=2.0, fade_out_ms=36.0)
+
+
+def synth_dilatant_absorb() -> list[float]:
+    """Deep, damped elastomeric thump + brief crisp shear-thickening lock-up click (~0.40s)."""
+    rng = random.Random(91401)
+    dur = 0.40
+    n = int(dur * SAMPLE_RATE)
+    buf = [0.0] * n
+
+    noise_a = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+    noise_b = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+
+    # Filtered noise layers: crisp shear-lock impulse, rubber body, and viscoelastic relaxation
+    lock_hi = Biquad.bandpass(2550.0, q=1.9).process(noise_a)
+    lock_mid = Biquad.bandpass(1380.0, q=1.7).process(noise_a)
+    rubber_lo = Biquad.bandpass(230.0, q=1.1).process(noise_b)
+    relax_mid = Biquad.bandpass(420.0, q=1.3).process(noise_b)
+
+    thump_phase = 0.0
+    body2_phase = 0.0
+    lock_phase = 0.0
+    for i in range(n):
+        t = i / SAMPLE_RATE
+
+        # 1. Brief crisp shear-thickening lock-up click at impact onset (t=0..0.025s)
+        f_lock = 390.0 + 560.0 * math.exp(-t / 0.0065)
+        lock_phase += 2.0 * math.pi * f_lock / SAMPLE_RATE
+        lock_click = (
+            0.34 * exp_env(t, 0.0006, 0.0075) * math.sin(lock_phase)
+            + 0.48 * exp_env(t, 0.0005, 0.0060) * lock_hi[i]
+            + 0.38 * exp_env(t, 0.0007, 0.0085) * lock_mid[i]
+        )
+        # Tiny secondary shear-jam tick at t=0.011s
+        t_jam = t - 0.011
+        if t_jam > 0.0:
+            lock_click += (
+                0.20 * exp_env(t_jam, 0.0005, 0.0055) * lock_hi[i]
+                + 0.14 * exp_env(t_jam, 0.0006, 0.0070) * math.sin(2.0 * math.pi * 1680.0 * t_jam)
+            )
+
+        # 2. Deep, heavily damped elastomeric thump (138 Hz -> 46 Hz)
+        t_thump = t - 0.002
+        if t_thump > 0.0:
+            f_thump = 46.0 + 92.0 * math.exp(-t_thump / 0.028)
+            thump_phase += 2.0 * math.pi * f_thump / SAMPLE_RATE
+            thump = 0.82 * exp_env(t_thump, 0.0035, 0.068) * math.sin(thump_phase)
+
+            # Warm damped elastomer overtone (215 Hz -> 86 Hz)
+            f_body2 = 86.0 + 129.0 * math.exp(-t_thump / 0.022)
+            body2_phase += 2.0 * math.pi * f_body2 / SAMPLE_RATE
+            body2 = 0.28 * exp_env(t_thump, 0.003, 0.036) * math.sin(body2_phase)
+
+            # Dense rubber compression friction under load
+            comp = 0.40 * exp_env(t_thump, 0.004, 0.044) * rubber_lo[i]
+        else:
+            thump = 0.0
+            body2 = 0.0
+            comp = 0.0
+
+        # 3. Subtle viscoelastic relaxation / damped rebound settle (0.05..0.36s)
+        t_rel = t - 0.050
+        if t_rel > 0.0:
+            rel_env = smooth_env(t_rel, 0.045, 0.120, dur - 0.050)
+            relax = rel_env * (
+                0.095 * relax_mid[i]
+                + 0.085 * rubber_lo[i]
+                + 0.055 * math.sin(2.0 * math.pi * 58.0 * t_rel)
+            )
+        else:
+            relax = 0.0
+
+        buf[i] = lock_click + thump + body2 + comp + relax
+
+    buf = Biquad.lowpass(5600.0, q=0.7071).process(buf)
+    return finalize(buf, fade_in_ms=1.5, fade_out_ms=26.0)
+
+
 SOUNDS: dict[str, Callable[[], list[float]]] = {
     "waterwheel_turn": synth_waterwheel_turn,
     "pump_leak": synth_pump_leak,
@@ -634,6 +789,8 @@ SOUNDS: dict[str, Callable[[], list[float]]] = {
     "zinc_vaporize": synth_zinc_vaporize,
     "lining_crack": synth_lining_crack,
     "piezo_chime": synth_piezo_chime,
+    "quench_sizzle": synth_quench_sizzle,
+    "dilatant_absorb": synth_dilatant_absorb,
 }
 
 

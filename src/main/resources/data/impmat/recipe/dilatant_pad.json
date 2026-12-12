@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RRR",
+    "BAB",
+    "RRR"
+  ],
+  "key": {
+    "R": "impmat:cured_rubber",
+    "B": "impmat:bone_ash",
+    "A": "minecraft:clay_ball"
+  },
+  "result": {
+    "id": "impmat:dilatant_pad",
+    "count": 2
+  }
+}

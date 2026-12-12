@@ -168,6 +168,16 @@ public final class AlloyCrucibleEntity extends BlockEntity {
                 "machine.impmat.pyrometer.reading", sim.temperature(), lining, lid, inputs.size()));
     }
 
+    /** Rapidly cools a hot idle crucible back to ambient when quenched from an adjacent Quench Trough. */
+    public boolean quenchCool(ServerLevel server) {
+        if (sim.temperature() <= 100) return false;
+        sim.restore(sim.lining(), sim.atmosphere(), sim.draft(), sim.isSealed(),
+                CrucibleSim.AMBIENT_TEMP, 0, 0, sim.isLiningCracked());
+        setChanged();
+        syncState(server, worldPosition, getBlockState());
+        return true;
+    }
+
     void tick(ServerLevel level, BlockPos pos, BlockState state) {
         int prevTemp = sim.temperature();
         boolean prevCracked = sim.isLiningCracked();

@@ -8,9 +8,11 @@ import me.swpie.impat.foundation.block.CopperCableBlock;
 import me.swpie.impat.foundation.block.CopperCableEntity;
 import me.swpie.impat.foundation.block.CopperFurnaceBlock;
 import me.swpie.impat.foundation.block.CopperFurnaceEntity;
+import me.swpie.impat.foundation.block.DilatantPadBlock;
 import me.swpie.impat.foundation.block.DynamoBlock;
 import me.swpie.impat.foundation.block.DynamoEntity;
 import me.swpie.impat.foundation.block.PiezoCrystalBlock;
+import me.swpie.impat.foundation.block.QuenchTroughBlock;
 import me.swpie.impat.foundation.block.RubberLogBlock;
 import me.swpie.impat.foundation.block.TappedRubberLogBlock;
 import me.swpie.impat.foundation.block.TappedRubberLogEntity;
@@ -112,6 +114,18 @@ public class ImperfectMaterials {
     public static final DeferredHolder<SoundEvent, SoundEvent> ZINC_VAPORIZE = machineSound("alloy_crucible.zinc_vaporize");
     public static final DeferredHolder<SoundEvent, SoundEvent> LINING_CRACK = machineSound("alloy_crucible.lining_crack");
     public static final DeferredHolder<SoundEvent, SoundEvent> PIEZO_CHIME = machineSound("piezo_crystal.chime");
+    public static final DeferredHolder<SoundEvent, SoundEvent> QUENCH_SIZZLE = machineSound("quench_trough.sizzle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DILATANT_ABSORB = machineSound("dilatant_pad.absorb");
+
+    public static final DeferredBlock<QuenchTroughBlock> QUENCH_TROUGH = BLOCKS.registerBlock(
+            "quench_trough", QuenchTroughBlock::new, properties -> properties.mapColor(MapColor.WOOD)
+                    .strength(2.0F).sound(SoundType.WOOD).noOcclusion());
+    public static final DeferredItem<BlockItem> QUENCH_TROUGH_ITEM = ITEMS.registerSimpleBlockItem(QUENCH_TROUGH);
+
+    public static final DeferredBlock<DilatantPadBlock> DILATANT_PAD = BLOCKS.registerBlock(
+            "dilatant_pad", DilatantPadBlock::new, properties -> properties.mapColor(MapColor.COLOR_BLACK)
+                    .strength(1.2F).sound(SoundType.WOOL).noOcclusion());
+    public static final DeferredItem<BlockItem> DILATANT_PAD_ITEM = ITEMS.registerSimpleBlockItem(DILATANT_PAD);
 
     public static final DeferredBlock<PiezoCrystalBlock> PIEZO_CRYSTAL = BLOCKS.registerBlock(
             "piezo_crystal", PiezoCrystalBlock::new, properties -> properties.mapColor(MapColor.QUARTZ)
@@ -307,7 +321,9 @@ public class ImperfectMaterials {
                 output.accept(ROASTING_OVEN_ITEM.get());
                 output.accept(BLOOMERY_ITEM.get());
                 output.accept(ALLOY_CRUCIBLE_ITEM.get());
+                output.accept(QUENCH_TROUGH_ITEM.get());
                 output.accept(PIEZO_CRYSTAL_ITEM.get());
+                output.accept(DILATANT_PAD_ITEM.get());
                 output.accept(TRIP_HAMMER_ITEM.get());
                 output.accept(WATERWHEEL_ITEM.get());
                 output.accept(WATER_PUMP_ITEM.get());

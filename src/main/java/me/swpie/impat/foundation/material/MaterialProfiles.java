@@ -50,7 +50,8 @@ public final class MaterialProfiles {
                 Map.entry(ImperfectMaterials.CLAY_CRUCIBLE.get(), new Profile("1150 C max", List.of())),
                 Map.entry(ImperfectMaterials.FIREBRICK.get(), new Profile("1600 C max", List.of(MaterialTrait.HARDENED))),
                 Map.entry(ImperfectMaterials.CRYSTAL_SEED.get(), new Profile("SiO2", List.of(MaterialTrait.PIEZOELECTRIC))),
-                Map.entry(ImperfectMaterials.PIEZO_CRYSTAL_ITEM.get(), new Profile("SiO2", List.of(MaterialTrait.PIEZOELECTRIC)))
+                Map.entry(ImperfectMaterials.PIEZO_CRYSTAL_ITEM.get(), new Profile("SiO2", List.of(MaterialTrait.PIEZOELECTRIC))),
+                Map.entry(ImperfectMaterials.DILATANT_PAD_ITEM.get(), new Profile("Dilatant Gel", List.of(MaterialTrait.NON_NEWTONIAN, MaterialTrait.ELASTIC)))
         );
         profiles = map;
         return map;

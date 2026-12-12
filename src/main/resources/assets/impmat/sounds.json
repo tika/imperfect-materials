@@ -70,5 +70,17 @@
     "sounds": [
       "impmat:block/piezo_chime"
     ]
+  },
+  "block.quench_trough.sizzle": {
+    "subtitle": "subtitles.impmat.quench_sizzle",
+    "sounds": [
+      "impmat:block/quench_sizzle"
+    ]
+  },
+  "block.dilatant_pad.absorb": {
+    "subtitle": "subtitles.impmat.dilatant_absorb",
+    "sounds": [
+      "impmat:block/dilatant_absorb"
+    ]
   }
 }

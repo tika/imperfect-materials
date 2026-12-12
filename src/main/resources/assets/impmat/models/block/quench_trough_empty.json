@@ -1,0 +1,62 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "side": "impmat:block/quench_trough_side",
+    "inside": "impmat:block/quench_trough_inside",
+    "particle": "impmat:block/quench_trough_side"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 1],
+      "to": [15, 2, 15],
+      "faces": {
+        "north": {"texture": "#side", "uv": [1, 14, 15, 16]},
+        "south": {"texture": "#side", "uv": [1, 14, 15, 16]},
+        "west": {"texture": "#side", "uv": [1, 14, 15, 16]},
+        "east": {"texture": "#side", "uv": [1, 14, 15, 16]},
+        "up": {"texture": "#inside", "uv": [1, 1, 15, 15]},
+        "down": {"texture": "#inside", "uv": [1, 1, 15, 15]}
+      }
+    },
+    {
+      "from": [1, 2, 1],
+      "to": [15, 10, 3],
+      "faces": {
+        "north": {"texture": "#side", "uv": [1, 6, 15, 14]},
+        "south": {"texture": "#inside", "uv": [1, 6, 15, 14]},
+        "west": {"texture": "#side", "uv": [1, 6, 3, 14]},
+        "east": {"texture": "#side", "uv": [13, 6, 15, 14]},
+        "up": {"texture": "#side", "uv": [1, 6, 15, 8]}
+      }
+    },
+    {
+      "from": [1, 2, 13],
+      "to": [15, 10, 15],
+      "faces": {
+        "north": {"texture": "#inside", "uv": [1, 6, 15, 14]},
+        "south": {"texture": "#side", "uv": [1, 6, 15, 14]},
+        "west": {"texture": "#side", "uv": [13, 6, 15, 14]},
+        "east": {"texture": "#side", "uv": [1, 6, 3, 14]},
+        "up": {"texture": "#side", "uv": [1, 6, 15, 8]}
+      }
+    },
+    {
+      "from": [1, 2, 3],
+      "to": [3, 10, 13],
+      "faces": {
+        "west": {"texture": "#side", "uv": [3, 6, 13, 14]},
+        "east": {"texture": "#inside", "uv": [3, 6, 13, 14]},
+        "up": {"texture": "#side", "uv": [5, 6, 7, 16]}
+      }
+    },
+    {
+      "from": [13, 2, 3],
+      "to": [15, 10, 13],
+      "faces": {
+        "west": {"texture": "#inside", "uv": [3, 6, 13, 14]},
+        "east": {"texture": "#side", "uv": [3, 6, 13, 14]},
+        "up": {"texture": "#side", "uv": [5, 6, 7, 16]}
+      }
+    }
+  ]
+}
