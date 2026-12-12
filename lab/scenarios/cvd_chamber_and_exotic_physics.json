@@ -1,0 +1,35 @@
+{
+  "description": "Load Hydrogen (H2), Liquid Naphtha Bucket, and Coal Coke into a CVD Vapor Deposition Chamber, save and reload mid-deposition, and collect 2x CVD Graphene Sheets.",
+  "max_ticks": 120,
+  "blocks": {
+    "cvd": {
+      "block": "impmat:cvd_chamber",
+      "pos": [2, 1, 1],
+      "place": true,
+      "item_fields": ["output"]
+    }
+  },
+  "inventory": [
+    { "slot": 0, "item": "impmat:hydrogen_bottle", "count": 1 },
+    { "slot": 1, "item": "impmat:naphtha_bucket", "count": 1 },
+    { "slot": 2, "item": "impmat:coal_coke", "count": 1 }
+  ],
+  "actions": [
+    { "at": 2, "type": "use", "target": "cvd", "slot": 0, "label": "load hydrogen gas" },
+    { "at": 4, "type": "use", "target": "cvd", "slot": 1, "label": "load liquid naphtha" },
+    { "at": 6, "type": "use", "target": "cvd", "slot": 2, "label": "insert coal coke substrate" },
+    { "at": 30, "type": "save_reload", "name": "cvd_reload", "target": "cvd", "into": [0, 1, 1], "label": "save and reload active CVD plasma" },
+    { "type": "wait", "target": "cvd", "properties": { "stage": "2" }, "timeout": 100, "mark": "graphene_ready", "label": "wait for graphene CVD deposition" },
+    { "type": "use", "target": "cvd", "slot": 8, "label": "collect 2x graphene sheets" }
+  ],
+  "expectations": [
+    { "name": "graphene_collected", "type": "inventory", "item": "impmat:graphene_sheet", "count": 2 },
+    { "name": "gas_bottle_returned", "type": "inventory", "item": "impmat:gas_bottle", "count": 1 },
+    { "name": "bucket_returned", "type": "inventory", "item": "minecraft:bucket", "count": 1 }
+  ],
+  "transforms": [
+    { "consume": { "impmat:hydrogen_bottle": 1 }, "produce": { "impmat:gas_bottle": 1 } },
+    { "consume": { "impmat:naphtha_bucket": 1 }, "produce": { "minecraft:bucket": 1 } },
+    { "consume": { "impmat:coal_coke": 1 }, "produce": { "impmat:graphene_sheet": 2 } }
+  ]
+}

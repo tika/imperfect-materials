@@ -70,7 +70,15 @@ public final class MaterialProfiles {
                 Map.entry(ImperfectMaterials.SILVER_WIRE.get(), new Profile("Drawn Ag", List.of(MaterialTrait.DUCTILE, MaterialTrait.CONDUCTIVE))),
                 Map.entry(ImperfectMaterials.COAL_COKE.get(), new Profile("Pure Carbon · 3200t", List.of(MaterialTrait.FLAMMABLE))),
                 Map.entry(ImperfectMaterials.LAB_GLASS.get(), new Profile("Annealed Borosilicate", List.of(MaterialTrait.HARDENED))),
-                Map.entry(ImperfectMaterials.ROMAN_CONCRETE_ITEM.get(), new Profile("Self-Healing when Wet", List.of(MaterialTrait.HARDENED)))
+                Map.entry(ImperfectMaterials.ROMAN_CONCRETE_ITEM.get(), new Profile("Self-Healing when Wet", List.of(MaterialTrait.HARDENED))),
+                Map.entry(ImperfectMaterials.SILICA_AEROGEL.get(), new Profile("99.8% Air · Super-Insulator", List.of(MaterialTrait.INSULATING))),
+                Map.entry(ImperfectMaterials.AEROGEL_BLOCK_ITEM.get(), new Profile("Frozen Smoke", List.of(MaterialTrait.INSULATING))),
+                Map.entry(ImperfectMaterials.GRAPHENE_SHEET.get(), new Profile("2D Carbon Lattice", List.of(MaterialTrait.CONDUCTIVE, MaterialTrait.HARDENED))),
+                Map.entry(ImperfectMaterials.FLUX_LEVITATOR_ITEM.get(), new Profile("Meissner Flux Pinning", List.of(MaterialTrait.SUPERCONDUCTING))),
+                Map.entry(ImperfectMaterials.SPLIT_OCTAHEDRON.get(), new Profile("Fractured Lattice", List.of(MaterialTrait.METAMATERIAL))),
+                Map.entry(ImperfectMaterials.QUASICRYSTAL_CORE.get(), new Profile("Aperiodic Crystal", List.of(MaterialTrait.METAMATERIAL))),
+                Map.entry(ImperfectMaterials.MOBIUS_RESONATOR.get(), new Profile("Topological Loop", List.of(MaterialTrait.METAMATERIAL, MaterialTrait.SUPERCONDUCTING))),
+                Map.entry(ImperfectMaterials.FLUX_SINGULARITY.get(), new Profile("Stabilized Singularity", List.of(MaterialTrait.METAMATERIAL, MaterialTrait.SUPERCONDUCTING)))
         );
         profiles = map;
         return map;

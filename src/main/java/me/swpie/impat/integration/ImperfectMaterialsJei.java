@@ -1,6 +1,7 @@
 package me.swpie.impat.integration;
 
 import me.swpie.impat.ImperfectMaterials;
+import me.swpie.impat.foundation.fluid.ModFluids;
 import me.swpie.impat.foundation.item.GradeStacks;
 import me.swpie.impat.foundation.utils.MaterialGrade;
 import mezz.jei.api.IModPlugin;
@@ -42,6 +43,8 @@ public final class ImperfectMaterialsJei implements IModPlugin {
             IRecipeType.create(ImperfectMaterials.MODID, "casting", ProcessRecipe.class);
     private static final IRecipeType<ProcessRecipe> CRYSTALLIZING =
             IRecipeType.create(ImperfectMaterials.MODID, "crystallizing", ProcessRecipe.class);
+    private static final IRecipeType<ProcessRecipe> CVD =
+            IRecipeType.create(ImperfectMaterials.MODID, "cvd", ProcessRecipe.class);
 
     @Override
     public Identifier getPluginUid() {
@@ -58,7 +61,8 @@ public final class ImperfectMaterialsJei implements IModPlugin {
                 new ProcessCategory(TAPPING, "jei.impmat.category.tapping", ImperfectMaterials.LATEX_TAP.get(), gui),
                 new ProcessCategory(CRUCIBLE, "jei.impmat.category.crucible", ImperfectMaterials.ALLOY_CRUCIBLE_ITEM.get(), gui),
                 new ProcessCategory(CASTING, "jei.impmat.category.casting", ImperfectMaterials.CASTING_BASIN_ITEM.get(), gui),
-                new ProcessCategory(CRYSTALLIZING, "jei.impmat.category.crystallizing", ImperfectMaterials.CRYSTALLIZING_DISH_ITEM.get(), gui)
+                new ProcessCategory(CRYSTALLIZING, "jei.impmat.category.crystallizing", ImperfectMaterials.CRYSTALLIZING_DISH_ITEM.get(), gui),
+                new ProcessCategory(CVD, "jei.impmat.category.cvd", ImperfectMaterials.CVD_CHAMBER_ITEM.get(), gui)
         );
     }
 
@@ -73,6 +77,7 @@ public final class ImperfectMaterialsJei implements IModPlugin {
         registration.addCraftingStation(CRUCIBLE, ImperfectMaterials.ALLOY_CRUCIBLE_ITEM.get());
         registration.addCraftingStation(CASTING, ImperfectMaterials.CASTING_BASIN_ITEM.get());
         registration.addCraftingStation(CRYSTALLIZING, ImperfectMaterials.CRYSTALLIZING_DISH_ITEM.get());
+        registration.addCraftingStation(CVD, ImperfectMaterials.CVD_CHAMBER_ITEM.get());
     }
 
     @Override
@@ -174,6 +179,19 @@ public final class ImperfectMaterialsJei implements IModPlugin {
                         List.of(new ItemStack(ImperfectMaterials.ROASTED_COPPER_DUST.get())),
                         List.of(new ItemStack(ImperfectMaterials.SULFURIC_ACID.get())),
                         refinedCu, 80, "jei.impmat.note.crystallizing")
+        ));
+
+        registration.addRecipes(CVD, List.of(
+                new ProcessRecipe(
+                        List.of(new ItemStack(ImperfectMaterials.COAL_COKE.get())),
+                        List.of(new ItemStack(ModFluids.NAPHTHA_BUCKET.get()), new ItemStack(ImperfectMaterials.HYDROGEN_BOTTLE.get())),
+                        new ItemStack(ImperfectMaterials.GRAPHENE_SHEET.get(), 2),
+                        80, "jei.impmat.note.cvd"),
+                new ProcessRecipe(
+                        List.of(new ItemStack(ImperfectMaterials.CRYSTAL_SEED.get())),
+                        List.of(new ItemStack(ModFluids.NAPHTHA_BUCKET.get()), new ItemStack(ImperfectMaterials.HYDROGEN_BOTTLE.get())),
+                        new ItemStack(Items.DIAMOND),
+                        80, "jei.impmat.note.cvd")
         ));
 
         var roasting = Component.translatable("jei.impmat.roasting");

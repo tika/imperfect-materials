@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GCG",
+    "APA",
+    "INI"
+  ],
+  "key": {
+    "G": "impmat:graphene_sheet",
+    "C": "impmat:precision_coil",
+    "A": "impmat:silica_aerogel",
+    "P": "impmat:piezo_crystal",
+    "I": "#c:ingots/iron",
+    "N": "impmat:nitinol_ingot"
+  },
+  "result": {
+    "id": "impmat:flux_levitator"
+  }
+}

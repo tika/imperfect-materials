@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "impmat:fired_investment_mold",
+    "impmat:bronze_ingot",
+    "impmat:bronze_ingot",
+    "impmat:bronze_ingot"
+  ],
+  "result": {
+    "id": "impmat:turbine_impeller"
+  }
+}

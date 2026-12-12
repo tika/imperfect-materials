@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "impmat:block/cvd_chamber_idle"
+  }
+}

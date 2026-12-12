@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "impmat:block/aerogel_block" }
+  }
+}

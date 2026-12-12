@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "DPD",
+    " G "
+  ],
+  "key": {
+    "G": "impmat:graphene_sheet",
+    "D": "minecraft:diamond",
+    "P": "impmat:piezo_crystal"
+  },
+  "result": {
+    "id": "impmat:split_octahedron"
+  }
+}

@@ -1,6 +1,7 @@
 package me.swpie.impat;
 
 import me.swpie.impat.foundation.ModDataComponents;
+import me.swpie.impat.foundation.block.AerogelBlock;
 import me.swpie.impat.foundation.block.AlloyCrucibleBlock;
 import me.swpie.impat.foundation.block.AlloyCrucibleEntity;
 import me.swpie.impat.foundation.block.AssayBlock;
@@ -16,6 +17,8 @@ import me.swpie.impat.foundation.block.CopperFurnaceBlock;
 import me.swpie.impat.foundation.block.CopperFurnaceEntity;
 import me.swpie.impat.foundation.block.CrystallizingDishBlock;
 import me.swpie.impat.foundation.block.CrystallizingDishEntity;
+import me.swpie.impat.foundation.block.CvdChamberBlock;
+import me.swpie.impat.foundation.block.CvdChamberEntity;
 import me.swpie.impat.foundation.block.DilatantPadBlock;
 import me.swpie.impat.foundation.block.DynamoBlock;
 import me.swpie.impat.foundation.block.DynamoEntity;
@@ -23,6 +26,8 @@ import me.swpie.impat.foundation.block.FluidPipeBlock;
 import me.swpie.impat.foundation.block.FluidPipeEntity;
 import me.swpie.impat.foundation.block.FluidTankBlock;
 import me.swpie.impat.foundation.block.FluidTankEntity;
+import me.swpie.impat.foundation.block.FluxLevitatorBlock;
+import me.swpie.impat.foundation.block.FluxLevitatorEntity;
 import me.swpie.impat.foundation.block.GasTankBlock;
 import me.swpie.impat.foundation.block.GasTankEntity;
 import me.swpie.impat.foundation.block.PiezoCrystalBlock;
@@ -203,6 +208,40 @@ public class ImperfectMaterials {
     public static final DeferredItem<Item> SILVER_WIRE = ITEMS.registerSimpleItem("silver_wire");
     public static final DeferredItem<Item> COAL_COKE = ITEMS.registerSimpleItem("coal_coke");
     public static final DeferredItem<Item> LAB_GLASS = ITEMS.registerSimpleItem("lab_glass");
+
+    // Investment Casting, Aerogel, CVD & Theoretical Metamaterials
+    public static final DeferredBlock<AerogelBlock> AEROGEL_BLOCK = BLOCKS.registerBlock(
+            "aerogel_block", AerogelBlock::new, properties -> properties.mapColor(MapColor.ICE)
+                    .strength(0.4F).sound(SoundType.GLASS).noOcclusion());
+    public static final DeferredItem<BlockItem> AEROGEL_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(AEROGEL_BLOCK);
+
+    public static final DeferredBlock<CvdChamberBlock> CVD_CHAMBER = BLOCKS.registerBlock(
+            "cvd_chamber", CvdChamberBlock::new, properties -> properties.mapColor(MapColor.METAL)
+                    .strength(3.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()
+                    .pushReaction(PushReaction.BLOCK)
+                    .lightLevel(state -> state.getValue(CvdChamberBlock.STAGE) == 1 ? 14 : 0));
+    public static final DeferredItem<BlockItem> CVD_CHAMBER_ITEM = ITEMS.registerSimpleBlockItem(CVD_CHAMBER);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CvdChamberEntity>> CVD_CHAMBER_ENTITY =
+            BLOCK_ENTITIES.register("cvd_chamber", () -> new BlockEntityType<>(CvdChamberEntity::new, CVD_CHAMBER.get()));
+
+    public static final DeferredBlock<FluxLevitatorBlock> FLUX_LEVITATOR = BLOCKS.registerBlock(
+            "flux_levitator", FluxLevitatorBlock::new, properties -> properties.mapColor(MapColor.COLOR_CYAN)
+                    .strength(3.5F).sound(SoundType.AMETHYST).noOcclusion().requiresCorrectToolForDrops()
+                    .pushReaction(PushReaction.BLOCK).lightLevel(state -> 12));
+    public static final DeferredItem<BlockItem> FLUX_LEVITATOR_ITEM = ITEMS.registerSimpleBlockItem(FLUX_LEVITATOR);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluxLevitatorEntity>> FLUX_LEVITATOR_ENTITY =
+            BLOCK_ENTITIES.register("flux_levitator", () -> new BlockEntityType<>(FluxLevitatorEntity::new, FLUX_LEVITATOR.get()));
+
+    public static final DeferredItem<Item> WAX_PATTERN = ITEMS.registerSimpleItem("wax_pattern");
+    public static final DeferredItem<Item> CERAMIC_SHELL = ITEMS.registerSimpleItem("ceramic_shell");
+    public static final DeferredItem<Item> FIRED_INVESTMENT_MOLD = ITEMS.registerSimpleItem("fired_investment_mold");
+    public static final DeferredItem<Item> PRECISION_COIL = ITEMS.registerSimpleItem("precision_coil");
+    public static final DeferredItem<Item> TURBINE_IMPELLER = ITEMS.registerSimpleItem("turbine_impeller");
+    public static final DeferredItem<Item> GRAPHENE_SHEET = ITEMS.registerSimpleItem("graphene_sheet");
+    public static final DeferredItem<Item> SILICA_AEROGEL = ITEMS.registerSimpleItem("silica_aerogel");
+    public static final DeferredItem<Item> SPLIT_OCTAHEDRON = ITEMS.registerSimpleItem("split_octahedron");
+    public static final DeferredItem<Item> QUASICRYSTAL_CORE = ITEMS.registerSimpleItem("quasicrystal_core");
+    public static final DeferredItem<Item> MOBIUS_RESONATOR = ITEMS.registerSimpleItem("mobius_resonator");
 
     public static final DeferredBlock<Block> OIL_SHALE = BLOCKS.registerBlock(
             "oil_shale", Block::new, properties -> properties.mapColor(MapColor.COLOR_BLACK)
@@ -468,6 +507,9 @@ public class ImperfectMaterials {
                 output.accept(CASTING_BASIN_ITEM.get());
                 output.accept(BIMETALLIC_SWITCH_ITEM.get());
                 output.accept(CRYSTALLIZING_DISH_ITEM.get());
+                output.accept(CVD_CHAMBER_ITEM.get());
+                output.accept(FLUX_LEVITATOR_ITEM.get());
+                output.accept(AEROGEL_BLOCK_ITEM.get());
                 output.accept(ROMAN_CONCRETE_ITEM.get());
                 output.accept(BRONZE_DRAWPLATE.get());
                 output.accept(CERAMIC_JAR_ITEM.get());
@@ -536,6 +578,17 @@ public class ImperfectMaterials {
                 output.accept(SILVER_WIRE.get());
                 output.accept(COAL_COKE.get());
                 output.accept(LAB_GLASS.get());
+                output.accept(WAX_PATTERN.get());
+                output.accept(CERAMIC_SHELL.get());
+                output.accept(FIRED_INVESTMENT_MOLD.get());
+                output.accept(PRECISION_COIL.get());
+                output.accept(TURBINE_IMPELLER.get());
+                output.accept(GRAPHENE_SHEET.get());
+                output.accept(SILICA_AEROGEL.get());
+                output.accept(SPLIT_OCTAHEDRON.get());
+                output.accept(QUASICRYSTAL_CORE.get());
+                output.accept(MOBIUS_RESONATOR.get());
+                output.accept(FLUX_SINGULARITY.get());
                 output.accept(PICKAXE_MOLD.get());
                 output.accept(BRONZE_PICKAXE_HEAD.get());
                 output.accept(BRASS_PICKAXE_HEAD.get());

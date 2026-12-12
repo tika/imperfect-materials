@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "AA",
+    "AA"
+  ],
+  "key": {
+    "A": "impmat:silica_aerogel"
+  },
+  "result": {
+    "id": "impmat:aerogel_block"
+  }
+}

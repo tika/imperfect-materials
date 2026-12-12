@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "impmat:block/flux_levitator_side",
+    "top": "impmat:block/flux_levitator_top",
+    "side": "impmat:block/flux_levitator_side",
+    "bottom": "impmat:block/workshop_cast_iron"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 1],
+      "to": [15, 5, 15],
+      "faces": {
+        "north": { "texture": "#side", "uv": [1, 11, 15, 16] },
+        "south": { "texture": "#side", "uv": [1, 11, 15, 16] },
+        "west": { "texture": "#side", "uv": [1, 11, 15, 16] },
+        "east": { "texture": "#side", "uv": [1, 11, 15, 16] },
+        "up": { "texture": "#top", "uv": [1, 1, 15, 15] },
+        "down": { "texture": "#bottom", "uv": [1, 1, 15, 15] }
+      }
+    },
+    {
+      "from": [4, 7, 4],
+      "to": [12, 13, 12],
+      "faces": {
+        "north": { "texture": "#side", "uv": [4, 3, 12, 9] },
+        "south": { "texture": "#side", "uv": [4, 3, 12, 9] },
+        "west": { "texture": "#side", "uv": [4, 3, 12, 9] },
+        "east": { "texture": "#side", "uv": [4, 3, 12, 9] },
+        "up": { "texture": "#top", "uv": [4, 4, 12, 12] },
+        "down": { "texture": "#top", "uv": [4, 4, 12, 12] }
+      }
+    }
+  ]
+}

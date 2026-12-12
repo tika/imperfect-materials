@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BPB",
+    "G G",
+    "IFI"
+  ],
+  "key": {
+    "B": "impmat:brass_ingot",
+    "P": "impmat:porcelain",
+    "G": "impmat:lab_glass",
+    "I": "#c:ingots/iron",
+    "F": "impmat:firebrick"
+  },
+  "result": {
+    "id": "impmat:cvd_chamber"
+  }
+}

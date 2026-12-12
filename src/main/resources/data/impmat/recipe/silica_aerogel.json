@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:quartz",
+    "impmat:sulfuric_acid",
+    "impmat:lab_glass",
+    "impmat:quicklime"
+  ],
+  "result": {
+    "id": "impmat:silica_aerogel",
+    "count": 2
+  }
+}

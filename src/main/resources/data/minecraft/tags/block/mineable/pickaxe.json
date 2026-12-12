@@ -26,6 +26,8 @@
     "impmat:casting_basin",
     "impmat:bimetallic_switch",
     "impmat:roman_concrete",
-    "impmat:crystallizing_dish"
+    "impmat:crystallizing_dish",
+    "impmat:cvd_chamber",
+    "impmat:flux_levitator"
   ]
 }

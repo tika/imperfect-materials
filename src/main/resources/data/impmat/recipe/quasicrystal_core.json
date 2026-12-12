@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " N ",
+    "SCS",
+    " N "
+  ],
+  "key": {
+    "N": "impmat:nitinol_ingot",
+    "S": "impmat:crystal_seed",
+    "C": "impmat:precision_coil"
+  },
+  "result": {
+    "id": "impmat:quasicrystal_core"
+  }
+}

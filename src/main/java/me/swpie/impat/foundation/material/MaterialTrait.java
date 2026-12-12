@@ -139,6 +139,24 @@ public enum MaterialTrait {
             "#..###.",
             "#.....#",
             ".#####."
+    }),
+    SUPERCONDUCTING("Superconducting", 0xFF7CF7FF, 0xFF142436, new String[]{
+            "..###..",
+            ".#...#.",
+            "#..#..#",
+            "#.###.#",
+            "#..#..#",
+            ".#...#.",
+            "..###.."
+    }),
+    METAMATERIAL("Metamaterial", 0xFFB66BFF, 0xFF221636, new String[]{
+            "...#...",
+            "..#.#..",
+            ".#.#.#.",
+            "###.###",
+            ".#.#.#.",
+            "..#.#..",
+            "...#..."
     });
 
     private final String label;

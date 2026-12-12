@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "impmat:fired_investment_mold",
+    "impmat:silver_wire",
+    "impmat:copper_wire",
+    "impmat:brass_ingot"
+  ],
+  "result": {
+    "id": "impmat:precision_coil"
+  }
+}

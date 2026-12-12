@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "impmat:ceramic_shell",
+  "result": {
+    "id": "impmat:fired_investment_mold"
+  },
+  "experience": 0.4,
+  "cookingtime": 180
+}

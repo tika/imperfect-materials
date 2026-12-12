@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " O ",
+    "QMQ",
+    " L "
+  ],
+  "key": {
+    "O": "impmat:split_octahedron",
+    "Q": "impmat:quasicrystal_core",
+    "M": "impmat:mobius_resonator",
+    "L": "impmat:flux_levitator"
+  },
+  "result": {
+    "id": "impmat:flux_singularity"
+  }
+}
