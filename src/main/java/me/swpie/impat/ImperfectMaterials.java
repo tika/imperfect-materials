@@ -247,9 +247,9 @@ public class ImperfectMaterials {
 
     // Creates a creative tab with the id "impmat:example_tab" for the example item, that is placed after the combat tab
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder()
-            .title(Component.translatable("itemGroup.impmat")) //The language key for the title of your CreativeModeTab
+            .title(Component.translatable("itemGroup.impmat"))
             .withTabsBefore(CreativeModeTabs.COMBAT)
-            .icon(() -> COPPER_INGOT.get().getDefaultInstance())
+            .icon(() -> WATERWHEEL_ITEM.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
                 // Machines & power
                 output.accept(ROASTING_OVEN_ITEM.get());
@@ -268,6 +268,13 @@ public class ImperfectMaterials {
                 output.accept(RAW_LATEX.get());
                 output.accept(CURED_RUBBER.get());
                 output.accept(RUBBER_GASKET.get());
+            }).build());
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MATERIALS_TAB = CREATIVE_MODE_TABS.register("materials_tab", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.impmat.materials"))
+            .withTabsBefore(CreativeModeTabs.COMBAT)
+            .icon(() -> COPPER_INGOT.get().getDefaultInstance())
+            .displayItems((parameters, output) -> {
                 // Ores & raw minerals
                 output.accept(RAW_MALACHITE.get());
                 output.accept(RAW_CHALCOPYRITE.get());
@@ -280,12 +287,14 @@ public class ImperfectMaterials {
                 output.accept(TIN_ORE_ITEM.get());
                 output.accept(RAW_ZINC.get());
                 output.accept(RAW_TIN.get());
-                // Metals & alloys (all graded; 1 clean standard B-grade ingot per metal in the tab)
+                // All quality variants (Crude -> Electrolytic) for each metal & alloy
                 for (GradedItem ingot : new GradedItem[]{
                         COPPER_INGOT.get(), TIN_INGOT.get(), ZINC_INGOT.get(), BRONZE_INGOT.get(), BRASS_INGOT.get()}) {
-                    ItemStack stack = new ItemStack(ingot);
-                    GradeStacks.setGrade(stack, MaterialGrade.B);
-                    output.accept(stack);
+                    for (MaterialGrade grade : MaterialGrade.values()) {
+                        ItemStack stack = new ItemStack(ingot);
+                        GradeStacks.setGrade(stack, grade);
+                        output.accept(stack);
+                    }
                 }
             }).build());
 
