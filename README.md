@@ -1,81 +1,66 @@
-# Imperfect Materials
+<p align="center">
+  <img src="docs/assets/impmat_icon.gif" alt="Imperfect Materials" width="128" height="128" />
+</p>
 
-NeoForge mod for Minecraft Java 26.3. The Imperfect Materials creative tab contains five grades of copper ingot, three copper minerals, roasted copper dust, copper bloom, and the Copper Assay Block. Its registry ID is `impmat:assay_block`; worlds that saved it under the old ID `impmat:example_block` load it unchanged. Place it and right-click with an empty hand to hear its copper tap.
+<h1 align="center">Imperfect Materials</h1>
 
-See the [design notes](docs/design.md) for the gameplay loop, purity model, and material progression.
+<p align="center">
+  A materials-science mod for Minecraft Java <strong>26.1.2</strong> (NeoForge <strong>26.1.2.128</strong>).<br/>
+  No two materials are the same, and no two breakages are the same.
+</p>
+
+---
+
+Imperfect Materials replaces generic smelting and interchangeable metals with real physical behavior. Purity matters, sulfur ruins copper if you skip roasting, zinc boils out of an unsealed crucible at 907 °C, clay linings crack under thermal shock, and every material carries visible traits you can read on its tooltip and trace through an in-game dependency tree.
+
+## What's in the mod
+
+### Quality tiers & material traits
+Every metal and alloy ingot (`Copper`, `Tin`, `Zinc`, `Lead`, `Silver`, `Bronze`, `Brass`) is graded across five tiers with distinct textures, a 5-pip quality bar, and Roman numeral Shift badges (`I`–`V`):
+
+- **Crude (`I`)** — under 60% purity (default for vanilla furnace smelting)
+- **Impure (`II`)** — 60–85%
+- **Standard (`III`)** — 85–95%
+- **Refined (`IV`)** — 95–99.9%
+- **Electrolytic (`V`)** — 99.9%+
+
+Items display physical traits as pixel-art tooltip pills (`Ductile`, `Conductive`, `Low-Melting`, `Volatile`, `Hardened`, `Corrosion-Proof`, `Elastic`, `Insulating`, `Piezoelectric`, `Shear-Thickening`, `Dense`, `Low-Melt Alloy`, `Corrosive`, `Flammable`).
+
+### Worldgen & exploration
+Ores and reserves follow geological depth zones in the Overworld:
+
+- **Shallow stone:** Malachite, Tin (`Y 24..96`), Kaolin Clay (`Y 48..112`), Limestone (`Y 16..72`), and Rubber Trees in jungles and swamps.
+- **Hydrothermal & deep deepslate:** Zinc (`Y -32..32`), Galena (`Y -48..16`), Oil Shale Reserves (`Y -16..68`), Volcanic Sulfur Vents (`Y -48..20`), and deeper Chalcopyrite.
+- **Chest loot:** Abandoned Mineshafts, Village Blacksmiths, Jungle Temples, Desert Pyramids, and Shipwrecks contain early minerals, crucibles, pyrometers, latex taps, crystal seeds, and raw bitumen.
+
+### Machines, chemistry & logistics
+- **Roasting Oven & Bloomery:** Roast Chalcopyrite to drive off sulfur (recovering `Sulfur` as a byproduct) before reducing copper blooms with charcoal and manual bellows.
+- **Trip Hammer & Waterwheel:** Forge hot blooms over a recessed campfire manually or with a flowing-water Waterwheel. Cold strikes crack the bloom and drop its grade.
+- **Alloy Crucible:** Melt **Bronze** (`3 Cu + 1 Sn`), cement **Brass** (`3 Cu + 1 Zn` — sneak-click to seal the cast-iron lid or the Zinc vaporizes at 907 °C), make **Tin-Lead Eutectic Solder** (`183 °C`), cupel **Refined Silver** from Galena with **Bone Ash**, and vulcanize **Raw Latex + Sulfur** into **Cured Rubber**. Upgrade the 1150 °C clay lining in place with **Refractory Firebrick** (`1600 °C`).
+- **Gases & Acids:** Bottle **SO₂** from sulfur or natural **Volcanic Sulfur Vents**, bubble it through a filled **Workshop Quench Trough** to make **Sulfuric Acid (`H₂SO₄`)**, react Zinc + Acid to bottle **Hydrogen (`H₂`)**, and ignite Hydrogen on a crucible for a `+400 °C` oxy-hydrogen flare.
+- **Crystals & Non-Newtonian Polymers:** Grow **Piezoelectric Quartz Crystals** that convert footsteps or adjacent Trip Hammer strikes into cyan sparks, chimes, and 15-strength Redstone pulses. Craft **Dilatant Impact Pads** that lock rigid on impact to absorb 100% of fall damage.
+- **Tanks, Pipes & Power:** Store 16,000 mB in stackable glass-walled **Workshop Fluid Tanks** (standard NeoForge Fluid capability), move water with 6-way **Brass Fluid Pipes**, pressurize up to 64 gas bottles in **Pressurized Gas Cylinders**, store reagents in **Glazed Ceramic Storage Jars**, and generate 120 FE/t with a Waterwheel-driven **Dynamo** over quality-limited **Insulated Copper Cable**.
+- **In-game Guidance:** Right-click the **Materials Science Field Manual** to open a pannable, zoomable orthogonal dependency tree (hover any item to light up its full upstream and downstream paths). In dev, JEI, Jade, and Oracle Index (`H` key) are preloaded.
 
 ## Run locally
 
-Use JDK 25 and the checked-in Gradle wrapper.
+Requires **JDK 25**.
 
 ```sh
 ./gradlew build
 ./gradlew runClient
 ```
 
-The mod JAR is in `build/libs`. In the dev client, create a Creative world with commands enabled and use `/give @s impmat:assay_block` or open the Imperfect Materials tab.
+The built mod JAR is written to `build/libs/` and has zero required runtime dependencies.
 
-## Run a lab scenario
+## Verification & Lab
 
-```sh
-./gradlew labRun
-./gradlew labRun -Pscenario=bloomery_malachite
-```
-
-Scenarios live in `lab/scenarios/`. Use [assay_and_chest.json](lab/scenarios/assay_and_chest.json) as a starting point for block placement, survival interactions, and recorded-effect assertions. The [bloomery scenario](lab/scenarios/bloomery_malachite.json) shows a timed wait and an in-progress save/reload comparison.
-
-Every scenario checks item counts and whether observed block entities preserve their saved data. Declare expected item consumption and production in `transforms`; for machines with custom saved item slots, name those slots in `item_fields`.
-
-Each run writes `summary.md` and a [v2 timeline](lab/schema/timeline-v2.schema.json) to `build/lab/runs/<scenario>/`. If a scenario has a checked-in summary under `lab/references/`, the run compares against it. Use `-Plab.update=true` to write a reference after reviewing an intentional behavior change.
-
-See the [persistent lab engine guide](docs/lab/engine.md) for running scenarios on a warm server and controlling it through the CLI or MCP.
-
-## Find rich ore pockets
-
-Copper, iron, and gold ore appear with a broad mineral vein in rich pockets. This also applies to their deepslate forms. Mine copper to get mineral samples alongside the usual raw copper. Rich copper gives two samples instead of one. Rich iron and gold each give one extra raw metal.
-
-Zinc and tin generate in newly explored Overworld chunks. Zinc generates between Y 0 and 48, and tin between Y 24 and 96, where the rock can host ore. Use a stone pickaxe or better. Smelt or blast the raw metal. JEI shows the provisional brass and bronze recipes, which use copper plus zinc or tin, respectively.
-
-## Run the copper machines
-
-The machines are in the Imperfect Materials creative tab and have shaped crafting recipes. JEI is installed in the Gradle dev client. Search by machine name, press **R** to see how to craft it, and open the information tab for the processing steps.
-
-- **Bloomery** — place it with a free block above the base. Load malachite, native copper, chalcopyrite, or roasted copper dust, then add charcoal. Right-click the bloom at the hearth when the smoke stops. Sneak-right-click the base with an empty hand while firing to work the bellows.
-- **Trip Hammer** — place it with a free block behind the crank. Light a campfire beside or below the anvil and right-click the anvil with a copper bloom. Once the bloom glows, right-click the copper crank four times, then take the ingot from the anvil. The bloom stays hot while the fire supplies heat. Cold strikes can crack it and lower the finished ingot’s grade.
-- **Roasting Oven** — an optional step for chalcopyrite. Add chalcopyrite and coal or charcoal, then collect the dust from the tray. Direct firing in the bloomery reduces purity by 15 percentage points in the game.
-
-Right-click a furnace to check progress. Sneak-right-click with an empty hand to unload a charge before firing or retrieve a bloom from the anvil. Blooms carry their measured purity. Letter grades describe the finished ingot.
-
-To see chemical names and formulas on raw minerals, enable **Show mineral compounds** in the Imperfect Materials config screen.
-
-## Inspect assets in the real client
-
-[MC Mods Dev Bridge](https://github.com/7starsseeker/MCModsDevBridge) provides the loopback probe used here. Its standalone NeoForge probe can run on macOS through ModDevGradle. The upstream PowerShell orchestrator targets Windows. [devbridge](https://github.com/Flatts3000/devbridge) has a similar screenshot and command workflow and targets Minecraft 26.1.2 at the time of this port. [Screenplay](https://adam-k-ali.github.io/DWM/) is prior art for scripted client scenarios and CI screenshots.
-
-Build the optional probe in a separate checkout with JDK 25. This is the revision tested with this project.
+The project includes a pure simulation test suite, an asset linter (`:lab-assets:check`), a dedicated-server bytecode check (`labClientRefs`), a GameTest scenario runner (`labRun`), a randomized fuzzer (`labFuzzQuick`), and a dedicated server smoke test (`labServerSmoke`).
 
 ```sh
-git clone https://github.com/7starsseeker/MCModsDevBridge.git
-git -C MCModsDevBridge checkout 565cc1f65d78af2c7842aac0769df3ce01f31366
-(cd MCModsDevBridge/lab/neoforge && bash ./gradlew -Pneo_version=26.3.0.103 build)
+./gradlew build labRun labFuzzQuick labClientRefs labServerSmoke
+./gradlew labRun -Pscenario=alloy_crucible_metallurgy
 ```
 
-Copy `MCModsDevBridge/lab/neoforge/build/libs/mcdev_probe-1.0.3.jar` into this project's `run/asset-client/mods/`, then run `./gradlew runAssetClient`. The probe is only loaded from that run directory and is outside the mod's Gradle dependencies. Disable pause on focus loss with **F3+P** once in a world, or set `pauseOnLostFocus:false` in `run/asset-client/options.txt` while the client is closed. Enable **Show Subtitles** to see when the test sound plays. Set `tutorialStep:none` in that same options file to clear the movement tutorial from screenshots.
-
-In another terminal, use Python 3.10 or newer. The stage command opens a dedicated Creative flat world from the title screen, sets up the assay block between vanilla copper references and loads the five grades into the hotbar.
-
-```sh
-python3 tools/asset_client.py stage
-python3 tools/asset_client.py action move '{"mode":"walk","look":{"yaw":0,"pitch":17},"durationMs":350}'
-python3 tools/asset_client.py command 'tp @s 0.5 81 -2.8 0 17'
-python3 tools/asset_client.py shot assay.png
-```
-
-Use walking for approach and collision checks. Use `tp` with yaw and pitch to reproduce a camera angle, and use screenshots from several angles for model and texture checks. The probe also supports inventory inspection and block interactions. It defaults to port 39837 for this project. For another port, pass `-PassetPort=PORT` to Gradle and `--port PORT` before the Python subcommand. Both commands read the optional `IMPMAT_PROBE_TOKEN` environment variable.
-
-## Make and iterate on assets
-
-- **Pixel textures** live in `src/main/resources/assets/impmat/textures`. The assay block uses 16×16 PNGs drawn programmatically. I can change the palette and individual pixels and compare the result next to vanilla copper. Use nearest-neighbor scaling for enlarged previews.
-- **Block geometry** lives in `models/block/assay_block.json` under the same asset directory. Four cuboids define the base, body, rim, and inset. I can edit their coordinates and per-face UVs directly, or open the JSON in [Blockbench's Java Block/Item format](https://blockbench.net/wiki/blockbench/formats/) for visual editing. Reassign the PNGs in Blockbench if texture paths do not resolve on import. Java code in `AssayBlock` supplies the matching outline and collision shape. Update both when changing the silhouette. At vanilla 16×16 density, map one texture pixel per model unit on each axis. A 14×3 face uses a 14×3 UV rectangle. Paint thin faces as strips and check new models with a square grid texture, then inspect a close, straight-on view in Minecraft beside a vanilla block.
-- **Sounds** are positional mono Ogg Vorbis files under `sounds/`. The assay tap was synthesized from decaying sine waves and a short noise transient, then encoded with FFmpeg. The sound event is linked in `sounds.json`. Compare it in game from nearby and farther away, and use subtitles to confirm the event fired. [NeoForge sound docs](https://docs.neoforged.net/docs/resources/client/sounds/)
-- **Reloading** for packaged resource edits starts with `./gradlew processResources` and **F3+T** in the dev client. A resource pack in the dev run's `resourcepacks` directory can also override assets for quick visual comparisons. Restart the client after Java changes such as new registrations, collision shapes, or sound triggers. [Minecraft debug shortcuts](https://help.minecraft.net/hc/en-us/articles/360059148111-Hotkeys-in-Minecraft-Java-Edition)
+- Scenarios live in `lab/scenarios/` and automatically run with six vanilla probes (`break`, `chunk_reload`, `explosion`, `hopper_in`, `hopper_out`, `piston`).
+- See [docs/ages-roadmap.md](docs/ages-roadmap.md) for the progression plan and [docs/lab/engine.md](docs/lab/engine.md) for the Lab harness.
