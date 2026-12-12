@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bucket",
+    "impmat:raw_bitumen",
+    "impmat:raw_bitumen",
+    "impmat:raw_bitumen"
+  ],
+  "result": {
+    "id": "impmat:crude_oil_bucket"
+  }
+}

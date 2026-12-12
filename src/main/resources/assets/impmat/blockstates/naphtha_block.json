@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "impmat:block/naphtha_block"
+    }
+  }
+}

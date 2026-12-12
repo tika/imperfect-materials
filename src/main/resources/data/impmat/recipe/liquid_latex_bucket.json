@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:water_bucket",
+    "impmat:raw_latex",
+    "impmat:raw_latex",
+    "impmat:raw_latex"
+  ],
+  "result": {
+    "id": "impmat:liquid_latex_bucket"
+  }
+}

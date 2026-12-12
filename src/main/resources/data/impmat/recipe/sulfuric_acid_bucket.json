@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:water_bucket",
+    "impmat:sulfuric_acid",
+    "impmat:sulfuric_acid"
+  ],
+  "result": {
+    "id": "impmat:sulfuric_acid_bucket"
+  }
+}

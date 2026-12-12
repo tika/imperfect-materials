@@ -40,6 +40,7 @@ import me.swpie.impat.foundation.block.WaterwheelBlock;
 import me.swpie.impat.foundation.block.WaterwheelEntity;
 import me.swpie.impat.foundation.block.WorkshopLampBlock;
 import me.swpie.impat.foundation.block.WorkshopLampEntity;
+import me.swpie.impat.foundation.fluid.ModFluids;
 import me.swpie.impat.foundation.item.FieldManualItem;
 import me.swpie.impat.foundation.item.GradeStacks;
 import me.swpie.impat.foundation.item.GradedItem;
@@ -544,6 +545,11 @@ public class ImperfectMaterials {
                 output.accept(SO2_BOTTLE.get());
                 output.accept(HYDROGEN_BOTTLE.get());
                 output.accept(SULFURIC_ACID.get());
+                // Liquids & buckets
+                output.accept(ModFluids.CRUDE_OIL_BUCKET.get());
+                output.accept(ModFluids.NAPHTHA_BUCKET.get());
+                output.accept(ModFluids.SULFURIC_ACID_BUCKET.get());
+                output.accept(ModFluids.LIQUID_LATEX_BUCKET.get());
                 // All quality variants (Crude -> Electrolytic) for each metal & alloy
                 for (GradedItem ingot : new GradedItem[]{
                         COPPER_INGOT.get(), TIN_INGOT.get(), ZINC_INGOT.get(),
@@ -574,6 +580,7 @@ public class ImperfectMaterials {
         CREATIVE_MODE_TABS.register(modEventBus);
 
         ModDataComponents.register(modEventBus);
+        ModFluids.register(modEventBus);
 
         // Register ourselves for server and other game events we are interested in.
         // Note that this is necessary if and only if we want *this* class (ImperfectMaterials) to respond directly to events.

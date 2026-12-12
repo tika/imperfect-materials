@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "impmat:crude_oil_bucket",
+  "result": {
+    "id": "impmat:naphtha_bucket"
+  },
+  "experience": 0.6,
+  "cookingtime": 200
+}

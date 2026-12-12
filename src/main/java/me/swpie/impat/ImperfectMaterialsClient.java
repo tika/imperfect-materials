@@ -4,11 +4,15 @@ import me.swpie.impat.client.FieldManualScreen;
 import me.swpie.impat.client.MaterialTooltipRenderer;
 import me.swpie.impat.client.WaterwheelRenderer;
 import me.swpie.impat.client.WorkshopGuideRenderer;
+import me.swpie.impat.foundation.fluid.ModFluids;
 import me.swpie.impat.foundation.item.FieldManualItem;
 import me.swpie.impat.foundation.item.GradeStacks;
 import me.swpie.impat.foundation.material.MaterialProfiles;
 import me.swpie.impat.foundation.utils.MaterialGrade;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
@@ -17,6 +21,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
+import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -71,6 +76,20 @@ public class ImperfectMaterialsClient {
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ImperfectMaterials.WATERWHEEL_ENTITY.get(), WaterwheelRenderer::new);
+    }
+
+    @SubscribeEvent
+    static void registerFluidModels(RegisterFluidModelsEvent event) {
+        Material still = new Material(Identifier.withDefaultNamespace("block/water_still"), true);
+        Material flow = new Material(Identifier.withDefaultNamespace("block/water_flow"), true);
+        event.register(new FluidModel.Unbaked(still, flow, null, state -> 0xFF1F1D24),
+                ModFluids.CRUDE_OIL, ModFluids.CRUDE_OIL_FLOWING);
+        event.register(new FluidModel.Unbaked(still, flow, null, state -> 0xFFE6C85A),
+                ModFluids.NAPHTHA, ModFluids.NAPHTHA_FLOWING);
+        event.register(new FluidModel.Unbaked(still, flow, null, state -> 0xFFE0B832),
+                ModFluids.SULFURIC_ACID_FLUID, ModFluids.SULFURIC_ACID_FLOWING);
+        event.register(new FluidModel.Unbaked(still, flow, null, state -> 0xFFF0E9D8),
+                ModFluids.LIQUID_LATEX, ModFluids.LIQUID_LATEX_FLOWING);
     }
 
     @SubscribeEvent
