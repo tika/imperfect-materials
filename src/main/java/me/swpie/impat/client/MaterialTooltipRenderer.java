@@ -83,8 +83,9 @@ public final class MaterialTooltipRenderer implements ClientTooltipComponent {
                 graphics.fill(px, cy + 1, px + pw, cy + PILL_H - 1, border);
                 graphics.fill(px + 1, cy + 1, px + pw - 1, cy + PILL_H - 1, trait.bgColor());
 
-                // 7x7 pixel-art trait icon
+                // 7x7 pixel-art trait icon + trait label drawn on top of the pill background
                 drawMask(graphics, trait.iconMask(), px + 3, cy + 2, trait.accentColor());
+                graphics.text(font, trait.label(), px + 3 + ICON_SIZE + 3, cy + 2, trait.accentColor(), false);
                 px += pw + PILL_GAP;
             }
         }
@@ -105,16 +106,6 @@ public final class MaterialTooltipRenderer implements ClientTooltipComponent {
             if (data.formula() != null) {
                 if (data.grade() != null) tx += 6;
                 graphics.text(font, data.formula(), tx, cy + 1, 0xFF9BA4B0, false);
-            }
-            cy += 12;
-        }
-
-        if (!data.traits().isEmpty()) {
-            int px = x;
-            for (MaterialTrait trait : data.traits()) {
-                int pw = pillWidth(font, trait);
-                graphics.text(font, trait.label(), px + 3 + ICON_SIZE + 3, cy + 2, trait.accentColor(), false);
-                px += pw + PILL_GAP;
             }
         }
     }
