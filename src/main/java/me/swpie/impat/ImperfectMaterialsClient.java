@@ -49,6 +49,9 @@ public class ImperfectMaterialsClient {
         event.register(ImperfectMaterials.ZINC_INGOT.get(), gradeBadge);
         event.register(ImperfectMaterials.BRONZE_INGOT.get(), gradeBadge);
         event.register(ImperfectMaterials.BRASS_INGOT.get(), gradeBadge);
+        event.register(net.minecraft.world.item.Items.IRON_INGOT, gradeBadge);
+        event.register(net.minecraft.world.item.Items.COPPER_INGOT, gradeBadge);
+        event.register(net.minecraft.world.item.Items.GOLD_INGOT, gradeBadge);
     }
 
     @SubscribeEvent

@@ -19,7 +19,7 @@ public class ClientEvents {
     public static void onTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
 
-        if (stack.getItem() instanceof GradedItem) {
+        if (GradeStacks.isGradable(stack)) {
             MaterialGrade grade = GradeStacks.getGrade(stack);
             event.getToolTip().add(Component.translatable("tooltip.impmat.grade", grade.displayName()));
         }
