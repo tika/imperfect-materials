@@ -14,3 +14,6 @@
 me.swpie.impat.integration.ImperfectMaterialsJei  # Only discovered and instantiated by JEI's @JeiPlugin scan, which JEI runs on the client only; never loaded by the mod itself.
 me.swpie.impat.client.WaterwheelRenderer  # BlockEntityRenderer registered only from client-only ImperfectMaterialsClient.
 me.swpie.impat.client.WaterwheelRenderer$State  # Render state nested in client-only WaterwheelRenderer.
+me.swpie.impat.client.WorkshopGuideRenderer  # Client-only world guide outline renderer registered from ImperfectMaterialsClient.
+me.swpie.impat.client.WorkshopGuideRenderer$GuideBox  # Record nested in client-only WorkshopGuideRenderer.
+me.swpie.impat.client.WorkshopGuideRenderer$DottedGuideOutline  # CustomBlockOutlineRenderer nested in client-only WorkshopGuideRenderer.

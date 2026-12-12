@@ -1,6 +1,48 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "impmat:item/zinc_ingot"
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "impmat:grade",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "impmat:item/zinc_ingot_b"
+    },
+    "cases": [
+      {
+        "when": "s",
+        "model": {
+          "type": "minecraft:model",
+          "model": "impmat:item/zinc_ingot_s"
+        }
+      },
+      {
+        "when": "a",
+        "model": {
+          "type": "minecraft:model",
+          "model": "impmat:item/zinc_ingot_a"
+        }
+      },
+      {
+        "when": "b",
+        "model": {
+          "type": "minecraft:model",
+          "model": "impmat:item/zinc_ingot_b"
+        }
+      },
+      {
+        "when": "c",
+        "model": {
+          "type": "minecraft:model",
+          "model": "impmat:item/zinc_ingot_c"
+        }
+      },
+      {
+        "when": "d",
+        "model": {
+          "type": "minecraft:model",
+          "model": "impmat:item/zinc_ingot_d"
+        }
+      }
+    ]
   }
 }

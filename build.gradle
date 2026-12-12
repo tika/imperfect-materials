@@ -25,6 +25,12 @@ repositories {
             includeGroup 'net.mezzdev.config'
         }
     }
+    maven {
+        url = uri('https://cursemaven.com')
+        content {
+            includeGroup 'curse.maven'
+        }
+    }
 }
 
 base {
@@ -122,6 +128,8 @@ configurations {
 dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    // Jade 26.3.5 (NeoForge 26.3, published Oct 2 2026) for dev crosshair inspection
+    localRuntime "curse.maven:jade-324717:9042207"
 
     // Example mod dependency using a mod jar from ./libs with a flat dir repository
     // This maps to ./libs/coolmod-${mc_version}-${coolmod_version}.jar
