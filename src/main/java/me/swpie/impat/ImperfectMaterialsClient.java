@@ -37,7 +37,7 @@ public class ImperfectMaterialsClient {
             graphics.pose().pushMatrix();
             graphics.pose().translate(x, y + 10);
             graphics.pose().scale(0.625F, 0.625F);
-            graphics.text(font, GradeStacks.getGrade(stack).name(), 0, 0, 0xFFFFFFFF);
+            graphics.text(font, GradeStacks.getGrade(stack).badge(), 0, 0, 0xFFFFFFFF);
             graphics.pose().popMatrix();
             return false;
         };

@@ -52,7 +52,7 @@ public final class CopperCableEntity extends BlockEntity {
         MaterialGrade oldGrade = grade();
         if (newGrade == oldGrade && !sim.isBurnedOut()) {
             player.sendOverlayMessage(Component.translatable(
-                    "machine.impmat.copper_cable.status", oldGrade.name(), sim.lastLoad(), sim.rating()));
+                    "machine.impmat.copper_cable.status", oldGrade.displayName(), sim.lastLoad(), sim.rating()));
             return;
         }
         held.consume(1, player);
@@ -67,7 +67,7 @@ public final class CopperCableEntity extends BlockEntity {
         syncState(server, worldPosition, state);
         server.playSound(null, worldPosition, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.75F, 1.1F);
         player.sendOverlayMessage(Component.translatable(
-                "machine.impmat.copper_cable.upgraded", newGrade.name(), sim.rating()));
+                "machine.impmat.copper_cable.upgraded", newGrade.displayName(), sim.rating()));
     }
 
     void interact(ServerPlayer player, BlockState state) {
@@ -81,7 +81,7 @@ public final class CopperCableEntity extends BlockEntity {
             return;
         }
         player.sendOverlayMessage(Component.translatable(
-                "machine.impmat.copper_cable.status", grade().name(), sim.lastLoad(), sim.rating()));
+                "machine.impmat.copper_cable.status", grade().displayName(), sim.lastLoad(), sim.rating()));
     }
 
     void tick(ServerLevel level, BlockPos pos, BlockState state) {
