@@ -2,9 +2,11 @@ package me.swpie.impat.registry;
 
 import me.swpie.impat.Config;
 import me.swpie.impat.ImperfectMaterials;
+import me.swpie.impat.foundation.ModDataComponents;
 import me.swpie.impat.foundation.item.GradeStacks;
-import me.swpie.impat.foundation.item.GradedItem;
 import me.swpie.impat.foundation.utils.MaterialGrade;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -20,8 +22,14 @@ public class ClientEvents {
         ItemStack stack = event.getItemStack();
 
         if (GradeStacks.isGradable(stack)) {
-            MaterialGrade grade = GradeStacks.getGrade(stack);
-            event.getToolTip().add(Component.translatable("tooltip.impmat.grade", grade.displayName()));
+            boolean hasExplicitGrade = stack.has(ModDataComponents.GRADE.get());
+            if (!hasExplicitGrade && isJeiScreenOpen()) {
+                event.getToolTip().add(Component.translatable("tooltip.impmat.grade_or_higher",
+                        MaterialGrade.D.displayName()).withStyle(ChatFormatting.YELLOW));
+            } else {
+                MaterialGrade grade = GradeStacks.getGrade(stack);
+                event.getToolTip().add(Component.translatable("tooltip.impmat.grade", grade.displayName()));
+            }
         }
         if (Config.TECHNICAL_TOOLTIPS.get()) {
             if (stack.is(ImperfectMaterials.RAW_MALACHITE.get())) {
@@ -40,5 +48,10 @@ public class ClientEvents {
                 event.getToolTip().add(Component.translatable("tooltip.impmat.bronze"));
             }
         }
+    }
+
+    private static boolean isJeiScreenOpen() {
+        var screen = Minecraft.getInstance().gui.screen();
+        return screen != null && screen.getClass().getName().startsWith("mezz.jei.");
     }
 }

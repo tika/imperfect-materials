@@ -10,6 +10,7 @@
   "item.impmat.roasted_copper_dust": "Roasted Copper Dust",
   "item.impmat.copper_bloom": "Copper Bloom",
   "tooltip.impmat.grade": "Quality: %s",
+  "tooltip.impmat.grade_or_higher": "Quality: %s or higher",
   "grade.impmat.crude": "Crude",
   "grade.impmat.impure": "Impure",
   "grade.impmat.standard": "Standard",
