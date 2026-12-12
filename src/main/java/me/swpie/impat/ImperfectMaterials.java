@@ -210,7 +210,7 @@ public class ImperfectMaterials {
 
     public static final DeferredBlock<SulfurVentBlock> SULFUR_VENT = BLOCKS.registerBlock(
             "sulfur_vent", SulfurVentBlock::new, properties -> properties.mapColor(MapColor.COLOR_YELLOW)
-                    .strength(2.5F, 1200.0F).sound(SoundType.BASALT).requiresCorrectToolForDrops());
+                    .strength(2.5F, 1200.0F).sound(SoundType.BASALT).noOcclusion().requiresCorrectToolForDrops());
     public static final DeferredItem<BlockItem> SULFUR_VENT_ITEM = ITEMS.registerSimpleBlockItem(SULFUR_VENT);
 
     public static final DeferredItem<Item> RAW_BITUMEN = ITEMS.registerSimpleItem("raw_bitumen");

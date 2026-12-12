@@ -2,10 +2,27 @@
   "type": "minecraft:block_pile",
   "config": {
     "state_provider": {
-      "type": "minecraft:simple_state_provider",
-      "state": {
-        "Name": "impmat:oil_shale"
-      }
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 4,
+          "data": {
+            "Name": "minecraft:mud"
+          }
+        },
+        {
+          "weight": 2,
+          "data": {
+            "Name": "minecraft:blackstone"
+          }
+        },
+        {
+          "weight": 4,
+          "data": {
+            "Name": "impmat:oil_shale"
+          }
+        }
+      ]
     }
   }
 }
