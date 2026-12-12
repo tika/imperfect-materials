@@ -46,7 +46,8 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TintedParticleLeavesBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.grower.TreeGrower;
-import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import java.util.Optional;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
@@ -112,35 +113,35 @@ public class ImperfectMaterials {
 
     public static final DeferredBlock<TripHammerBlock> TRIP_HAMMER = BLOCKS.registerBlock(
             "trip_hammer", TripHammerBlock::new, properties -> properties.mapColor(MapColor.METAL)
-                    .strength(3.5F).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.IMMOVEABLE));
+                    .strength(3.5F).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.BLOCK));
     public static final DeferredItem<BlockItem> TRIP_HAMMER_ITEM = ITEMS.registerSimpleBlockItem(TRIP_HAMMER);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TripHammerEntity>> TRIP_HAMMER_ENTITY =
             BLOCK_ENTITIES.register("trip_hammer", () -> new BlockEntityType<>(TripHammerEntity::new, TRIP_HAMMER.get()));
 
     public static final DeferredBlock<WaterwheelBlock> WATERWHEEL = BLOCKS.registerBlock(
             "waterwheel", WaterwheelBlock::new, properties -> properties.mapColor(MapColor.WOOD)
-                    .strength(2.5F).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.IMMOVEABLE));
+                    .strength(2.5F).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.BLOCK));
     public static final DeferredItem<BlockItem> WATERWHEEL_ITEM = ITEMS.registerSimpleBlockItem(WATERWHEEL);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WaterwheelEntity>> WATERWHEEL_ENTITY =
             BLOCK_ENTITIES.register("waterwheel", () -> new BlockEntityType<>(WaterwheelEntity::new, WATERWHEEL.get()));
 
     public static final DeferredBlock<WaterPumpBlock> WATER_PUMP = BLOCKS.registerBlock(
             "water_pump", WaterPumpBlock::new, properties -> properties.mapColor(MapColor.METAL)
-                    .strength(3.0F).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.IMMOVEABLE));
+                    .strength(3.0F).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.BLOCK));
     public static final DeferredItem<BlockItem> WATER_PUMP_ITEM = ITEMS.registerSimpleBlockItem(WATER_PUMP);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WaterPumpEntity>> WATER_PUMP_ENTITY =
             BLOCK_ENTITIES.register("water_pump", () -> new BlockEntityType<>(WaterPumpEntity::new, WATER_PUMP.get()));
 
     public static final DeferredBlock<DynamoBlock> DYNAMO = BLOCKS.registerBlock(
             "dynamo", DynamoBlock::new, properties -> properties.mapColor(MapColor.METAL)
-                    .strength(3.0F).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.IMMOVEABLE));
+                    .strength(3.0F).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.BLOCK));
     public static final DeferredItem<BlockItem> DYNAMO_ITEM = ITEMS.registerSimpleBlockItem(DYNAMO);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DynamoEntity>> DYNAMO_ENTITY =
             BLOCK_ENTITIES.register("dynamo", () -> new BlockEntityType<>(DynamoEntity::new, DYNAMO.get()));
 
     public static final DeferredBlock<CopperCableBlock> COPPER_CABLE = BLOCKS.registerBlock(
             "copper_cable", CopperCableBlock::new, properties -> properties.mapColor(MapColor.COLOR_BLACK)
-                    .strength(1.0F).noOcclusion().pushReaction(PushReaction.IMMOVEABLE)
+                    .strength(1.0F).noOcclusion().pushReaction(PushReaction.BLOCK)
                     .lightLevel(state -> state.getValue(CopperCableBlock.HEAT) == 2 ? 7 : 0));
     public static final DeferredItem<BlockItem> COPPER_CABLE_ITEM = ITEMS.registerSimpleBlockItem(COPPER_CABLE);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CopperCableEntity>> COPPER_CABLE_ENTITY =
@@ -148,20 +149,19 @@ public class ImperfectMaterials {
 
     public static final DeferredBlock<WorkshopLampBlock> WORKSHOP_LAMP = BLOCKS.registerBlock(
             "workshop_lamp", WorkshopLampBlock::new, properties -> properties.mapColor(MapColor.METAL)
-                    .strength(2.0F).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.IMMOVEABLE)
+                    .strength(2.0F).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.BLOCK)
                     .lightLevel(state -> state.getValue(WorkshopLampBlock.LIT) ? 15 : 0));
     public static final DeferredItem<BlockItem> WORKSHOP_LAMP_ITEM = ITEMS.registerSimpleBlockItem(WORKSHOP_LAMP);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WorkshopLampEntity>> WORKSHOP_LAMP_ENTITY =
             BLOCK_ENTITIES.register("workshop_lamp", () -> new BlockEntityType<>(WorkshopLampEntity::new, WORKSHOP_LAMP.get()));
 
-    public static final ResourceKey<Feature> RUBBER_TREE_FEATURE = ResourceKey.create(
-            Registries.FEATURE, Identifier.fromNamespaceAndPath(MODID, "rubber_tree"));
+    public static final ResourceKey<ConfiguredFeature<?, ?>> RUBBER_TREE_FEATURE = ResourceKey.create(
+            Registries.CONFIGURED_FEATURE, Identifier.fromNamespaceAndPath(MODID, "rubber_tree"));
     public static final TreeGrower RUBBER_TREE_GROWER = new TreeGrower(
             "impmat:rubber",
-            WeightedList.of(RUBBER_TREE_FEATURE),
-            WeightedList.of(),
-            WeightedList.of(),
-            RUBBER_TREE_FEATURE);
+            Optional.empty(),
+            Optional.of(RUBBER_TREE_FEATURE),
+            Optional.empty());
 
     public static final DeferredBlock<RubberLogBlock> RUBBER_LOG = BLOCKS.registerBlock(
             "rubber_log", RubberLogBlock::new, properties -> properties.mapColor(MapColor.SAND)
@@ -170,7 +170,7 @@ public class ImperfectMaterials {
 
     public static final DeferredBlock<TappedRubberLogBlock> TAPPED_RUBBER_LOG = BLOCKS.registerBlock(
             "tapped_rubber_log", TappedRubberLogBlock::new, properties -> properties.mapColor(MapColor.SAND)
-                    .strength(2.0F).sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.IMMOVEABLE));
+                    .strength(2.0F).sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.BLOCK));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TappedRubberLogEntity>> TAPPED_RUBBER_LOG_ENTITY =
             BLOCK_ENTITIES.register("tapped_rubber_log", () -> new BlockEntityType<>(TappedRubberLogEntity::new, TAPPED_RUBBER_LOG.get()));
 
@@ -178,13 +178,13 @@ public class ImperfectMaterials {
             "rubber_leaves", properties -> new TintedParticleLeavesBlock(0.01F, properties),
             properties -> properties.mapColor(MapColor.PLANT).strength(0.2F).randomTicks()
                     .sound(SoundType.GRASS).noOcclusion().isValidSpawn(Blocks::ocelotOrParrot)
-                    .ignitedByLava().pushReaction(PushReaction.POPPED));
+                    .ignitedByLava().pushReaction(PushReaction.DESTROY));
     public static final DeferredItem<BlockItem> RUBBER_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(RUBBER_LEAVES);
 
     public static final DeferredBlock<SaplingBlock> RUBBER_SAPLING = BLOCKS.registerBlock(
             "rubber_sapling", properties -> new SaplingBlock(RUBBER_TREE_GROWER, properties),
             properties -> properties.mapColor(MapColor.PLANT).noCollision().randomTicks()
-                    .instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.POPPED));
+                    .instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY));
     public static final DeferredItem<BlockItem> RUBBER_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(RUBBER_SAPLING);
 
     public static final DeferredItem<Item> LATEX_TAP = ITEMS.registerSimpleItem("latex_tap");
@@ -201,7 +201,7 @@ public class ImperfectMaterials {
     private static DeferredBlock<CopperFurnaceBlock> registerCopperFurnace(String name) {
         return BLOCKS.registerBlock(name, CopperFurnaceBlock::new,
                 properties -> properties.mapColor(MapColor.TERRACOTTA_ORANGE)
-                        .strength(3.5F).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.IMMOVEABLE)
+                        .strength(3.5F).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.BLOCK)
                         .lightLevel(state -> state.getValue(CopperFurnaceBlock.LIT) ? 13 : 0));
     }
 
@@ -337,7 +337,7 @@ public class ImperfectMaterials {
         modEventBus.addListener(this::registerCapabilities);
 
         // Register our mod's ModConfigSpec so that FML can create and load the config file for us
-        modContainer.registerConfig(ModConfig.Type.LOCAL, Config.SPEC);
+        modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {

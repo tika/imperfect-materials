@@ -1,5 +1,6 @@
 package me.swpie.impat.foundation.block;
 
+import com.mojang.serialization.MapCodec;
 import me.swpie.impat.ImperfectMaterials;
 import me.swpie.impat.sim.LatexTapCycle;
 import net.minecraft.core.BlockPos;
@@ -26,6 +27,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 public final class TappedRubberLogBlock extends BaseEntityBlock {
+    public static final MapCodec<TappedRubberLogBlock> CODEC = simpleCodec(TappedRubberLogBlock::new);
+    @Override protected MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final IntegerProperty FILL = IntegerProperty.create("fill", 0, LatexTapCycle.MAX_FILL);
 

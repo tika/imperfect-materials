@@ -1,11 +1,11 @@
 package me.swpie.impat.lab.fuzz.planted;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -54,6 +54,8 @@ public final class DupeBox {
     }
 
     static final class BoxBlock extends BaseEntityBlock {
+        static final MapCodec<BoxBlock> CODEC = simpleCodec(BoxBlock::new);
+        @Override protected MapCodec<BoxBlock> codec() { return CODEC; }
         BoxBlock(Properties properties) {
             super(properties);
         }
@@ -69,7 +71,7 @@ public final class DupeBox {
             if (!(level.getBlockEntity(pos) instanceof Entity box)) return InteractionResult.PASS;
             if (player.isShiftKeyDown()) {
                 if (!box.stored.isEmpty()) {
-                    player.getInventory().placeItemBackInInventory(box.stored, Prediction.SERVER_ONLY);
+                    player.getInventory().placeItemBackInInventory(box.stored);
                     box.stored = ItemStack.EMPTY;
                     box.setChanged();
                 }

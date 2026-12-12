@@ -1,5 +1,6 @@
 package me.swpie.impat.foundation.block;
 
+import com.mojang.serialization.MapCodec;
 import me.swpie.impat.ImperfectMaterials;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,6 +32,8 @@ import org.jspecify.annotations.Nullable;
 import java.util.Map;
 
 public final class DynamoBlock extends BaseEntityBlock {
+    public static final MapCodec<DynamoBlock> CODEC = simpleCodec(DynamoBlock::new);
+    @Override protected MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty GENERATING = BooleanProperty.create("generating");
 

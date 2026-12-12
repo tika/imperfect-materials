@@ -30,7 +30,7 @@ public final class PlantedBugs {
         for (Bug bug : Bug.values()) {
             CRATES.put(bug, BLOCKS.registerBlock(bug.id, properties -> new PlantedCrateBlock(properties, bug),
                     properties -> properties.strength(0.5F)
-                            .pushReaction(bug == Bug.FRAGILE ? PushReaction.POPPED : PushReaction.IMMOVEABLE)));
+                            .pushReaction(bug == Bug.FRAGILE ? PushReaction.DESTROY : PushReaction.BLOCK)));
         }
     }
 

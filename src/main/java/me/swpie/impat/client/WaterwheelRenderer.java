@@ -72,9 +72,9 @@ public final class WaterwheelRenderer implements BlockEntityRenderer<WaterwheelE
         poseStack.pushPose();
         poseStack.translate(0.5, 0.5, 0.5);
         if (state.facing.getAxis() == Direction.Axis.Z) {
-            poseStack.rotateDegrees(Axis.ZP, state.angle);
+            poseStack.mulPose(Axis.ZP.rotationDegrees(state.angle));
         } else {
-            poseStack.rotateDegrees(Axis.XP, state.angle);
+            poseStack.mulPose(Axis.XP.rotationDegrees(state.angle));
         }
         poseStack.translate(-0.5, -0.5, -0.5);
         collector.submitBlockModel(poseStack, RenderTypes.cutoutMovingBlock(), parts, NO_TINTS,

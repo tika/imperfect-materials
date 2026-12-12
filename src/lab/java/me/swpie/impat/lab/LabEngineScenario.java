@@ -59,7 +59,7 @@ final class LabEngineScenario {
         var test = server.registryAccess().lookupOrThrow(Registries.TEST_INSTANCE)
                 .get(Identifier.fromNamespaceAndPath("impmat", name))
                 .orElseThrow(() -> new IllegalArgumentException("Unknown Lab scenario: " + name));
-        var level = server.getLevel(test.value().dimension());
+        var level = server.overworld();
         if (level == null) throw new IllegalStateException("Scenario dimension is unavailable");
         var info = new GameTestInfo(test, Rotation.NONE, level, RetryOptions.noRetries());
         var previouslyForced = new LongArraySet(level.getForceLoadedChunks());
@@ -69,8 +69,8 @@ final class LabEngineScenario {
         starting = true;
         try {
             GameTestTicker.SINGLETON.clear();
-            GameTestRunner.Builder.fromInfo(List.of(info), server)
-                    .newStructureSpawner(new StructureGridSpawner(dimension -> arena, 1, false))
+            GameTestRunner.Builder.fromInfo(List.of(info), level)
+                    .newStructureSpawner(new StructureGridSpawner(arena, 1, false))
                     .build()
                     .start();
             // Check the placement succeeded before registering a run that nobody could finish.
@@ -120,7 +120,7 @@ final class LabEngineScenario {
         var result = new JsonObject();
         result.addProperty("name", latest.name());
         result.addProperty("state", !info.isDone() ? "running" : info.hasSucceeded() ? "passed" : "failed");
-        result.addProperty("tick", info.getTick());
+        result.addProperty("tick", info.getLevel().getGameTime());
         result.addProperty("dimension", info.getLevel().dimension().identifier().toString());
         result.add("origin", LabInspection.position(info.getTestOrigin()));
         if (info.getError() != null) result.addProperty("failure", LabEngine.message(info.getError()));

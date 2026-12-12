@@ -1,5 +1,6 @@
 package me.swpie.impat.foundation.block;
 
+import com.mojang.serialization.MapCodec;
 import me.swpie.impat.ImperfectMaterials;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -23,6 +24,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public final class WorkshopLampBlock extends BaseEntityBlock {
+    public static final MapCodec<WorkshopLampBlock> CODEC = simpleCodec(WorkshopLampBlock::new);
+    @Override protected MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
     public static final BooleanProperty LIT = BooleanProperty.create("lit");
     private static final VoxelShape SHAPE = Shapes.or(
             Block.box(3, 0, 3, 13, 3, 13),

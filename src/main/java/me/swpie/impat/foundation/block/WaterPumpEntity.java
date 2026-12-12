@@ -11,7 +11,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -55,7 +54,7 @@ public final class WaterPumpEntity extends BlockEntity {
             sim.setSealed(false);
             setChanged();
             syncState(server, worldPosition, state);
-            player.getInventory().placeItemBackInInventory(removed, false, Prediction.SERVER_ONLY);
+            player.getInventory().placeItemBackInInventory(removed, false);
             server.playSound(null, worldPosition, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 0.8F, 0.95F);
             return;
         }

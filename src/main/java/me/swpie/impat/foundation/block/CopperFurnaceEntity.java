@@ -12,7 +12,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -104,7 +103,7 @@ public final class CopperFurnaceEntity extends BlockEntity {
 
     void inspectOrCollect(ServerPlayer player, BlockState state, boolean atBase) {
         if (furnace.output() != null && atBase) {
-            player.getInventory().placeItemBackInInventory(stackOf(furnace.takeOutput()), false, Prediction.SERVER_ONLY);
+            player.getInventory().placeItemBackInInventory(stackOf(furnace.takeOutput()), false);
             setChanged();
             if (level instanceof ServerLevel server) {
                 server.setBlock(worldPosition, state.setValue(CopperFurnaceBlock.READY, false), Block.UPDATE_CLIENTS);
@@ -119,7 +118,7 @@ public final class CopperFurnaceEntity extends BlockEntity {
             }
         } else if (player.isShiftKeyDown() && !furnace.isFiring() && !charge.isEmpty()) {
             furnace.unload();
-            player.getInventory().placeItemBackInInventory(charge, false, Prediction.SERVER_ONLY);
+            player.getInventory().placeItemBackInInventory(charge, false);
             charge = ItemStack.EMPTY;
             setChanged();
         } else {

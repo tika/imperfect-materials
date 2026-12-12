@@ -48,7 +48,7 @@ public class ClientEvents {
     }
 
     private static boolean isJeiScreenOpen() {
-        var screen = Minecraft.getInstance().gui.screen();
+        var screen = Minecraft.getInstance().screen;
         return screen != null && screen.getClass().getName().startsWith("mezz.jei.");
     }
 }

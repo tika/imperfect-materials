@@ -1,5 +1,6 @@
 package me.swpie.impat.foundation.block;
 
+import com.mojang.serialization.MapCodec;
 import me.swpie.impat.ImperfectMaterials;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,6 +33,8 @@ import org.jspecify.annotations.Nullable;
 import java.util.Map;
 
 public final class WaterwheelBlock extends BaseEntityBlock {
+    public static final MapCodec<WaterwheelBlock> CODEC = simpleCodec(WaterwheelBlock::new);
+    @Override protected MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty SPINNING = BooleanProperty.create("spinning");
 

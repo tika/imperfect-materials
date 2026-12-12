@@ -11,7 +11,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -58,7 +57,7 @@ public final class CopperCableEntity extends BlockEntity {
         held.consume(1, player);
         ItemStack reclaimed = new ItemStack(ImperfectMaterials.COPPER_INGOT.get());
         GradeStacks.setGrade(reclaimed, oldGrade);
-        player.getInventory().placeItemBackInInventory(reclaimed, false, Prediction.SERVER_ONLY);
+        player.getInventory().placeItemBackInInventory(reclaimed, false);
 
         sim.setGradeIndex(newGrade.ordinal());
         pendingFe = 0;

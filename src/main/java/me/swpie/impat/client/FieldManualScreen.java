@@ -140,7 +140,7 @@ public final class FieldManualScreen extends Screen {
     }
 
     public static void open() {
-        Minecraft.getInstance().gui.setScreen(new FieldManualScreen());
+        Minecraft.getInstance().setScreen(new FieldManualScreen());
     }
 
     @Override

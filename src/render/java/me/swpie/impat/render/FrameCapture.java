@@ -75,14 +75,14 @@ public final class FrameCapture {
                 job = JSON.fromJson(Files.readString(Path.of("job.json")), Job.class);
                 configure(mc);
             }
-            if (mc.gui.screen() instanceof DisconnectedScreen disconnected) {
+            if (mc.screen instanceof DisconnectedScreen disconnected) {
                 fail(mc, new IOException(disconnected.getNarrationMessage().getString()));
             } else if (!joined && mc.player != null && mc.level != null) {
                 Files.createFile(Path.of("joined"));
                 joined = true;
             }
             if (joined && !posed && Files.exists(Path.of("posed")) && hasPose(mc)) {
-                mc.gui.hud.getChat().clearMessages(true);
+                mc.gui.getChat().clearMessages(true);
                 posed = true;
             }
         } catch (Exception error) {
@@ -106,7 +106,7 @@ public final class FrameCapture {
         options.chunkSectionFadeInTime().set(0.0);
         options.showSubtitles().set(false);
         options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0);
-        if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+        options.hideGui = true;
     }
 
     private static boolean hasPose(Minecraft mc) {
@@ -122,11 +122,11 @@ public final class FrameCapture {
     static void afterFrame(RenderFrameEvent.Post event) {
         if (!posed || reading || done) return;
         var mc = Minecraft.getInstance();
-        if (!hasPose(mc) || mc.gui.screen() != null || mc.gui.overlay() != null
+        if (!hasPose(mc) || mc.screen != null || mc.getOverlay() != null
                 || !mc.level.tickRateManager().isFrozen() || mc.level.getGameTime() != job.tick()
                 || !chunksLoaded(mc)
                 || mc.level.getLightEngine().hasLightWork()
-                || !mc.levelRenderer.isSectionCompiledAndVisible(BlockPos.containing(job.camera().position()), 0)
+                || !mc.levelRenderer.isSectionCompiledAndVisible(BlockPos.containing(job.camera().position()))
                 || !mc.levelRenderer.hasRenderedAllSections()) {
             settledFrames = 0;
             previousPixels = null;
@@ -134,7 +134,7 @@ public final class FrameCapture {
         }
         if (++settledFrames < SETTLED_FRAMES || System.nanoTime() < nextSample) return;
         reading = true;
-        Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> readback(mc, image));
+        Screenshot.takeScreenshot(mc.getMainRenderTarget(), image -> readback(mc, image));
     }
 
     private static boolean chunksLoaded(Minecraft mc) {

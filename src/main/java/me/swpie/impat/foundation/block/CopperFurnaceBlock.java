@@ -1,5 +1,6 @@
 package me.swpie.impat.foundation.block;
 
+import com.mojang.serialization.MapCodec;
 import me.swpie.impat.ImperfectMaterials;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,6 +33,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.Map;
 
 public final class CopperFurnaceBlock extends PairedMachineBlock {
+    public static final MapCodec<CopperFurnaceBlock> CODEC = simpleCodec(CopperFurnaceBlock::new);
+    @Override protected MapCodec<CopperFurnaceBlock> codec() { return CODEC; }
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     public static final BooleanProperty READY = BooleanProperty.create("ready");
     private static final Map<Direction, VoxelShape> OVEN_SHAPE = Shapes.rotateHorizontal(Shapes.or(

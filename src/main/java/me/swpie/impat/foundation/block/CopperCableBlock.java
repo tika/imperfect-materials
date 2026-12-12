@@ -1,5 +1,6 @@
 package me.swpie.impat.foundation.block;
 
+import com.mojang.serialization.MapCodec;
 import me.swpie.impat.ImperfectMaterials;
 import me.swpie.impat.foundation.item.GradeStacks;
 import net.minecraft.core.BlockPos;
@@ -36,6 +37,8 @@ import org.jspecify.annotations.Nullable;
 import java.util.Map;
 
 public final class CopperCableBlock extends BaseEntityBlock {
+    public static final MapCodec<CopperCableBlock> CODEC = simpleCodec(CopperCableBlock::new);
+    @Override protected MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
     public static final IntegerProperty HEAT = IntegerProperty.create("heat", 0, 3);
     public static final BooleanProperty NORTH = BlockStateProperties.NORTH;
     public static final BooleanProperty SOUTH = BlockStateProperties.SOUTH;

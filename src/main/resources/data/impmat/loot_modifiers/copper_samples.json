@@ -1,3 +1,4 @@
 {
-  "type": "impmat:copper_samples"
+  "type": "impmat:copper_samples",
+  "conditions": []
 }

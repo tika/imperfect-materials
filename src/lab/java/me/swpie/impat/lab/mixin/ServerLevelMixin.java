@@ -22,12 +22,11 @@ abstract class ServerLevelMixin {
     }
 
     // The broadcast overloads funnel here. Record one effect rather than one packet per viewer.
-    @Inject(method = "sendParticles(Lnet/minecraft/core/particles/ParticleOptions;ZZDDDIDDDDDDLnet/minecraft/network/protocol/game/ClientboundLevelParticlesPacket$RandomizationType;)I",
+    @Inject(method = "sendParticles(Lnet/minecraft/core/particles/ParticleOptions;ZZDDDIDDDD)I",
             at = @At("HEAD"))
     private void impmat$recordParticles(ParticleOptions particle, boolean overrideLimiter, boolean alwaysShow,
                                        double x, double y, double z, int count, double xDist, double yDist, double zDist,
-                                       double xSpeed, double ySpeed, double zSpeed,
-                                       ClientboundLevelParticlesPacket.RandomizationType randomization,
+                                       double speed,
                                        CallbackInfoReturnable<Integer> callback) {
         LabEffects.particles((ServerLevel) (Object) this, null, particle, x, y, z, count);
     }

@@ -1,0 +1,26 @@
+---
+title: "Age 3: Electrical Age"
+icon: impmat:dynamo
+related_items:
+  - impmat:dynamo
+  - impmat:copper_cable
+  - impmat:workshop_lamp
+---
+
+# Age 3: The Electrical Age
+
+## Dynamo & Loads
+- Align a **Dynamo** to a spinning **Waterwheel** to generate **120 FE/t** (standard NeoForge Energy, **amber ports**).
+- Connect **Workshop Lamps** (`45 FE/t` each) using **Insulated Copper Cable** (6-way smooth continuous cord).
+
+### Failure Mode — Thermal Burnout
+Cable current capacity depends on copper quality minus `6 FE/t` per block of run length:
+- **Crude:** `50 FE/t`
+- **Impure:** `75 FE/t`
+- **Standard:** `100 FE/t`
+- **Refined:** `140 FE/t`
+- **Electrolytic:** `200 FE/t`
+
+Overloaded cables glow warm -> orange-red -> smoke -> burn out and cut power to the branch.
+- **Splice:** Right-click a burned-out cable with an empty hand.
+- **Upgrade in-place:** Right-click any cable with a higher-quality **Copper Ingot** (the old ingot is returned — zero material loss).

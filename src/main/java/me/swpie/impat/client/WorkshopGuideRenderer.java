@@ -8,7 +8,7 @@ import me.swpie.impat.foundation.block.TripHammerBlock;
 import me.swpie.impat.foundation.block.WaterPumpBlock;
 import me.swpie.impat.foundation.block.WaterwheelBlock;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
@@ -171,20 +171,20 @@ public final class WorkshopGuideRenderer {
     private record CornerBracketOutline(List<GuideBox> boxes, int alpha) implements CustomBlockOutlineRenderer {
         @Override
         public boolean render(
-                BlockOutlineRenderState outlineState, SubmitNodeCollector collector,
-                PoseStack poseStack, LevelRenderState levelState) {
+                BlockOutlineRenderState outlineState, MultiBufferSource.BufferSource bufferSource,
+                PoseStack poseStack, boolean translucentPass, LevelRenderState levelState) {
             Vec3 cam = levelState.cameraRenderState.pos;
-            collector.submitCustomGeometry(poseStack, RenderTypes.linesTranslucent(), (pose, consumer) -> {
-                for (GuideBox box : boxes) {
-                    int r = (box.rgb >> 16) & 0xFF;
-                    int g = (box.rgb >> 8) & 0xFF;
-                    int b = box.rgb & 0xFF;
-                    drawCornerBrackets(pose, consumer,
-                            (float) (box.minX - cam.x), (float) (box.minY - cam.y), (float) (box.minZ - cam.z),
-                            (float) (box.maxX - cam.x), (float) (box.maxY - cam.y), (float) (box.maxZ - cam.z),
-                            r, g, b, alpha);
-                }
-            });
+            VertexConsumer consumer = bufferSource.getBuffer(RenderTypes.linesTranslucent());
+            PoseStack.Pose pose = poseStack.last();
+            for (GuideBox box : boxes) {
+                int r = (box.rgb >> 16) & 0xFF;
+                int g = (box.rgb >> 8) & 0xFF;
+                int b = box.rgb & 0xFF;
+                drawCornerBrackets(pose, consumer,
+                        (float) (box.minX - cam.x), (float) (box.minY - cam.y), (float) (box.minZ - cam.z),
+                        (float) (box.maxX - cam.x), (float) (box.maxY - cam.y), (float) (box.maxZ - cam.z),
+                        r, g, b, alpha);
+            }
             return false;
         }
 

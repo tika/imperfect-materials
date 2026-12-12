@@ -12,7 +12,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -72,7 +71,7 @@ public final class TripHammerEntity extends BlockEntity {
         if (workpiece.isEmpty()) {
             message(player, "load_anvil");
         } else if (hasIngot() || player.isShiftKeyDown()) {
-            player.getInventory().placeItemBackInInventory(workpiece, false, Prediction.SERVER_ONLY);
+            player.getInventory().placeItemBackInInventory(workpiece, false);
             workpiece = ItemStack.EMPTY;
             strikes = quality = heat = cooldown = 0;
             hotStrike = false;

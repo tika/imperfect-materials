@@ -1,5 +1,6 @@
 package me.swpie.impat.foundation.block;
 
+import com.mojang.serialization.MapCodec;
 import me.swpie.impat.ImperfectMaterials;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,6 +28,8 @@ import org.jspecify.annotations.Nullable;
 import java.util.Map;
 
 public final class TripHammerBlock extends PairedMachineBlock {
+    public static final MapCodec<TripHammerBlock> CODEC = simpleCodec(TripHammerBlock::new);
+    @Override protected MapCodec<TripHammerBlock> codec() { return CODEC; }
     public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 5);
 
     private static final VoxelShape FRAME = Shapes.or(

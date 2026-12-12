@@ -20,17 +20,17 @@ public final class OrePocketLoot extends LootModifier {
     public static final MapCodec<OrePocketLoot> CODEC = RecordCodecBuilder.mapCodec(
             instance -> codecStart(instance).apply(instance, OrePocketLoot::new));
 
-    private OrePocketLoot(Optional<Holder<LootItemCondition>> condition, int priority) {
-        super(condition, priority);
+    private OrePocketLoot(LootItemCondition[] conditions, int priority) {
+        super(conditions, priority);
     }
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
-        var state = context.getOptional(LootContextParams.BLOCK_STATE);
-        var origin = context.getOptional(LootContextParams.ORIGIN);
+        var state = context.getOptionalParameter(LootContextParams.BLOCK_STATE);
+        var origin = context.getOptionalParameter(LootContextParams.ORIGIN);
         var type = state == null ? null : OreDeposit.typeOf(state);
         if (type == null || origin == null
-                || !(context.getOptional(LootContextParams.THIS_ENTITY) instanceof Player)
+                || !(context.getOptionalParameter(LootContextParams.THIS_ENTITY) instanceof Player)
                 || context.hasParameter(LootContextParams.EXPLOSION_RADIUS)
                 || loot.stream().noneMatch(stack -> stack.is(type.raw()))) {
             return loot;

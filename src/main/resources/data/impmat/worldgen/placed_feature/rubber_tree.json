@@ -21,8 +21,8 @@
       "predicate": {
         "type": "minecraft:would_survive",
         "state": {
-          "id": "impmat:rubber_sapling",
-          "properties": {
+          "Name": "impmat:rubber_sapling",
+          "Properties": {
             "stage": "0"
           }
         }

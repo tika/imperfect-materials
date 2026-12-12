@@ -33,7 +33,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Container;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -253,7 +253,7 @@ public final class ScenarioRunner implements RunContext {
     private List<ItemStack> interact(Scenario.Action action, ServerPlayer user, String name, BlockPos pos,
                                      Set<UUID> destination) {
         Set<UUID> before = new HashSet<>();
-        for (ItemEntity entity : helper.getEntities(EntityTypes.ITEM)) before.add(entity.getUUID());
+        for (ItemEntity entity : helper.getEntities(EntityType.ITEM)) before.add(entity.getUUID());
         recorder.action(action.label(), absolute(pos));
         user.getInventory().setSelectedSlot(action.slot());
         user.setShiftKeyDown(action.type().equals("sneak_use"));
@@ -274,7 +274,7 @@ public final class ScenarioRunner implements RunContext {
             recorder.endAction();
         }
         var spawned = new ArrayList<ItemStack>();
-        for (ItemEntity entity : helper.getEntities(EntityTypes.ITEM)) {
+        for (ItemEntity entity : helper.getEntities(EntityType.ITEM)) {
             if (before.contains(entity.getUUID())) continue;
             destination.add(entity.getUUID());
             if (destination == replayDrops) entity.setNeverPickUp();
@@ -386,12 +386,12 @@ public final class ScenarioRunner implements RunContext {
         if (probe != null && !ProbeRule.keepsScenario(scenario.probe().kind())) {
             return level.getEntitiesOfClass(ItemEntity.class, ProbeRule.area(this)).stream().map(ItemEntity::getItem).toList();
         }
-        return helper.getEntities(EntityTypes.ITEM).stream()
+        return helper.getEntities(EntityType.ITEM).stream()
                 .filter(entity -> !replayDrops.contains(entity.getUUID())).map(ItemEntity::getItem).toList();
     }
 
     private void identifyDrops() {
-        for (ItemEntity entity : helper.getEntities(EntityTypes.ITEM)) {
+        for (ItemEntity entity : helper.getEntities(EntityType.ITEM)) {
             UUID id = entity.getUUID();
             if (primaryDrops.contains(id) || replayDrops.contains(id)) continue;
             if (replays.isEmpty() || nearPrimary(entity)) {

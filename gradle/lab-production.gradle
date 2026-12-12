@@ -32,7 +32,7 @@ neoForge {
 // The value is a log line that appears in latest.log only when the option is true, proving the toggle took effect.
 // technicalTooltips is excluded: it is only read in ItemTooltipEvent, which fires on the client only.
 def labServerToggles = [logDirtBlock: 'DIRT BLOCK >> minecraft:dirt']
-def labConfigFile = 'config/impmat-local.toml'
+def labConfigFile = 'config/impmat-common.toml'
 
 def labClientRefs = tasks.register('labClientRefs', JavaExec) {
     group = 'verification'

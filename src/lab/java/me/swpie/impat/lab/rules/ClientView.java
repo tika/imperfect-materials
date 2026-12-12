@@ -22,7 +22,7 @@ import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
@@ -124,7 +124,7 @@ public final class ClientView implements AutoCloseable {
                 if (blockEntities.containsKey(pos) && !data.getTag().isEmpty()) blockEntities.put(pos, data.getTag().copy());
             }
             case ClientboundAddEntityPacket add -> {
-                if (add.getType() == EntityTypes.ITEM) items.put(add.getId(), ItemStack.EMPTY);
+                if (add.getType() == EntityType.ITEM) items.put(add.getId(), ItemStack.EMPTY);
             }
             case ClientboundSetEntityDataPacket data -> {
                 if (!items.containsKey(data.id())) break;
@@ -132,7 +132,7 @@ public final class ClientView implements AutoCloseable {
                     if (value.value() instanceof ItemStack stack) items.put(data.id(), stack.copy());
                 }
             }
-            case ClientboundRemoveEntitiesPacket remove -> remove.entityIds().forEach(items::remove);
+            case ClientboundRemoveEntitiesPacket remove -> remove.getEntityIds().forEach(items::remove);
             case ClientboundOpenScreenPacket open -> openMenu = open.getType().create(open.getContainerId(), player.getInventory());
             case ClientboundContainerClosePacket close -> {
                 if (openMenu != null && close.getContainerId() == openMenu.containerId) openMenu = null;
@@ -166,13 +166,13 @@ public final class ClientView implements AutoCloseable {
     }
 
     private void chunk(ClientboundLevelChunkWithLightPacket packet) {
-        int chunkX = packet.x();
-        int chunkZ = packet.z();
+        int chunkX = packet.getX();
+        int chunkZ = packet.getZ();
         List<BlockPos> inChunk = watched.stream()
                 .filter(pos -> SectionPos.blockToSectionCoord(pos.getX()) == chunkX
                         && SectionPos.blockToSectionCoord(pos.getZ()) == chunkZ).toList();
         if (inChunk.isEmpty()) return;
-        FriendlyByteBuf buffer = packet.chunkData().getReadBuffer();
+        FriendlyByteBuf buffer = packet.getChunkData().getReadBuffer();
         var sections = new LevelChunkSection[level.getSectionsCount()];
         for (int index = 0; index < sections.length; index++) {
             sections[index] = new LevelChunkSection(level.palettedContainerFactory());
@@ -185,7 +185,7 @@ public final class ClientView implements AutoCloseable {
             if (hasBlockEntity(pos, state)) blockEntities.put(pos, new CompoundTag());
             else blockEntities.remove(pos);
         }
-        packet.chunkData().forEachBlockEntityTag(chunkX, chunkZ, (pos, type, tag) -> {
+        packet.getChunkData().getBlockEntitiesTagsConsumer(chunkX, chunkZ).accept((pos, type, tag) -> {
             BlockPos at = pos.immutable();
             if (blockEntities.containsKey(at) && tag != null) blockEntities.put(at, tag.copy());
         });

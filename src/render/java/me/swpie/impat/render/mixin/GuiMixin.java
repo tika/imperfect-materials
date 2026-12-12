@@ -20,7 +20,6 @@ abstract class GuiMixin {
     private void lab$hideUi(DeltaTracker tracker, boolean shouldRenderLevel, boolean resourcesLoaded, CallbackInfo ci) {
         if (FrameCapture.fixedCamera() != null) {
             guiRenderState.reset();
-            guiRenderState.isHudHidden = true;
         }
     }
 }

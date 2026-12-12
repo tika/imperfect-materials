@@ -40,7 +40,7 @@ public class ImperfectMaterialsClient {
     static void registerItemDecorations(RegisterItemDecorationsEvent event) {
         net.neoforged.neoforge.client.IItemDecorator gradeBadge = (graphics, font, stack, x, y) -> {
             Minecraft minecraft = Minecraft.getInstance();
-            if (minecraft.gui.screen() == null || !minecraft.hasShiftDown()) {
+            if (minecraft.screen == null || !minecraft.hasShiftDown()) {
                 return false;
             }
             MaterialGrade grade = GradeStacks.getGrade(stack);

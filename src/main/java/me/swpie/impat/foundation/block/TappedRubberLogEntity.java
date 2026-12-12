@@ -9,7 +9,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -48,10 +47,10 @@ public final class TappedRubberLogEntity extends BlockEntity {
             server.setBlock(worldPosition, ImperfectMaterials.RUBBER_LOG.get().defaultBlockState()
                     .setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y), Block.UPDATE_ALL);
             player.getInventory().placeItemBackInInventory(
-                    new ItemStack(ImperfectMaterials.LATEX_TAP.get()), false, Prediction.SERVER_ONLY);
+                    new ItemStack(ImperfectMaterials.LATEX_TAP.get()), false);
             if (hadLatex) {
                 player.getInventory().placeItemBackInInventory(
-                        new ItemStack(ImperfectMaterials.RAW_LATEX.get()), false, Prediction.SERVER_ONLY);
+                        new ItemStack(ImperfectMaterials.RAW_LATEX.get()), false);
             }
             server.playSound(null, worldPosition, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 0.7F, 1.05F);
             return;
@@ -60,7 +59,7 @@ public final class TappedRubberLogEntity extends BlockEntity {
             setChanged();
             server.setBlock(worldPosition, state.setValue(TappedRubberLogBlock.FILL, 0), Block.UPDATE_CLIENTS);
             player.getInventory().placeItemBackInInventory(
-                    new ItemStack(ImperfectMaterials.RAW_LATEX.get()), false, Prediction.SERVER_ONLY);
+                    new ItemStack(ImperfectMaterials.RAW_LATEX.get()), false);
             server.playSound(null, worldPosition, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.85F, 1.0F);
             return;
         }

@@ -61,10 +61,10 @@ public final class OreDeposit {
         int x = Math.floorDiv(pos.getX(), spacing);
         int y = Math.floorDiv(pos.getY(), spacing);
         int z = Math.floorDiv(pos.getZ(), spacing);
-        float dx = Mth.smoothstep((float) Math.floorMod(pos.getX(), spacing) / spacing);
-        float dy = Mth.smoothstep((float) Math.floorMod(pos.getY(), spacing) / spacing);
-        float dz = Mth.smoothstep((float) Math.floorMod(pos.getZ(), spacing) / spacing);
-        return Mth.lerp3(dx, dy, dz,
+        float dx = (float) Mth.smoothstep((float) Math.floorMod(pos.getX(), spacing) / spacing);
+        float dy = (float) Mth.smoothstep((float) Math.floorMod(pos.getY(), spacing) / spacing);
+        float dz = (float) Mth.smoothstep((float) Math.floorMod(pos.getZ(), spacing) / spacing);
+        return (float) Mth.lerp3(dx, dy, dz,
                 point(seed, x, y, z), point(seed, x + 1, y, z),
                 point(seed, x, y + 1, z), point(seed, x + 1, y + 1, z),
                 point(seed, x, y, z + 1), point(seed, x + 1, y, z + 1),

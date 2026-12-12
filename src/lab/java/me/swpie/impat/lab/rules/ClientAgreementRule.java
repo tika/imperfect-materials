@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -90,7 +90,7 @@ public final class ClientAgreementRule implements LabRule {
                 result.put(entityKey(run, pos), entity.getUpdateTag(level.registryAccess()).toString());
             }
         }
-        for (ItemEntity item : run.helper().getEntities(EntityTypes.ITEM)) seenItems.add(item.getId());
+        for (ItemEntity item : run.helper().getEntities(EntityType.ITEM)) seenItems.add(item.getId());
         for (int id : seenItems) {
             if (level.getEntity(id) instanceof ItemEntity item && !item.isRemoved()) {
                 result.put(itemKey(id), stack(run, item.getItem()));
