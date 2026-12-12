@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "NNN",
+    " R ",
+    " S "
+  ],
+  "key": {
+    "N": "impmat:nitinol_ingot",
+    "R": "impmat:cured_rubber",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "impmat:nitinol_pickaxe"
+  }
+}

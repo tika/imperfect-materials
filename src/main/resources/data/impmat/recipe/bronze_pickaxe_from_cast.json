@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "impmat:bronze_pickaxe_head",
+    "impmat:cured_rubber",
+    "minecraft:stick"
+  ],
+  "result": {
+    "id": "impmat:bronze_pickaxe"
+  }
+}

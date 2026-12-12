@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "impmat:silver_ingot",
+    "impmat:bronze_ingot",
+    "impmat:crystal_seed",
+    "impmat:solder_ingot"
+  ],
+  "result": {
+    "id": "impmat:nitinol_ingot",
+    "count": 2
+  }
+}

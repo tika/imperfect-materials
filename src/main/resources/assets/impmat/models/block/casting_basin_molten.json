@@ -1,0 +1,6 @@
+{
+  "parent": "impmat:block/casting_basin_empty",
+  "textures": {
+    "bed": "impmat:block/casting_basin_molten"
+  }
+}

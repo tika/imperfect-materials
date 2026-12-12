@@ -5,7 +5,12 @@
 <h1 align="center">Imperfect Materials</h1>
 
 <p align="center">
-  A materials-science mod for Minecraft Java <strong>26.1.2</strong> (NeoForge <strong>26.1.2.128</strong>).<br/>
+  <img src="https://img.shields.io/badge/Minecraft-26.1.2-2c6e49?style=flat-square" alt="Minecraft 26.1.2" />
+  <img src="https://img.shields.io/badge/NeoForge-26.1.2.128-a85b3a?style=flat-square" alt="NeoForge 26.1.2.128" />
+  <img src="https://img.shields.io/badge/Java-25-2b74a3?style=flat-square" alt="Java 25" />
+</p>
+
+<p align="center">
   No two materials are the same, and no two breakages are the same.
 </p>
 

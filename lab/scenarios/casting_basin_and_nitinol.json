@@ -1,0 +1,27 @@
+{
+  "description": "Pour 2 Bronze Ingots into a Ceramic Casting Basin, save and reload while cooling, wait for solidification, and collect the Cast Bronze Pickaxe Head.",
+  "max_ticks": 80,
+  "blocks": {
+    "basin": {
+      "block": "impmat:casting_basin",
+      "pos": [2, 1, 1],
+      "place": true,
+      "item_fields": ["result"]
+    }
+  },
+  "inventory": [
+    { "slot": 0, "item": "impmat:bronze_ingot", "count": 2 }
+  ],
+  "actions": [
+    { "at": 2, "type": "use", "target": "basin", "slot": 0, "label": "pour 2 bronze ingots into casting basin" },
+    { "at": 15, "type": "save_reload", "name": "basin_reload", "target": "basin", "into": [0, 1, 1], "label": "save and reload hot casting basin" },
+    { "type": "wait", "target": "basin", "properties": { "stage": "2" }, "timeout": 60, "mark": "cast_solid", "label": "wait for cast bronze head to solidify" },
+    { "type": "use", "target": "basin", "slot": 8, "label": "collect cast bronze pickaxe head" }
+  ],
+  "expectations": [
+    { "name": "head_collected", "type": "inventory", "item": "impmat:bronze_pickaxe_head", "count": 1 }
+  ],
+  "transforms": [
+    { "consume": { "impmat:bronze_ingot": 2 }, "produce": { "impmat:bronze_pickaxe_head": 1 } }
+  ]
+}

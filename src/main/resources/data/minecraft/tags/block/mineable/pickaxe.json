@@ -22,6 +22,7 @@
     "impmat:ceramic_jar",
     "impmat:fluid_tank",
     "impmat:fluid_pipe",
-    "impmat:gas_tank"
+    "impmat:gas_tank",
+    "impmat:casting_basin"
   ]
 }

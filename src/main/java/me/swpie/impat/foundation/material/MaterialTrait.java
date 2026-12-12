@@ -130,6 +130,15 @@ public enum MaterialTrait {
             ".#####.",
             "..###..",
             "......."
+    }),
+    SHAPE_MEMORY("Shape-Memory", 0xFF52DDD6, 0xFF13262A, new String[]{
+            ".#####.",
+            "#.....#",
+            "#..###.",
+            "#.#....",
+            "#..###.",
+            "#.....#",
+            ".#####."
     });
 
     private final String label;

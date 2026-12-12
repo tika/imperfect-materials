@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "stage=0": { "model": "impmat:block/casting_basin_empty" },
+    "stage=1": { "model": "impmat:block/casting_basin_molten" },
+    "stage=2": { "model": "impmat:block/casting_basin_cooled" }
+  }
+}

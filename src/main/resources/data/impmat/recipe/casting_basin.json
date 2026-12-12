@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I I",
+    "IMI",
+    "BBB"
+  ],
+  "key": {
+    "I": "#c:ingots/iron",
+    "M": "impmat:pickaxe_mold",
+    "B": "minecraft:brick"
+  },
+  "result": {
+    "id": "impmat:casting_basin"
+  }
+}

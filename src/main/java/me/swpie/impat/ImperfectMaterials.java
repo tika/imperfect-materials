@@ -4,6 +4,8 @@ import me.swpie.impat.foundation.ModDataComponents;
 import me.swpie.impat.foundation.block.AlloyCrucibleBlock;
 import me.swpie.impat.foundation.block.AlloyCrucibleEntity;
 import me.swpie.impat.foundation.block.AssayBlock;
+import me.swpie.impat.foundation.block.CastingBasinBlock;
+import me.swpie.impat.foundation.block.CastingBasinEntity;
 import me.swpie.impat.foundation.block.CeramicJarBlock;
 import me.swpie.impat.foundation.block.CeramicJarEntity;
 import me.swpie.impat.foundation.block.CopperCableBlock;
@@ -37,6 +39,7 @@ import me.swpie.impat.foundation.item.FieldManualItem;
 import me.swpie.impat.foundation.item.GradeStacks;
 import me.swpie.impat.foundation.item.GradedItem;
 import me.swpie.impat.foundation.item.CopperMineralItem;
+import me.swpie.impat.foundation.item.NitinolPickaxeItem;
 import me.swpie.impat.foundation.loot.OrePocketLoot;
 import me.swpie.impat.foundation.loot.PlacedOre;
 import me.swpie.impat.foundation.loot.WorkshopChestLoot;
@@ -161,6 +164,14 @@ public class ImperfectMaterials {
     public static final DeferredItem<BlockItem> GAS_TANK_ITEM = ITEMS.registerSimpleBlockItem(GAS_TANK);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GasTankEntity>> GAS_TANK_ENTITY =
             BLOCK_ENTITIES.register("gas_tank", () -> new BlockEntityType<>(GasTankEntity::new, GAS_TANK.get()));
+
+    public static final DeferredBlock<CastingBasinBlock> CASTING_BASIN = BLOCKS.registerBlock(
+            "casting_basin", CastingBasinBlock::new, properties -> properties.mapColor(MapColor.TERRACOTTA_ORANGE)
+                    .strength(2.2F).sound(SoundType.STONE).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.BLOCK)
+                    .lightLevel(state -> state.getValue(CastingBasinBlock.STAGE) == 1 ? 11 : 0));
+    public static final DeferredItem<BlockItem> CASTING_BASIN_ITEM = ITEMS.registerSimpleBlockItem(CASTING_BASIN);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CastingBasinEntity>> CASTING_BASIN_ENTITY =
+            BLOCK_ENTITIES.register("casting_basin", () -> new BlockEntityType<>(CastingBasinEntity::new, CASTING_BASIN.get()));
 
     public static final DeferredBlock<Block> OIL_SHALE = BLOCKS.registerBlock(
             "oil_shale", Block::new, properties -> properties.mapColor(MapColor.COLOR_BLACK)
@@ -307,6 +318,17 @@ public class ImperfectMaterials {
     public static final DeferredItem<Item> BRONZE_PICKAXE = ITEMS.registerItem(
             "bronze_pickaxe", Item::new, () -> new Item.Properties().pickaxe(BRONZE_TOOL_MATERIAL, 1.0F, -2.8F));
 
+    // Modular Casting Molds, Cast Heads & Shape-Memory Nitinol
+    public static final DeferredItem<Item> PICKAXE_MOLD = ITEMS.registerSimpleItem("pickaxe_mold");
+    public static final DeferredItem<Item> BRONZE_PICKAXE_HEAD = ITEMS.registerSimpleItem("bronze_pickaxe_head");
+    public static final DeferredItem<Item> BRASS_PICKAXE_HEAD = ITEMS.registerSimpleItem("brass_pickaxe_head");
+    public static final DeferredItem<Item> SILVER_PICKAXE_HEAD = ITEMS.registerSimpleItem("silver_pickaxe_head");
+    public static final DeferredItem<Item> NITINOL_INGOT = ITEMS.registerSimpleItem("nitinol_ingot");
+    public static final ToolMaterial NITINOL_TOOL_MATERIAL = new ToolMaterial(
+            BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 512, 7.5F, 2.5F, 18, ItemTags.IRON_TOOL_MATERIALS);
+    public static final DeferredItem<NitinolPickaxeItem> NITINOL_PICKAXE = ITEMS.registerItem(
+            "nitinol_pickaxe", NitinolPickaxeItem::new, () -> new Item.Properties().pickaxe(NITINOL_TOOL_MATERIAL, 1.0F, -2.8F));
+
     private static DeferredHolder<SoundEvent, SoundEvent> machineSound(String id) {
         return SOUNDS.register("block." + id, SoundEvent::createVariableRangeEvent);
     }
@@ -404,9 +426,11 @@ public class ImperfectMaterials {
                 output.accept(FIELD_MANUAL.get());
                 output.accept(PYROMETER.get());
                 output.accept(BRONZE_PICKAXE.get());
+                output.accept(NITINOL_PICKAXE.get());
                 output.accept(ROASTING_OVEN_ITEM.get());
                 output.accept(BLOOMERY_ITEM.get());
                 output.accept(ALLOY_CRUCIBLE_ITEM.get());
+                output.accept(CASTING_BASIN_ITEM.get());
                 output.accept(CERAMIC_JAR_ITEM.get());
                 output.accept(FLUID_TANK_ITEM.get());
                 output.accept(FLUID_PIPE_ITEM.get());
@@ -468,6 +492,11 @@ public class ImperfectMaterials {
                 output.accept(PORCELAIN.get());
                 output.accept(CRYSTAL_SEED.get());
                 output.accept(SOLDER_INGOT.get());
+                output.accept(NITINOL_INGOT.get());
+                output.accept(PICKAXE_MOLD.get());
+                output.accept(BRONZE_PICKAXE_HEAD.get());
+                output.accept(BRASS_PICKAXE_HEAD.get());
+                output.accept(SILVER_PICKAXE_HEAD.get());
                 // Gases & reagents
                 output.accept(GAS_BOTTLE.get());
                 output.accept(SO2_BOTTLE.get());
