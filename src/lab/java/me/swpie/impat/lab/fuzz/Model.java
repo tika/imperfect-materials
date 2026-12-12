@@ -68,6 +68,8 @@ final class Model {
         String workpiece;
         int strikes;
         int lastStrike = Integer.MIN_VALUE / 2;
+        // Water pumps
+        boolean sealed;
         // Dupe box
         String stored;
         int storedCount;
@@ -198,6 +200,17 @@ final class Model {
                         }
                     } else if (!bloom) {
                         crank(machine, step.at());
+                    }
+                }
+                case WATER_PUMP -> {
+                    if (Items.GASKET.equals(item)) {
+                        if (!machine.sealed) {
+                            machine.sealed = true;
+                            take(step.slot());
+                        }
+                    } else if (sneaking && machine.sealed) {
+                        give(Items.GASKET, step.slot());
+                        machine.sealed = false;
                     }
                 }
                 case DUPE_BOX -> {

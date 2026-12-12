@@ -1,0 +1,172 @@
+{
+  "description": "Tap a rubber log to collect raw latex, observe an unsealed water pump leaking under waterwheel drive, fit a rubber gasket to seal the pump, and verify it pumps water upward into a tank while preserving state across save/reload.",
+  "max_ticks": 160,
+  "blocks": {
+    "rubber_log": {
+      "block": "impmat:rubber_log",
+      "pos": [0, 1, 0],
+      "properties": {
+        "axis": "y"
+      }
+    },
+    "pump": {
+      "block": "impmat:water_pump",
+      "pos": [2, 1, 2],
+      "properties": {
+        "facing": "east"
+      },
+      "place": true,
+      "item_fields": [
+        "gasket"
+      ]
+    },
+    "intake_water": {
+      "block": "minecraft:water",
+      "pos": [1, 1, 2]
+    },
+    "intake_wall_w": {
+      "block": "minecraft:cobblestone",
+      "pos": [0, 1, 2]
+    },
+    "intake_wall_n": {
+      "block": "minecraft:cobblestone",
+      "pos": [1, 1, 1]
+    },
+    "tank": {
+      "block": "minecraft:air",
+      "pos": [2, 2, 2]
+    },
+    "tank_wall_w": {
+      "block": "minecraft:cobblestone",
+      "pos": [1, 2, 2]
+    },
+    "tank_wall_n": {
+      "block": "minecraft:cobblestone",
+      "pos": [2, 2, 1]
+    },
+    "tank_wall_e": {
+      "block": "minecraft:cobblestone",
+      "pos": [3, 2, 2]
+    },
+    "wheel": {
+      "block": "impmat:waterwheel",
+      "pos": [3, 1, 2],
+      "properties": {
+        "facing": "west"
+      },
+      "place": true
+    },
+    "drive_water_source": {
+      "block": "minecraft:water",
+      "pos": [4, 2, 2]
+    },
+    "drive_water_fall": {
+      "block": "minecraft:water",
+      "pos": [4, 1, 2],
+      "properties": {
+        "level": "8"
+      }
+    },
+    "drive_wall_n1": {
+      "block": "minecraft:cobblestone",
+      "pos": [4, 1, 1]
+    },
+    "drive_wall_n2": {
+      "block": "minecraft:cobblestone",
+      "pos": [4, 2, 1]
+    }
+  },
+  "inventory": [
+    {
+      "slot": 0,
+      "item": "impmat:latex_tap",
+      "count": 1
+    },
+    {
+      "slot": 1,
+      "item": "impmat:rubber_gasket",
+      "count": 1
+    }
+  ],
+  "actions": [
+    {
+      "at": 1,
+      "type": "use",
+      "target": "rubber_log",
+      "slot": 0,
+      "label": "fit latex tap onto rubber log"
+    },
+    {
+      "at": 15,
+      "type": "save_reload",
+      "target": "rubber_log",
+      "into": [1, 1, 0],
+      "label": "save and reload tapped rubber log"
+    },
+    {
+      "type": "wait",
+      "target": "pump",
+      "properties": {
+        "leaking": "true"
+      },
+      "timeout": 40,
+      "mark": "leaking",
+      "label": "wait for unsealed pump to leak under waterwheel drive"
+    },
+    {
+      "type": "use",
+      "target": "pump",
+      "slot": 1,
+      "label": "fit rubber gasket onto leaking water pump"
+    },
+    {
+      "type": "wait",
+      "target": "rubber_log",
+      "properties": {
+        "fill": "3"
+      },
+      "timeout": 110,
+      "mark": "latex_full",
+      "label": "wait for latex cup to fill"
+    },
+    {
+      "type": "use",
+      "target": "rubber_log",
+      "slot": 8,
+      "label": "collect raw latex from full cup"
+    }
+  ],
+  "expectations": [
+    {
+      "name": "pump_sealed",
+      "type": "block",
+      "target": "pump",
+      "properties": {
+        "sealed": "true",
+        "leaking": "false"
+      }
+    },
+    {
+      "name": "tank_filled",
+      "type": "block",
+      "target": "tank",
+      "block": "minecraft:water"
+    },
+    {
+      "name": "raw_latex_collected",
+      "type": "inventory",
+      "item": "impmat:raw_latex",
+      "count": 1
+    }
+  ],
+  "transforms": [
+    {
+      "consume": {
+        "impmat:latex_tap": 1
+      },
+      "produce": {
+        "impmat:raw_latex": 1
+      }
+    }
+  ]
+}

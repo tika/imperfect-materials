@@ -4,8 +4,13 @@ import me.swpie.impat.foundation.ModDataComponents;
 import me.swpie.impat.foundation.block.AssayBlock;
 import me.swpie.impat.foundation.block.CopperFurnaceBlock;
 import me.swpie.impat.foundation.block.CopperFurnaceEntity;
+import me.swpie.impat.foundation.block.RubberLogBlock;
+import me.swpie.impat.foundation.block.TappedRubberLogBlock;
+import me.swpie.impat.foundation.block.TappedRubberLogEntity;
 import me.swpie.impat.foundation.block.TripHammerBlock;
 import me.swpie.impat.foundation.block.TripHammerEntity;
+import me.swpie.impat.foundation.block.WaterPumpBlock;
+import me.swpie.impat.foundation.block.WaterPumpEntity;
 import me.swpie.impat.foundation.block.WaterwheelBlock;
 import me.swpie.impat.foundation.block.WaterwheelEntity;
 import me.swpie.impat.foundation.item.GradeStacks;
@@ -25,9 +30,16 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SaplingBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.TintedParticleLeavesBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.grower.TreeGrower;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
@@ -99,6 +111,50 @@ public class ImperfectMaterials {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WaterwheelEntity>> WATERWHEEL_ENTITY =
             BLOCK_ENTITIES.register("waterwheel", () -> new BlockEntityType<>(WaterwheelEntity::new, WATERWHEEL.get()));
 
+    public static final DeferredBlock<WaterPumpBlock> WATER_PUMP = BLOCKS.registerBlock(
+            "water_pump", WaterPumpBlock::new, properties -> properties.mapColor(MapColor.METAL)
+                    .strength(3.0F).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.IMMOVEABLE));
+    public static final DeferredItem<BlockItem> WATER_PUMP_ITEM = ITEMS.registerSimpleBlockItem(WATER_PUMP);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WaterPumpEntity>> WATER_PUMP_ENTITY =
+            BLOCK_ENTITIES.register("water_pump", () -> new BlockEntityType<>(WaterPumpEntity::new, WATER_PUMP.get()));
+
+    public static final ResourceKey<Feature> RUBBER_TREE_FEATURE = ResourceKey.create(
+            Registries.FEATURE, Identifier.fromNamespaceAndPath(MODID, "rubber_tree"));
+    public static final TreeGrower RUBBER_TREE_GROWER = new TreeGrower(
+            "impmat:rubber",
+            WeightedList.of(RUBBER_TREE_FEATURE),
+            WeightedList.of(),
+            WeightedList.of(),
+            RUBBER_TREE_FEATURE);
+
+    public static final DeferredBlock<RubberLogBlock> RUBBER_LOG = BLOCKS.registerBlock(
+            "rubber_log", RubberLogBlock::new, properties -> properties.mapColor(MapColor.SAND)
+                    .strength(2.0F).sound(SoundType.WOOD).ignitedByLava());
+    public static final DeferredItem<BlockItem> RUBBER_LOG_ITEM = ITEMS.registerSimpleBlockItem(RUBBER_LOG);
+
+    public static final DeferredBlock<TappedRubberLogBlock> TAPPED_RUBBER_LOG = BLOCKS.registerBlock(
+            "tapped_rubber_log", TappedRubberLogBlock::new, properties -> properties.mapColor(MapColor.SAND)
+                    .strength(2.0F).sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.IMMOVEABLE));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TappedRubberLogEntity>> TAPPED_RUBBER_LOG_ENTITY =
+            BLOCK_ENTITIES.register("tapped_rubber_log", () -> new BlockEntityType<>(TappedRubberLogEntity::new, TAPPED_RUBBER_LOG.get()));
+
+    public static final DeferredBlock<TintedParticleLeavesBlock> RUBBER_LEAVES = BLOCKS.registerBlock(
+            "rubber_leaves", properties -> new TintedParticleLeavesBlock(0.01F, properties),
+            properties -> properties.mapColor(MapColor.PLANT).strength(0.2F).randomTicks()
+                    .sound(SoundType.GRASS).noOcclusion().isValidSpawn(Blocks::ocelotOrParrot)
+                    .ignitedByLava().pushReaction(PushReaction.POPPED));
+    public static final DeferredItem<BlockItem> RUBBER_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(RUBBER_LEAVES);
+
+    public static final DeferredBlock<SaplingBlock> RUBBER_SAPLING = BLOCKS.registerBlock(
+            "rubber_sapling", properties -> new SaplingBlock(RUBBER_TREE_GROWER, properties),
+            properties -> properties.mapColor(MapColor.PLANT).noCollision().randomTicks()
+                    .instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.POPPED));
+    public static final DeferredItem<BlockItem> RUBBER_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(RUBBER_SAPLING);
+
+    public static final DeferredItem<Item> LATEX_TAP = ITEMS.registerSimpleItem("latex_tap");
+    public static final DeferredItem<Item> RAW_LATEX = ITEMS.registerSimpleItem("raw_latex");
+    public static final DeferredItem<Item> RUBBER_GASKET = ITEMS.registerSimpleItem("rubber_gasket");
+
     private static DeferredHolder<SoundEvent, SoundEvent> machineSound(String id) {
         return SOUNDS.register("block." + id, SoundEvent::createVariableRangeEvent);
     }
@@ -164,6 +220,13 @@ public class ImperfectMaterials {
                 output.accept(BLOOMERY_ITEM.get());
                 output.accept(TRIP_HAMMER_ITEM.get());
                 output.accept(WATERWHEEL_ITEM.get());
+                output.accept(WATER_PUMP_ITEM.get());
+                output.accept(RUBBER_LOG_ITEM.get());
+                output.accept(RUBBER_LEAVES_ITEM.get());
+                output.accept(RUBBER_SAPLING_ITEM.get());
+                output.accept(LATEX_TAP.get());
+                output.accept(RAW_LATEX.get());
+                output.accept(RUBBER_GASKET.get());
                 output.accept(RAW_MALACHITE.get());
                 output.accept(RAW_CHALCOPYRITE.get());
                 output.accept(RAW_NATIVE_COPPER.get());

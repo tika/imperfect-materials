@@ -1,5 +1,6 @@
 package me.swpie.impat.lab.rules;
 
+import me.swpie.impat.ImperfectMaterials;
 import me.swpie.impat.foundation.ModDataComponents;
 import me.swpie.impat.lab.Scenario;
 import net.minecraft.core.BlockPos;
@@ -267,6 +268,10 @@ public final class ProbeRule implements LabRule {
             // Vanilla campfires drop charcoal or soul soil when broken or exploded without Silk Touch.
             if (block == Blocks.CAMPFIRE) fixtureItems.add(BuiltInRegistries.ITEM.getKey(net.minecraft.world.item.Items.CHARCOAL));
             if (block == Blocks.SOUL_CAMPFIRE) fixtureItems.add(BuiltInRegistries.ITEM.getKey(net.minecraft.world.item.Items.SOUL_SOIL));
+            if (block == ImperfectMaterials.TAPPED_RUBBER_LOG.get()) {
+                fixtureItems.add(BuiltInRegistries.ITEM.getKey(ImperfectMaterials.RUBBER_LOG_ITEM.get()));
+                fixtureItems.add(BuiltInRegistries.ITEM.getKey(ImperfectMaterials.LATEX_TAP.get()));
+            }
         });
     }
 

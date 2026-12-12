@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "group": "rubber_gasket",
+  "ingredient": "impmat:raw_latex",
+  "result": {
+    "id": "impmat:rubber_gasket"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

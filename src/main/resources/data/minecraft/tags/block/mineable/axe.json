@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "impmat:waterwheel"
+    "impmat:waterwheel",
+    "impmat:rubber_log",
+    "impmat:tapped_rubber_log"
   ]
 }

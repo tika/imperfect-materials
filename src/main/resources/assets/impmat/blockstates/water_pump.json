@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north,sealed=false,leaking=false": { "model": "impmat:block/water_pump" },
+    "facing=east,sealed=false,leaking=false":  { "model": "impmat:block/water_pump", "y": 90 },
+    "facing=south,sealed=false,leaking=false": { "model": "impmat:block/water_pump", "y": 180 },
+    "facing=west,sealed=false,leaking=false":  { "model": "impmat:block/water_pump", "y": 270 },
+    "facing=north,sealed=false,leaking=true":  { "model": "impmat:block/water_pump_leaking" },
+    "facing=east,sealed=false,leaking=true":   { "model": "impmat:block/water_pump_leaking", "y": 90 },
+    "facing=south,sealed=false,leaking=true":  { "model": "impmat:block/water_pump_leaking", "y": 180 },
+    "facing=west,sealed=false,leaking=true":   { "model": "impmat:block/water_pump_leaking", "y": 270 },
+    "facing=north,sealed=true,leaking=false":  { "model": "impmat:block/water_pump_sealed" },
+    "facing=east,sealed=true,leaking=false":   { "model": "impmat:block/water_pump_sealed", "y": 90 },
+    "facing=south,sealed=true,leaking=false":  { "model": "impmat:block/water_pump_sealed", "y": 180 },
+    "facing=west,sealed=true,leaking=false":   { "model": "impmat:block/water_pump_sealed", "y": 270 },
+    "facing=north,sealed=true,leaking=true":   { "model": "impmat:block/water_pump_sealed" },
+    "facing=east,sealed=true,leaking=true":    { "model": "impmat:block/water_pump_sealed", "y": 90 },
+    "facing=south,sealed=true,leaking=true":   { "model": "impmat:block/water_pump_sealed", "y": 180 },
+    "facing=west,sealed=true,leaking=true":    { "model": "impmat:block/water_pump_sealed", "y": 270 }
+  }
+}

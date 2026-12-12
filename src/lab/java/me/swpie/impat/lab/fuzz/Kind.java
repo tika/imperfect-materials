@@ -10,6 +10,7 @@ enum Kind {
     /** A trip hammer: the crank at the block's position and its anvil one block south, declared as {@code <name>_anvil}. */
     HAMMER("impmat:trip_hammer", true, true, List.of("workpiece")),
     WATERWHEEL("impmat:waterwheel", true, true, List.of()),
+    WATER_PUMP("impmat:water_pump", true, true, List.of("gasket")),
     CHEST("minecraft:chest", true, false, List.of()),
     BARREL("minecraft:barrel", true, false, List.of()),
     /** Heat for trip hammers. Never broken, so a hammer's heat source is fixed for the whole run. */
@@ -84,6 +85,7 @@ enum Kind {
         static final String DUST = "impmat:roasted_copper_dust";
         static final String BLOOM = "impmat:copper_bloom";
         static final String INGOT = "impmat:copper_ingot";
+        static final String GASKET = "impmat:rubber_gasket";
         static final List<String> FEEDS = List.of(MALACHITE, CHALCOPYRITE, NATIVE_COPPER, DUST);
 
         private Items() {

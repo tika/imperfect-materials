@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CC",
+    " T"
+  ],
+  "key": {
+    "C": "#c:ingots/copper",
+    "T": "minecraft:flower_pot"
+  },
+  "result": {
+    "id": "impmat:latex_tap"
+  }
+}

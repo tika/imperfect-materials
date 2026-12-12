@@ -22,10 +22,10 @@ final class Generator {
 
     enum Vocabulary {
         /** The mod's machines and a few vanilla blocks. */
-        MOD(List.of(Kind.ASSAY, Kind.ROASTER, Kind.BLOOMERY, Kind.HAMMER, Kind.WATERWHEEL, Kind.CHEST, Kind.BARREL, Kind.CAMPFIRE),
-                List.of(5, 10, 10, 10, 6, 4, 4, 3),
+        MOD(List.of(Kind.ASSAY, Kind.ROASTER, Kind.BLOOMERY, Kind.HAMMER, Kind.WATERWHEEL, Kind.WATER_PUMP, Kind.CHEST, Kind.BARREL, Kind.CAMPFIRE),
+                List.of(5, 10, 10, 10, 6, 8, 4, 4, 3),
                 List.of(Items.PICKAXE, Items.CHARCOAL, Items.COAL, Items.MALACHITE, Items.CHALCOPYRITE,
-                        Items.NATIVE_COPPER, Items.DUST, Items.BLOOM)),
+                        Items.NATIVE_COPPER, Items.DUST, Items.BLOOM, Items.GASKET)),
         /** The planted bug and two harmless neighbours, for the harness self-test. */
         PLANTED(List.of(Kind.DUPE_BOX, Kind.CHEST, Kind.ASSAY), List.of(3, 1, 1),
                 List.of(Items.PICKAXE, Items.CHARCOAL, Items.MALACHITE, Items.BLOOM));
@@ -176,6 +176,7 @@ final class Generator {
                             || supply.item().equals(Items.COAL);
                     case BLOOMERY -> Items.FEEDS.contains(supply.item()) || supply.item().equals(Items.CHARCOAL);
                     case HAMMER -> supply.item().equals(Items.BLOOM);
+                    case WATER_PUMP -> supply.item().equals(Items.GASKET);
                     case DUPE_BOX -> true;
                     default -> false;
                 };
@@ -194,6 +195,7 @@ final class Generator {
                 case ROASTER -> wanted.addAll(List.of(Items.CHALCOPYRITE, Items.CHARCOAL, Items.COAL));
                 case BLOOMERY -> wanted.addAll(List.of(Items.MALACHITE, Items.NATIVE_COPPER, Items.DUST, Items.CHARCOAL));
                 case HAMMER -> wanted.addAll(List.of(Items.BLOOM, Items.BLOOM));
+                case WATER_PUMP -> wanted.add(Items.GASKET);
                 case DUPE_BOX -> wanted.addAll(List.of(Items.CHARCOAL, Items.MALACHITE));
                 default -> {
                 }

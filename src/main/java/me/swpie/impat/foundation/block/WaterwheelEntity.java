@@ -68,6 +68,11 @@ public final class WaterwheelEntity extends BlockEntity {
                 hammer.driveStroke(level);
                 return;
             }
+            if (neighborState.is(ImperfectMaterials.WATER_PUMP.get())
+                    && level.getBlockEntity(neighbor) instanceof WaterPumpEntity pump) {
+                pump.driveStroke(level);
+                return;
+            }
         }
     }
 
