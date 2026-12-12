@@ -35,10 +35,15 @@ Materials advance along **4 parallel tracks** that cross-pollinate at clear gate
 
 ---
 
-## 3. Machine Design Standard (Extreme Reactors Pattern)
+## 3. Machine Design Standard (Progressive Instrumentation + Extreme Reactors Pattern)
+
+**The UI itself is part of the tech tree:**
+- **Age 0–1 (Primitive — In-world, no digital GUI):** Primitive hearths, clay kilns, and taps have no control panels — you interact directly in-world and judge state by **eye, ear, and touch** (glow color, smoke/fumes, sound, cup fill level).
+- **Age 2 (Mechanical & Ferrous — Analog gauges & basic interfaces):** Mechanical dampers, simple pyrometer/temperature dials, and basic crucible/furnace screens unlock as you build real instruments.
+- **Age 3–4 (Electrical & Precision — Full Controller GUIs & telemetry):** Full Extreme Reactors-style Controller GUIs with exact `% purity`, live `FE/t`, current/voltage, carbon %, automated thermostats, and wafer yield maps.
 
 1. **Real engineering anatomy:** Players build/assemble meaningful parts (linings, crucibles, anodes/cathodes, insulators, coolant/electrolyte) where material choice directly changes temperature limits, efficiency, purity, and failure modes.
-2. **One clean Controller GUI per major station:** Displays live physical telemetry (temperature, atmosphere, composition/carbon %, purity %, current/load) rather than hiding physics behind a progress arrow.
+2. **Earned measurement & control:** Better materials unlock better measurement instruments and tighter control loops rather than giving endgame readouts for free in Age 0.
 3. **Standardized, color-coded ports:**
    - **Blue port:** Fluid intake / discharge (water, electrolyte, coolant).
    - **Amber/Copper port:** Electrical power (NeoForge `Capabilities.Energy.BLOCK`, FE / FE/t).
