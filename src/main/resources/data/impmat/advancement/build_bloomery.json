@@ -1,0 +1,27 @@
+{
+  "parent": "impmat:prospect_copper",
+  "criteria": {
+    "bloomery_brick": {
+      "conditions": {
+        "items": [
+          {
+            "items": "impmat:bloomery_brick"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": "Craft a Bloomery to reduce copper ores into metallic blooms.",
+    "icon": {
+      "id": "impmat:bloomery_brick"
+    },
+    "title": "First Heat"
+  },
+  "requirements": [
+    [
+      "bloomery_brick"
+    ]
+  ]
+}

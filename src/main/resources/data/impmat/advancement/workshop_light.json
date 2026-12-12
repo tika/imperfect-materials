@@ -1,0 +1,27 @@
+{
+  "parent": "impmat:electrical_age",
+  "criteria": {
+    "workshop_lamp": {
+      "conditions": {
+        "items": [
+          {
+            "items": "impmat:workshop_lamp"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": "Power a Workshop Lamp.",
+    "icon": {
+      "id": "impmat:workshop_lamp"
+    },
+    "title": "Light the Workshop"
+  },
+  "requirements": [
+    [
+      "workshop_lamp"
+    ]
+  ]
+}

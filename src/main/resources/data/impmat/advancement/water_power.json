@@ -1,0 +1,28 @@
+{
+  "parent": "impmat:first_alloy",
+  "criteria": {
+    "waterwheel": {
+      "conditions": {
+        "items": [
+          {
+            "items": "impmat:waterwheel"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": "Build a Waterwheel to generate rotational power from flowing water.",
+    "frame": "goal",
+    "icon": {
+      "id": "impmat:waterwheel"
+    },
+    "title": "Harness the Current"
+  },
+  "requirements": [
+    [
+      "waterwheel"
+    ]
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "parent": "impmat:water_power",
+  "criteria": {
+    "seal_pump": {
+      "conditions": {
+        "location": {
+          "type": "minecraft:all_of",
+          "terms": [
+            {
+              "type": "minecraft:location_check",
+              "predicate": {
+                "block": {
+                  "blocks": "impmat:water_pump"
+                }
+              }
+            },
+            {
+              "type": "minecraft:match_tool",
+              "predicate": {
+                "items": "impmat:rubber_gasket"
+              }
+            }
+          ]
+        }
+      },
+      "trigger": "minecraft:item_used_on_block"
+    }
+  },
+  "display": {
+    "description": "Build a Water Pump and seal it with a Rubber Gasket.",
+    "icon": {
+      "id": "impmat:water_pump"
+    },
+    "title": "Under Pressure"
+  },
+  "requirements": [
+    [
+      "seal_pump"
+    ]
+  ]
+}

@@ -43,7 +43,7 @@ public final class WaterPumpEntity extends BlockEntity {
         sim.setSealed(true);
         setChanged();
         syncState(server, worldPosition, state);
-        server.playSound(null, worldPosition, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.85F, 1.0F);
+        server.playSound(null, worldPosition, ImperfectMaterials.GASKET_SEAL.get(), SoundSource.BLOCKS, 0.85F, 1.0F);
         player.sendOverlayMessage(Component.translatable("machine.impmat.water_pump.gasket_fitted"));
     }
 
@@ -97,7 +97,7 @@ public final class WaterPumpEntity extends BlockEntity {
             level.sendParticles(ParticleTypes.SPLASH,
                     worldPosition.getX() + 0.5, worldPosition.getY() + 0.65, worldPosition.getZ() + 0.5,
                     6, 0.35, 0.1, 0.35, 0.02);
-            level.playSound(null, worldPosition, SoundEvents.POINTED_DRIPSTONE_DRIP_WATER, SoundSource.BLOCKS, 0.85F, 1.0F);
+            level.playSound(null, worldPosition, ImperfectMaterials.PUMP_LEAK.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
         } else if (outcome == WaterPumpSim.Outcome.PUMPED) {
             level.setBlock(dischargePos, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
             level.sendParticles(ParticleTypes.SPLASH,

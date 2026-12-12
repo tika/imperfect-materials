@@ -1,0 +1,86 @@
+{
+  "description": "Visual workshop lineup displaying all key Imperfect Materials machines and blocks side-by-side inside the 5x4x3 arena with an open center aisle for probes.",
+  "max_ticks": 20,
+  "blocks": {
+    "assay_block": {
+      "block": "impmat:assay_block",
+      "pos": [0, 1, 0]
+    },
+    "roasting_oven": {
+      "block": "impmat:roasting_oven",
+      "pos": [1, 1, 0],
+      "properties": {
+        "facing": "south"
+      },
+      "place": true
+    },
+    "bloomery_brick": {
+      "block": "impmat:bloomery_brick",
+      "pos": [2, 1, 0],
+      "properties": {
+        "facing": "south"
+      },
+      "place": true
+    },
+    "waterwheel": {
+      "block": "impmat:waterwheel",
+      "pos": [3, 1, 0],
+      "properties": {
+        "facing": "south"
+      },
+      "place": true
+    },
+    "water_pump": {
+      "block": "impmat:water_pump",
+      "pos": [4, 1, 0],
+      "properties": {
+        "facing": "south"
+      },
+      "place": true
+    },
+    "dynamo": {
+      "block": "impmat:dynamo",
+      "pos": [0, 1, 2],
+      "properties": {
+        "facing": "south"
+      },
+      "place": true
+    },
+    "copper_cable": {
+      "block": "impmat:copper_cable",
+      "pos": [1, 1, 2],
+      "place": true
+    },
+    "workshop_lamp": {
+      "block": "impmat:workshop_lamp",
+      "pos": [2, 1, 2],
+      "place": true
+    },
+    "rubber_log": {
+      "block": "impmat:rubber_log",
+      "pos": [3, 1, 2],
+      "properties": {
+        "axis": "y"
+      }
+    }
+  },
+  "actions": [
+    {
+      "at": 5,
+      "type": "use",
+      "target": "assay_block",
+      "label": "tap assay block"
+    }
+  ],
+  "expectations": [
+    {
+      "name": "assay_tap",
+      "type": "event",
+      "target": "assay_block",
+      "match": {
+        "type": "sound",
+        "sound": "impmat:block.assay_block.tap"
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "parent": "impmat:forge_copper",
+  "criteria": {
+    "raw_latex": {
+      "conditions": {
+        "items": [
+          {
+            "items": "impmat:raw_latex"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": "Collect Raw Latex from a tapped Rubber Tree.",
+    "icon": {
+      "id": "impmat:raw_latex"
+    },
+    "title": "Tap the Sap"
+  },
+  "requirements": [
+    [
+      "raw_latex"
+    ]
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "parent": "impmat:root",
+  "criteria": {
+    "raw_malachite": {
+      "conditions": {
+        "items": [
+          {
+            "items": "impmat:raw_malachite"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "raw_chalcopyrite": {
+      "conditions": {
+        "items": [
+          {
+            "items": "impmat:raw_chalcopyrite"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "raw_native_copper": {
+      "conditions": {
+        "items": [
+          {
+            "items": "impmat:raw_native_copper"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": "Obtain Malachite, Chalcopyrite, or Native Copper from copper veins.",
+    "icon": {
+      "id": "impmat:raw_malachite"
+    },
+    "title": "Prospect the Seam"
+  },
+  "requirements": [
+    [
+      "raw_malachite",
+      "raw_chalcopyrite",
+      "raw_native_copper"
+    ]
+  ]
+}

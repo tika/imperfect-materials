@@ -1,0 +1,39 @@
+{
+  "parent": "impmat:forge_copper",
+  "criteria": {
+    "bronze_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "impmat:bronze_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "brass_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "impmat:brass_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": "Obtain Bronze or Brass to unlock stronger machine parts.",
+    "frame": "goal",
+    "icon": {
+      "id": "impmat:bronze_ingot"
+    },
+    "title": "Age of Alloys"
+  },
+  "requirements": [
+    [
+      "bronze_ingot",
+      "brass_ingot"
+    ]
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "parent": "impmat:build_bloomery",
+  "criteria": {
+    "copper_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "impmat:copper_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": "Forge a Copper Ingot on the Trip Hammer.",
+    "icon": {
+      "id": "impmat:copper_ingot"
+    },
+    "title": "Forge the Ingot"
+  },
+  "requirements": [
+    [
+      "copper_ingot"
+    ]
+  ]
+}

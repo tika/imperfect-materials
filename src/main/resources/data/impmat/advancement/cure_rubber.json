@@ -1,0 +1,40 @@
+{
+  "parent": "impmat:tap_latex",
+  "criteria": {
+    "cured_rubber": {
+      "conditions": {
+        "items": [
+          {
+            "items": "impmat:cured_rubber"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "rubber_gasket": {
+      "conditions": {
+        "items": [
+          {
+            "items": "impmat:rubber_gasket"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": "Cure Raw Latex into Cured Rubber and shape a Rubber Gasket.",
+    "icon": {
+      "id": "impmat:rubber_gasket"
+    },
+    "title": "Vulcanized Seal"
+  },
+  "requirements": [
+    [
+      "cured_rubber"
+    ],
+    [
+      "rubber_gasket"
+    ]
+  ]
+}

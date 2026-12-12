@@ -1,0 +1,27 @@
+{
+  "parent": "impmat:prospect_copper",
+  "criteria": {
+    "roasted_copper_dust": {
+      "conditions": {
+        "items": [
+          {
+            "items": "impmat:roasted_copper_dust"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": "Roast Chalcopyrite into Roasted Copper Dust in a Roasting Oven.",
+    "icon": {
+      "id": "impmat:roasted_copper_dust"
+    },
+    "title": "Drive Off the Sulfur"
+  },
+  "requirements": [
+    [
+      "roasted_copper_dust"
+    ]
+  ]
+}

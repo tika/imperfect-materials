@@ -102,7 +102,7 @@ public final class CopperCableEntity extends BlockEntity {
             level.sendParticles(ParticleTypes.LARGE_SMOKE,
                     pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5,
                     6, 0.15, 0.15, 0.15, 0.02);
-            level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.8F, 1.2F);
+            level.playSound(null, pos, ImperfectMaterials.CABLE_BURNOUT.get(), SoundSource.BLOCKS, 0.85F, 1.0F);
         } else if (sim.visualStage() == 2 && (level.getGameTime() & 3L) == 0L) {
             level.sendParticles(ParticleTypes.SMOKE,
                     pos.getX() + 0.5, pos.getY() + 0.65, pos.getZ() + 0.5,

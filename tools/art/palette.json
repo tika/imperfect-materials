@@ -1,0 +1,108 @@
+{
+  "meta": {
+    "mod": "imperfect-materials",
+    "namespace": "impmat",
+    "lighting": "top-left",
+    "steps": ["shadow", "dark", "mid", "light", "highlight"],
+    "hero_sources": [
+      "block/furnace_clay.png",
+      "block/furnace_clay_dark.png",
+      "block/furnace_copper.png",
+      "block/furnace_iron.png",
+      "block/furnace_brick.png",
+      "block/workshop_cast_iron.png",
+      "block/workshop_iron_edge.png",
+      "block/hammer_beam.png",
+      "block/waterwheel_plank.png",
+      "item/copper_ingot_b.png",
+      "item/bronze_ingot.png",
+      "item/brass_ingot.png"
+    ]
+  },
+  "ramps": {
+    "clay": [
+      "#704739",
+      "#85523e",
+      "#ae7354",
+      "#be8161",
+      "#d29c7c"
+    ],
+    "cast_iron": [
+      "#262b2e",
+      "#33383a",
+      "#3b4142",
+      "#4e5556",
+      "#687071"
+    ],
+    "copper": [
+      "#613a32",
+      "#8c4e36",
+      "#aa6240",
+      "#c17759",
+      "#dfa483"
+    ],
+    "bronze_brass": [
+      "#5a3428",
+      "#806134",
+      "#ac6f4e",
+      "#cf885e",
+      "#e3bd6e"
+    ],
+    "hevea_bark": [
+      "#5c5247",
+      "#786d5f",
+      "#9a8e7c",
+      "#b9ae9a",
+      "#d6cbb6"
+    ],
+    "latex_cream": [
+      "#8c7d68",
+      "#b8a991",
+      "#dbd2be",
+      "#eee8d8",
+      "#fbf8ef"
+    ],
+    "rubber": [
+      "#171a21",
+      "#222730",
+      "#2f3642",
+      "#434c5b",
+      "#5e697a"
+    ],
+    "foliage": [
+      "#2c4a2e",
+      "#3f6b3a",
+      "#598b44",
+      "#79ab53",
+      "#a3c96b"
+    ],
+    "fluid_blue": [
+      "#183654",
+      "#235580",
+      "#347eb0",
+      "#58acd9",
+      "#9adcf2"
+    ],
+    "energy_amber": [
+      "#6e3c16",
+      "#a65f1b",
+      "#d98d26",
+      "#f2be49",
+      "#fff099"
+    ],
+    "ember": [
+      "#5c1e16",
+      "#992d1b",
+      "#d44d1e",
+      "#f28527",
+      "#ffd257"
+    ],
+    "glass": [
+      "#526470",
+      "#738996",
+      "#96aeb8",
+      "#bdd2d9",
+      "#e3f0f2"
+    ]
+  }
+}

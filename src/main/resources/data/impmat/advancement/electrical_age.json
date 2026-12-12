@@ -1,0 +1,41 @@
+{
+  "parent": "impmat:water_power",
+  "criteria": {
+    "dynamo": {
+      "conditions": {
+        "items": [
+          {
+            "items": "impmat:dynamo"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "copper_cable": {
+      "conditions": {
+        "items": [
+          {
+            "items": "impmat:copper_cable"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": "Build a Dynamo and Insulated Copper Cable to distribute electrical power.",
+    "frame": "challenge",
+    "icon": {
+      "id": "impmat:dynamo"
+    },
+    "title": "The Electrical Age"
+  },
+  "requirements": [
+    [
+      "dynamo"
+    ],
+    [
+      "copper_cable"
+    ]
+  ]
+}

@@ -46,7 +46,7 @@ public final class WaterwheelEntity extends BlockEntity {
             level.setBlock(pos, state.setValue(WaterwheelBlock.SPINNING, drive.isSpinning()), Block.UPDATE_CLIENTS);
         }
         if (stroke) {
-            level.playSound(null, pos, SoundEvents.BOAT_PADDLE_WATER, SoundSource.BLOCKS, 0.35F, 0.85F);
+            level.playSound(null, pos, ImperfectMaterials.WATERWHEEL_TURN.get(), SoundSource.BLOCKS, 0.45F, 0.95F);
             driveAdjacentHammer(level, pos, state.getValue(WaterwheelBlock.FACING));
         }
     }

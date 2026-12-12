@@ -96,6 +96,10 @@ public class ImperfectMaterials {
     public static final DeferredHolder<SoundEvent, SoundEvent> ROAST_DRAFT = machineSound("roasting_oven.draft");
     public static final DeferredHolder<SoundEvent, SoundEvent> BLOOMERY_DRAFT = machineSound("bloomery.draft");
     public static final DeferredHolder<SoundEvent, SoundEvent> BATCH_READY = machineSound("copper_furnace.ready");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WATERWHEEL_TURN = machineSound("waterwheel.turn");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUMP_LEAK = machineSound("water_pump.leak");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GASKET_SEAL = machineSound("water_pump.seal");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CABLE_BURNOUT = machineSound("copper_cable.burnout");
 
     public static final DeferredBlock<CopperFurnaceBlock> ROASTING_OVEN = registerCopperFurnace("roasting_oven");
     public static final DeferredBlock<CopperFurnaceBlock> BLOOMERY = registerCopperFurnace("bloomery_brick");

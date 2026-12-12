@@ -22,5 +22,29 @@
     "sounds": [
       "impmat:block/batch_ready"
     ]
+  },
+  "block.waterwheel.turn": {
+    "subtitle": "subtitles.impmat.waterwheel_turn",
+    "sounds": [
+      "impmat:block/waterwheel_turn"
+    ]
+  },
+  "block.water_pump.leak": {
+    "subtitle": "subtitles.impmat.pump_leak",
+    "sounds": [
+      "impmat:block/pump_leak"
+    ]
+  },
+  "block.water_pump.seal": {
+    "subtitle": "subtitles.impmat.gasket_seal",
+    "sounds": [
+      "impmat:block/gasket_seal"
+    ]
+  },
+  "block.copper_cable.burnout": {
+    "subtitle": "subtitles.impmat.cable_burnout",
+    "sounds": [
+      "impmat:block/cable_burnout"
+    ]
   }
 }
