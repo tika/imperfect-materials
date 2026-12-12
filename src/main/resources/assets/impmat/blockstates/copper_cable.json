@@ -1,8 +1,272 @@
 {
-  "variants": {
-    "heat=0": { "model": "impmat:block/copper_cable_0" },
-    "heat=1": { "model": "impmat:block/copper_cable_1" },
-    "heat=2": { "model": "impmat:block/copper_cable_2" },
-    "heat=3": { "model": "impmat:block/copper_cable_3" }
-  }
+  "multipart": [
+    {
+      "when": {
+        "heat": "0"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_core_0"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "north": "true"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_arm_0"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "east": "true"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_arm_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "south": "true"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_arm_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "west": "true"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_arm_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_arm_0",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "down": "true"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_arm_0",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "1"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_core_1"
+      }
+    },
+    {
+      "when": {
+        "heat": "1",
+        "north": "true"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_arm_1"
+      }
+    },
+    {
+      "when": {
+        "heat": "1",
+        "east": "true"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_arm_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "1",
+        "south": "true"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_arm_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "1",
+        "west": "true"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_arm_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "1",
+        "up": "true"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_arm_1",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "1",
+        "down": "true"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_arm_1",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "2"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_core_2"
+      }
+    },
+    {
+      "when": {
+        "heat": "2",
+        "north": "true"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_arm_2"
+      }
+    },
+    {
+      "when": {
+        "heat": "2",
+        "east": "true"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_arm_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "2",
+        "south": "true"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_arm_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "2",
+        "west": "true"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_arm_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "2",
+        "up": "true"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_arm_2",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "2",
+        "down": "true"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_arm_2",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "3"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_core_3"
+      }
+    },
+    {
+      "when": {
+        "heat": "3",
+        "north": "true"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_arm_3"
+      }
+    },
+    {
+      "when": {
+        "heat": "3",
+        "east": "true"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_arm_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "3",
+        "south": "true"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_arm_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "3",
+        "west": "true"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_arm_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "3",
+        "up": "true"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_arm_3",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "3",
+        "down": "true"
+      },
+      "apply": {
+        "model": "impmat:block/copper_cable_arm_3",
+        "x": 90
+      }
+    }
+  ]
 }
