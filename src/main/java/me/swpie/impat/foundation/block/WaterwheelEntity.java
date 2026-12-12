@@ -73,6 +73,11 @@ public final class WaterwheelEntity extends BlockEntity {
                 pump.driveStroke(level);
                 return;
             }
+            if (neighborState.is(ImperfectMaterials.DYNAMO.get())
+                    && level.getBlockEntity(neighbor) instanceof DynamoEntity dynamo) {
+                dynamo.driveStroke();
+                return;
+            }
         }
     }
 

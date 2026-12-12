@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "heat=0": { "model": "impmat:block/copper_cable_0" },
+    "heat=1": { "model": "impmat:block/copper_cable_1" },
+    "heat=2": { "model": "impmat:block/copper_cable_2" },
+    "heat=3": { "model": "impmat:block/copper_cable_3" }
+  }
+}

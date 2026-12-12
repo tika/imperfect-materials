@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RRR",
+    "CCC",
+    "RRR"
+  ],
+  "key": {
+    "R": "impmat:rubber_gasket",
+    "C": "#c:ingots/copper"
+  },
+  "result": {
+    "id": "impmat:copper_cable",
+    "count": 6
+  }
+}

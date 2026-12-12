@@ -22,6 +22,7 @@ public final class ImperfectMaterialsJei implements IModPlugin {
         var waterwheel = Component.translatable("jei.impmat.waterwheel");
         var rubber = Component.translatable("jei.impmat.rubber");
         var waterPump = Component.translatable("jei.impmat.water_pump");
+        var electrical = Component.translatable("jei.impmat.electrical");
         registration.addIngredientInfo(ImperfectMaterials.ROASTING_OVEN_ITEM.get(), roasting);
         registration.addIngredientInfo(ImperfectMaterials.RAW_CHALCOPYRITE.get(), roasting, bloomery);
         registration.addIngredientInfo(ImperfectMaterials.ROASTED_COPPER_DUST.get(), roasting, bloomery);
@@ -38,5 +39,8 @@ public final class ImperfectMaterialsJei implements IModPlugin {
         registration.addIngredientInfo(ImperfectMaterials.RAW_LATEX.get(), rubber);
         registration.addIngredientInfo(ImperfectMaterials.RUBBER_GASKET.get(), rubber, waterPump);
         registration.addIngredientInfo(ImperfectMaterials.WATER_PUMP_ITEM.get(), waterPump);
+        registration.addIngredientInfo(ImperfectMaterials.DYNAMO_ITEM.get(), electrical);
+        registration.addIngredientInfo(ImperfectMaterials.COPPER_CABLE_ITEM.get(), electrical);
+        registration.addIngredientInfo(ImperfectMaterials.WORKSHOP_LAMP_ITEM.get(), electrical);
     }
 }

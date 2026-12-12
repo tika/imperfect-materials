@@ -1,0 +1,171 @@
+{
+  "description": "A waterwheel-driven dynamo feeds two workshop lamps through a Grade D copper cable, causing visible thermal overload and burnout; upgrading the cable in-place with a Grade A copper ingot restores both lamps cleanly while reclaiming the old ingot.",
+  "max_ticks": 160,
+  "blocks": {
+    "lamp_a": {
+      "block": "impmat:workshop_lamp",
+      "pos": [0, 1, 1],
+      "place": true
+    },
+    "lamp_b": {
+      "block": "impmat:workshop_lamp",
+      "pos": [1, 1, 0],
+      "place": true
+    },
+    "cable": {
+      "block": "impmat:copper_cable",
+      "pos": [1, 1, 1],
+      "place": true
+    },
+    "dynamo": {
+      "block": "impmat:dynamo",
+      "pos": [2, 1, 1],
+      "properties": {
+        "facing": "east"
+      },
+      "place": true
+    },
+    "wheel": {
+      "block": "impmat:waterwheel",
+      "pos": [3, 1, 1],
+      "properties": {
+        "facing": "west"
+      },
+      "place": true
+    },
+    "drive_water_source": {
+      "block": "minecraft:water",
+      "pos": [4, 2, 1]
+    },
+    "drive_water_fall": {
+      "block": "minecraft:water",
+      "pos": [4, 1, 1],
+      "properties": {
+        "level": "8"
+      }
+    },
+    "wall_w2": {
+      "block": "minecraft:cobblestone",
+      "pos": [3, 2, 1]
+    },
+    "wall_n1": {
+      "block": "minecraft:cobblestone",
+      "pos": [4, 1, 0]
+    },
+    "wall_n2": {
+      "block": "minecraft:cobblestone",
+      "pos": [4, 2, 0]
+    },
+    "wall_s1": {
+      "block": "minecraft:cobblestone",
+      "pos": [4, 1, 2]
+    },
+    "wall_s2": {
+      "block": "minecraft:cobblestone",
+      "pos": [4, 2, 2]
+    }
+  },
+  "inventory": [
+    {
+      "slot": 0,
+      "item": "impmat:copper_ingot",
+      "count": 1,
+      "purity": 0.96
+    }
+  ],
+  "actions": [
+    {
+      "at": 1,
+      "type": "use",
+      "target": "cable",
+      "slot": 8,
+      "label": "inspect Grade D copper cable"
+    },
+    {
+      "type": "wait",
+      "target": "cable",
+      "properties": {
+        "heat": "3"
+      },
+      "timeout": 80,
+      "mark": "burned_out",
+      "label": "wait for overloaded Grade D cable to burn out"
+    },
+    {
+      "type": "wait",
+      "target": "lamp_a",
+      "properties": {
+        "lit": "false"
+      },
+      "timeout": 20,
+      "mark": "blackout",
+      "label": "confirm lamps lose power after cable burnout"
+    },
+    {
+      "type": "use",
+      "target": "cable",
+      "slot": 0,
+      "label": "upgrade cable conductor in-place with Grade A copper ingot"
+    },
+    {
+      "type": "wait",
+      "target": "lamp_a",
+      "properties": {
+        "lit": "true"
+      },
+      "timeout": 30,
+      "mark": "lamp_a_restored",
+      "label": "wait for lamp A to light on Grade A cable"
+    },
+    {
+      "type": "wait",
+      "target": "lamp_b",
+      "properties": {
+        "lit": "true"
+      },
+      "timeout": 30,
+      "mark": "lamp_b_restored",
+      "label": "wait for lamp B to light on Grade A cable"
+    }
+  ],
+  "expectations": [
+    {
+      "name": "dynamo_generating",
+      "type": "block",
+      "target": "dynamo",
+      "properties": {
+        "generating": "true"
+      }
+    },
+    {
+      "name": "cable_cool",
+      "type": "block",
+      "target": "cable",
+      "properties": {
+        "heat": "0"
+      }
+    },
+    {
+      "name": "lamp_a_lit",
+      "type": "block",
+      "target": "lamp_a",
+      "properties": {
+        "lit": "true"
+      }
+    },
+    {
+      "name": "lamp_b_lit",
+      "type": "block",
+      "target": "lamp_b",
+      "properties": {
+        "lit": "true"
+      }
+    },
+    {
+      "name": "old_ingot_reclaimed",
+      "type": "inventory",
+      "item": "impmat:copper_ingot",
+      "count": 1
+    }
+  ]
+}

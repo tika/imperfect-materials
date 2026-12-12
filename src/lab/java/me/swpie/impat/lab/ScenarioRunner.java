@@ -7,6 +7,7 @@ import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import me.swpie.impat.ImperfectMaterials;
 import me.swpie.impat.foundation.ModDataComponents;
+import me.swpie.impat.foundation.item.GradeStacks;
 import me.swpie.impat.foundation.utils.MaterialGrade;
 import me.swpie.impat.lab.rules.ClientView;
 import me.swpie.impat.lab.rules.ItemConservationRule;
@@ -157,7 +158,12 @@ public final class ScenarioRunner implements RunContext {
             if (stack.isEmpty() || stack.getCount() > stack.getMaxStackSize()) {
                 throw new IllegalArgumentException("Invalid stack of " + supply.count() + " × " + supply.item());
             }
-            if (supply.purity() != null) stack.set(ModDataComponents.PURITY.get(), supply.purity());
+            if (supply.purity() != null) {
+                stack.set(ModDataComponents.PURITY.get(), supply.purity());
+                if (stack.is(ImperfectMaterials.COPPER_INGOT.get())) {
+                    GradeStacks.setGrade(stack, MaterialGrade.fromPurity(supply.purity()));
+                }
+            }
             player.getInventory().setItem(supply.slot(), stack);
         }
         for (Scenario.Expectation expectation : scenario.expectations()) {

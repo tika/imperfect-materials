@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,generating=false": { "model": "impmat:block/dynamo" },
+    "facing=east,generating=false":  { "model": "impmat:block/dynamo", "y": 90 },
+    "facing=south,generating=false": { "model": "impmat:block/dynamo", "y": 180 },
+    "facing=west,generating=false":  { "model": "impmat:block/dynamo", "y": 270 },
+    "facing=north,generating=true":  { "model": "impmat:block/dynamo_generating" },
+    "facing=east,generating=true":   { "model": "impmat:block/dynamo_generating", "y": 90 },
+    "facing=south,generating=true":  { "model": "impmat:block/dynamo_generating", "y": 180 },
+    "facing=west,generating=true":   { "model": "impmat:block/dynamo_generating", "y": 270 }
+  }
+}

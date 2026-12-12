@@ -6,6 +6,9 @@
     "impmat:trip_hammer",
     "impmat:waterwheel",
     "impmat:water_pump",
+    "impmat:dynamo",
+    "impmat:copper_cable",
+    "impmat:workshop_lamp",
     "impmat:zinc_ore",
     "impmat:tin_ore"
   ]

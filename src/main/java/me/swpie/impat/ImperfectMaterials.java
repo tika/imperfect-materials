@@ -2,8 +2,12 @@ package me.swpie.impat;
 
 import me.swpie.impat.foundation.ModDataComponents;
 import me.swpie.impat.foundation.block.AssayBlock;
+import me.swpie.impat.foundation.block.CopperCableBlock;
+import me.swpie.impat.foundation.block.CopperCableEntity;
 import me.swpie.impat.foundation.block.CopperFurnaceBlock;
 import me.swpie.impat.foundation.block.CopperFurnaceEntity;
+import me.swpie.impat.foundation.block.DynamoBlock;
+import me.swpie.impat.foundation.block.DynamoEntity;
 import me.swpie.impat.foundation.block.RubberLogBlock;
 import me.swpie.impat.foundation.block.TappedRubberLogBlock;
 import me.swpie.impat.foundation.block.TappedRubberLogEntity;
@@ -13,6 +17,8 @@ import me.swpie.impat.foundation.block.WaterPumpBlock;
 import me.swpie.impat.foundation.block.WaterPumpEntity;
 import me.swpie.impat.foundation.block.WaterwheelBlock;
 import me.swpie.impat.foundation.block.WaterwheelEntity;
+import me.swpie.impat.foundation.block.WorkshopLampBlock;
+import me.swpie.impat.foundation.block.WorkshopLampEntity;
 import me.swpie.impat.foundation.item.GradeStacks;
 import me.swpie.impat.foundation.item.GradedItem;
 import me.swpie.impat.foundation.item.CopperMineralItem;
@@ -48,6 +54,8 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -117,6 +125,29 @@ public class ImperfectMaterials {
     public static final DeferredItem<BlockItem> WATER_PUMP_ITEM = ITEMS.registerSimpleBlockItem(WATER_PUMP);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WaterPumpEntity>> WATER_PUMP_ENTITY =
             BLOCK_ENTITIES.register("water_pump", () -> new BlockEntityType<>(WaterPumpEntity::new, WATER_PUMP.get()));
+
+    public static final DeferredBlock<DynamoBlock> DYNAMO = BLOCKS.registerBlock(
+            "dynamo", DynamoBlock::new, properties -> properties.mapColor(MapColor.METAL)
+                    .strength(3.0F).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.IMMOVEABLE));
+    public static final DeferredItem<BlockItem> DYNAMO_ITEM = ITEMS.registerSimpleBlockItem(DYNAMO);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DynamoEntity>> DYNAMO_ENTITY =
+            BLOCK_ENTITIES.register("dynamo", () -> new BlockEntityType<>(DynamoEntity::new, DYNAMO.get()));
+
+    public static final DeferredBlock<CopperCableBlock> COPPER_CABLE = BLOCKS.registerBlock(
+            "copper_cable", CopperCableBlock::new, properties -> properties.mapColor(MapColor.COLOR_BLACK)
+                    .strength(1.0F).noOcclusion().pushReaction(PushReaction.IMMOVEABLE)
+                    .lightLevel(state -> state.getValue(CopperCableBlock.HEAT) == 2 ? 7 : 0));
+    public static final DeferredItem<BlockItem> COPPER_CABLE_ITEM = ITEMS.registerSimpleBlockItem(COPPER_CABLE);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CopperCableEntity>> COPPER_CABLE_ENTITY =
+            BLOCK_ENTITIES.register("copper_cable", () -> new BlockEntityType<>(CopperCableEntity::new, COPPER_CABLE.get()));
+
+    public static final DeferredBlock<WorkshopLampBlock> WORKSHOP_LAMP = BLOCKS.registerBlock(
+            "workshop_lamp", WorkshopLampBlock::new, properties -> properties.mapColor(MapColor.METAL)
+                    .strength(2.0F).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.IMMOVEABLE)
+                    .lightLevel(state -> state.getValue(WorkshopLampBlock.LIT) ? 15 : 0));
+    public static final DeferredItem<BlockItem> WORKSHOP_LAMP_ITEM = ITEMS.registerSimpleBlockItem(WORKSHOP_LAMP);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WorkshopLampEntity>> WORKSHOP_LAMP_ENTITY =
+            BLOCK_ENTITIES.register("workshop_lamp", () -> new BlockEntityType<>(WorkshopLampEntity::new, WORKSHOP_LAMP.get()));
 
     public static final ResourceKey<Feature> RUBBER_TREE_FEATURE = ResourceKey.create(
             Registries.FEATURE, Identifier.fromNamespaceAndPath(MODID, "rubber_tree"));
@@ -221,6 +252,9 @@ public class ImperfectMaterials {
                 output.accept(TRIP_HAMMER_ITEM.get());
                 output.accept(WATERWHEEL_ITEM.get());
                 output.accept(WATER_PUMP_ITEM.get());
+                output.accept(DYNAMO_ITEM.get());
+                output.accept(COPPER_CABLE_ITEM.get());
+                output.accept(WORKSHOP_LAMP_ITEM.get());
                 output.accept(RUBBER_LOG_ITEM.get());
                 output.accept(RUBBER_LEAVES_ITEM.get());
                 output.accept(RUBBER_SAPLING_ITEM.get());
@@ -275,6 +309,7 @@ public class ImperfectMaterials {
 
         // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);
+        modEventBus.addListener(this::registerCapabilities);
 
         // Register our mod's ModConfigSpec so that FML can create and load the config file for us
         modContainer.registerConfig(ModConfig.Type.LOCAL, Config.SPEC);
@@ -291,6 +326,11 @@ public class ImperfectMaterials {
         LOGGER.info("{}{}", Config.MAGIC_NUMBER_INTRODUCTION.get(), Config.MAGIC_NUMBER.getAsInt());
 
         Config.ITEM_STRINGS.get().forEach((item) -> LOGGER.info("ITEM >> {}", item));
+    }
+
+    private void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, DYNAMO_ENTITY.get(), (be, side) -> be.energyHandler());
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, WORKSHOP_LAMP_ENTITY.get(), (be, side) -> be.energyHandler());
     }
 
     // Add the assay block to the building blocks tab

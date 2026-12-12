@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "lit=false": { "model": "impmat:block/workshop_lamp" },
+    "lit=true":  { "model": "impmat:block/workshop_lamp_lit" }
+  }
+}
