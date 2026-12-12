@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CS",
+    "AB"
+  ],
+  "key": {
+    "C": "minecraft:clay_ball",
+    "S": "minecraft:sand",
+    "A": "impmat:bone_ash",
+    "B": "minecraft:brick"
+  },
+  "result": {
+    "id": "impmat:firebrick",
+    "count": 2
+  }
+}

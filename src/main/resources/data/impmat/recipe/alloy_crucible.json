@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "BCB",
+    "III"
+  ],
+  "key": {
+    "B": "minecraft:brick",
+    "C": "impmat:clay_crucible",
+    "I": "#c:ingots/iron"
+  },
+  "result": {
+    "id": "impmat:alloy_crucible"
+  }
+}

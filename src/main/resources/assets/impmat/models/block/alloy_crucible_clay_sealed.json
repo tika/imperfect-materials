@@ -1,0 +1,8 @@
+{
+  "parent": "impmat:block/alloy_crucible_sealed_base",
+  "textures": {
+    "wall": "impmat:block/crucible_clay_wall",
+    "lid": "impmat:block/crucible_lid",
+    "particle": "impmat:block/crucible_clay_wall"
+  }
+}

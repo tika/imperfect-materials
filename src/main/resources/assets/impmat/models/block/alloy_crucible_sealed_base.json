@@ -1,0 +1,52 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "cast": "impmat:block/workshop_cast_iron"
+  },
+  "elements": [
+    {
+      "from": [2, 0, 2],
+      "to": [14, 3, 14],
+      "faces": {
+        "north": {"texture": "#cast", "uv": [2, 13, 14, 16]},
+        "south": {"texture": "#cast", "uv": [2, 13, 14, 16]},
+        "west": {"texture": "#cast", "uv": [2, 13, 14, 16]},
+        "east": {"texture": "#cast", "uv": [2, 13, 14, 16]},
+        "up": {"texture": "#cast", "uv": [2, 2, 14, 14]},
+        "down": {"texture": "#cast", "uv": [2, 2, 14, 14]}
+      }
+    },
+    {
+      "from": [3, 3, 3],
+      "to": [13, 12, 13],
+      "faces": {
+        "north": {"texture": "#wall", "uv": [3, 3, 13, 12]},
+        "south": {"texture": "#wall", "uv": [3, 3, 13, 12]},
+        "west": {"texture": "#wall", "uv": [3, 3, 13, 12]},
+        "east": {"texture": "#wall", "uv": [3, 3, 13, 12]}
+      }
+    },
+    {
+      "from": [3, 12, 3],
+      "to": [13, 14, 13],
+      "faces": {
+        "north": {"texture": "#lid", "uv": [3, 0, 13, 2]},
+        "south": {"texture": "#lid", "uv": [3, 0, 13, 2]},
+        "west": {"texture": "#lid", "uv": [3, 0, 13, 2]},
+        "east": {"texture": "#lid", "uv": [3, 0, 13, 2]},
+        "up": {"texture": "#lid", "uv": [3, 3, 13, 13]}
+      }
+    },
+    {
+      "from": [6, 14, 6],
+      "to": [10, 15, 10],
+      "faces": {
+        "north": {"texture": "#lid", "uv": [6, 6, 10, 7]},
+        "south": {"texture": "#lid", "uv": [6, 6, 10, 7]},
+        "west": {"texture": "#lid", "uv": [6, 6, 10, 7]},
+        "east": {"texture": "#lid", "uv": [6, 6, 10, 7]},
+        "up": {"texture": "#lid", "uv": [6, 6, 10, 10]}
+      }
+    }
+  ]
+}

@@ -44,7 +44,11 @@ public final class MaterialProfiles {
                 Map.entry(ImperfectMaterials.RUBBER_GASKET.get(), new Profile(null, List.of(MaterialTrait.ELASTIC))),
                 Map.entry(ImperfectMaterials.RAW_MALACHITE.get(), new Profile("Cu2CO3(OH)2", List.of())),
                 Map.entry(ImperfectMaterials.RAW_CHALCOPYRITE.get(), new Profile("CuFeS2", List.of())),
-                Map.entry(ImperfectMaterials.RAW_NATIVE_COPPER.get(), new Profile("Cu", List.of()))
+                Map.entry(ImperfectMaterials.RAW_NATIVE_COPPER.get(), new Profile("Cu", List.of())),
+                Map.entry(ImperfectMaterials.SULFUR.get(), new Profile("S", List.of(MaterialTrait.VOLATILE))),
+                Map.entry(ImperfectMaterials.BONE_ASH.get(), new Profile("Ca3(PO4)2", List.of())),
+                Map.entry(ImperfectMaterials.CLAY_CRUCIBLE.get(), new Profile("1150 C max", List.of())),
+                Map.entry(ImperfectMaterials.FIREBRICK.get(), new Profile("1600 C max", List.of(MaterialTrait.HARDENED)))
         );
         profiles = map;
         return map;

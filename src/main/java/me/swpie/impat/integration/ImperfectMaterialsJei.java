@@ -36,6 +36,8 @@ public final class ImperfectMaterialsJei implements IModPlugin {
             IRecipeType.create(ImperfectMaterials.MODID, "forging", ProcessRecipe.class);
     private static final IRecipeType<ProcessRecipe> TAPPING =
             IRecipeType.create(ImperfectMaterials.MODID, "tapping", ProcessRecipe.class);
+    private static final IRecipeType<ProcessRecipe> CRUCIBLE =
+            IRecipeType.create(ImperfectMaterials.MODID, "crucible", ProcessRecipe.class);
 
     @Override
     public Identifier getPluginUid() {
@@ -49,7 +51,8 @@ public final class ImperfectMaterialsJei implements IModPlugin {
                 new ProcessCategory(ROASTING, "jei.impmat.category.roasting", ImperfectMaterials.ROASTING_OVEN_ITEM.get(), gui),
                 new ProcessCategory(BLOOMERY, "jei.impmat.category.bloomery", ImperfectMaterials.BLOOMERY_ITEM.get(), gui),
                 new ProcessCategory(FORGING, "jei.impmat.category.forging", ImperfectMaterials.TRIP_HAMMER_ITEM.get(), gui),
-                new ProcessCategory(TAPPING, "jei.impmat.category.tapping", ImperfectMaterials.LATEX_TAP.get(), gui)
+                new ProcessCategory(TAPPING, "jei.impmat.category.tapping", ImperfectMaterials.LATEX_TAP.get(), gui),
+                new ProcessCategory(CRUCIBLE, "jei.impmat.category.crucible", ImperfectMaterials.ALLOY_CRUCIBLE_ITEM.get(), gui)
         );
     }
 
@@ -61,6 +64,7 @@ public final class ImperfectMaterialsJei implements IModPlugin {
                 ImperfectMaterials.TRIP_HAMMER_ITEM.get(), Items.CAMPFIRE, ImperfectMaterials.WATERWHEEL_ITEM.get());
         registration.addCraftingStation(TAPPING,
                 ImperfectMaterials.LATEX_TAP.get(), ImperfectMaterials.RUBBER_LOG_ITEM.get());
+        registration.addCraftingStation(CRUCIBLE, ImperfectMaterials.ALLOY_CRUCIBLE_ITEM.get());
     }
 
     @Override
@@ -107,6 +111,29 @@ public final class ImperfectMaterialsJei implements IModPlugin {
                         List.of(new ItemStack(ImperfectMaterials.LATEX_TAP.get())),
                         new ItemStack(ImperfectMaterials.RAW_LATEX.get()),
                         90, "jei.impmat.note.tapping")
+        ));
+
+        ItemStack bronzeOut = new ItemStack(ImperfectMaterials.BRONZE_INGOT.get(), 4);
+        GradeStacks.setGrade(bronzeOut, MaterialGrade.B);
+        ItemStack brassOut = new ItemStack(ImperfectMaterials.BRASS_INGOT.get(), 4);
+        GradeStacks.setGrade(brassOut, MaterialGrade.B);
+        ItemStack threeCopper = new ItemStack(ImperfectMaterials.COPPER_INGOT.get(), 3);
+        GradeStacks.setGrade(threeCopper, MaterialGrade.B);
+
+        registration.addRecipes(CRUCIBLE, List.of(
+                new ProcessRecipe(
+                        List.of(threeCopper),
+                        List.of(new ItemStack(ImperfectMaterials.TIN_INGOT.get())),
+                        bronzeOut, 160, "jei.impmat.note.crucible_bronze"),
+                new ProcessRecipe(
+                        List.of(threeCopper),
+                        List.of(new ItemStack(ImperfectMaterials.ZINC_INGOT.get())),
+                        brassOut, 160, "jei.impmat.note.crucible_brass"),
+                new ProcessRecipe(
+                        List.of(new ItemStack(ImperfectMaterials.RAW_LATEX.get())),
+                        List.of(new ItemStack(ImperfectMaterials.SULFUR.get())),
+                        new ItemStack(ImperfectMaterials.CURED_RUBBER.get(), 2),
+                        60, "jei.impmat.note.crucible_vulcanize")
         ));
 
         var roasting = Component.translatable("jei.impmat.roasting");

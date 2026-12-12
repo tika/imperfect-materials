@@ -377,11 +377,219 @@ def synth_cable_burnout() -> list[float]:
     return finalize(buf, fade_in_ms=1.5, fade_out_ms=28.0)
 
 
+def synth_crucible_melt() -> list[float]:
+    """Low warm molten metal simmer & gentle hearth rumble (~0.90s)."""
+    rng = random.Random(50901)
+    dur = 0.90
+    n = int(dur * SAMPLE_RATE)
+    buf = [0.0] * n
+
+    # 1. Gentle hearth rumble (layered low-passed warm noise with slow convection breath)
+    noise_a = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+    noise_b = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+    rumble_sub = Biquad.lowpass(115.0, q=0.85).process(noise_a)
+    rumble_warm = Biquad.lowpass(240.0, q=0.8).process(noise_a)
+
+    # 2. Viscous molten simmer bands (warm mid-low noise, no watery high fizz)
+    simmer_lo = Biquad.bandpass(410.0, q=1.2).process(noise_b)
+    simmer_mid = Biquad.bandpass(790.0, q=1.4).process(noise_b)
+
+    # 3. Subtle heated crucible metallic resonance (damped warm modes)
+    res_modes = [
+        (134.0, 0.14),
+        (219.0, 0.09),
+        (347.0, 0.05),
+    ]
+    res_phases = [0.0] * len(res_modes)
+
+    for i in range(n):
+        t = i / SAMPLE_RATE
+        macro = smooth_env(t, 0.14, 0.60, dur)
+        # Slow hearth draft undulation
+        breath = 0.80 + 0.20 * math.sin(2.0 * math.pi * 2.4 * t + 0.4 * math.sin(2.0 * math.pi * 1.1 * t))
+        # Viscous molten convection simmer flutter
+        simmer_mod = 0.68 + 0.22 * math.sin(2.0 * math.pi * 6.8 * t) + 0.10 * math.sin(2.0 * math.pi * 11.3 * t + 1.2)
+
+        hearth = (0.72 * rumble_sub[i] + 0.50 * rumble_warm[i]) * breath
+        simmer = (0.34 * simmer_lo[i] + 0.20 * simmer_mid[i]) * simmer_mod
+
+        # Gentle thermal shimmer on the metallic crucible wall resonance
+        drift = 1.0 + 0.008 * math.sin(2.0 * math.pi * 3.1 * t)
+        metal = 0.0
+        for m_idx, (f0, amp) in enumerate(res_modes):
+            res_phases[m_idx] += 2.0 * math.pi * (f0 * drift) / SAMPLE_RATE
+            metal += amp * math.sin(res_phases[m_idx])
+        metal *= 0.85 + 0.15 * math.sin(2.0 * math.pi * 4.7 * t)
+
+        buf[i] = macro * (hearth + simmer + metal)
+
+    # 4. Slow, heavy molten metal bubble swells tucked gently into the simmer
+    molten_bubbles = [
+        (0.18, 0.095, 145.0, 225.0, 0.11),
+        (0.39, 0.110, 128.0, 198.0, 0.13),
+        (0.56, 0.088, 165.0, 250.0, 0.09),
+        (0.71, 0.080, 138.0, 205.0, 0.07),
+    ]
+    for start_s, bdur, f0, f1, amp in molten_bubbles:
+        add_droplet(buf, start_s, bdur, f0, f1, amp)
+
+    buf = Biquad.lowpass(2200.0, q=0.7071).process(buf)
+    return finalize(buf, fade_in_ms=14.0, fade_out_ms=48.0)
+
+
+def synth_zinc_vaporize() -> list[float]:
+    """Sharp, high-pitched pressurized hiss/whoosh of escaping zinc vapor (~0.75s)."""
+    rng = random.Random(60751)
+    dur = 0.75
+    n = int(dur * SAMPLE_RATE)
+    buf = [0.0] * n
+
+    noise_a = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+    noise_b = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+
+    # Multi-band white noise for sharp onset + descending pressurized hiss tail
+    whoosh_body = Biquad.bandpass(920.0, q=1.1).process(noise_a)
+    hiss_mid = Biquad.bandpass(2150.0, q=1.3).process(noise_a)
+    hiss_hi = Biquad.bandpass(4200.0, q=1.5).process(noise_b)
+    hiss_pierce = Biquad.bandpass(6300.0, q=2.2).process(noise_b)
+
+    # Subtle pressurized nozzle whistle sweeping downward as vapor pressure drops
+    whistle_phase = 0.0
+    for i in range(n):
+        t = i / SAMPLE_RATE
+        u = min(1.0, t / dur)
+
+        # Sharp pressurized burst envelope + smooth descending hiss tail
+        burst_env = exp_env(t, 0.004, 0.085)
+        tail_env = exp_env(t, 0.006, 0.255)
+        flutter = 0.88 + 0.12 * math.sin(2.0 * math.pi * 36.0 * t + 0.5 * math.sin(2.0 * math.pi * 13.0 * t))
+
+        # Spectral descent: bright/sharp high bands dominate early, lower hiss bands carry the tail
+        hi_weight = (1.0 - 0.82 * (u ** 0.75))
+        mid_weight = 0.42 + 0.58 * (1.0 - u) * (0.4 + 0.6 * u)
+
+        hiss = (
+            0.34 * whoosh_body[i] * burst_env
+            + 0.44 * hiss_mid[i] * tail_env * mid_weight * flutter
+            + 0.56 * hiss_hi[i] * tail_env * (0.25 + 0.75 * hi_weight) * flutter
+            + 0.46 * hiss_pierce[i] * exp_env(t, 0.003, 0.165) * hi_weight
+        )
+
+        # Descending pressurized vapor whistle (3900 Hz -> 1950 Hz), textured by noise
+        f_whistle = 1950.0 + 1950.0 * math.exp(-t / 0.24)
+        whistle_phase += 2.0 * math.pi * f_whistle / SAMPLE_RATE
+        whistle_env = exp_env(t, 0.005, 0.15)
+        whistle = 0.11 * whistle_env * math.sin(whistle_phase) * (0.75 + 0.25 * hiss_hi[i])
+
+        buf[i] = hiss + whistle
+
+    # Clean roll-off above 8.2 kHz: unmistakably sharp & high-pitched without ear fatigue
+    buf = Biquad.lowpass(8200.0, q=0.7071).process(buf)
+    return finalize(buf, fade_in_ms=2.0, fade_out_ms=34.0)
+
+
+def synth_lining_crack() -> list[float]:
+    """Crisp, brittle ceramic/stone fracture snap + dry crackle tail (~0.55s)."""
+    rng = random.Random(70551)
+    dur = 0.55
+    n = int(dur * SAMPLE_RATE)
+    buf = [0.0] * n
+
+    noise_a = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+    noise_b = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+
+    snap_mid = Biquad.bandpass(1950.0, q=1.6).process(noise_a)
+    snap_hi = Biquad.bandpass(4100.0, q=1.8).process(noise_a)
+    snap_air = Biquad.bandpass(6200.0, q=2.0).process(noise_b)
+    grit_noise = Biquad.highpass(2100.0, q=0.8).process(noise_b)
+
+    # Stiff, inharmonic ceramic/refractory stone modal frequencies
+    ceramic_modes = [
+        (860.0, 0.24, 0.024),
+        (1530.0, 0.22, 0.018),
+        (2470.0, 0.18, 0.013),
+        (3680.0, 0.12, 0.009),
+    ]
+
+    knock_phase = 0.0
+    for i in range(n):
+        t = i / SAMPLE_RATE
+
+        # 1. Primary brittle fracture snap at t = 0.003s
+        t1 = t - 0.003
+        if t1 > 0.0:
+            f_knock = 145.0 + 175.0 * math.exp(-t1 / 0.008)
+            knock_phase += 2.0 * math.pi * f_knock / SAMPLE_RATE
+            stone_knock = 0.42 * exp_env(t1, 0.0008, 0.016) * math.sin(knock_phase)
+
+            snap_burst = (
+                0.68 * exp_env(t1, 0.0006, 0.011) * snap_mid[i]
+                + 0.72 * exp_env(t1, 0.0005, 0.009) * snap_hi[i]
+                + 0.45 * exp_env(t1, 0.0005, 0.007) * snap_air[i]
+            )
+
+            ring = 0.0
+            for freq, amp, tau in ceramic_modes:
+                ring += amp * exp_env(t1, 0.0006, tau) * math.sin(2.0 * math.pi * freq * t1)
+        else:
+            stone_knock = 0.0
+            snap_burst = 0.0
+            ring = 0.0
+
+        # 2. Secondary fracture propagation split at t = 0.056s
+        t2 = t - 0.056
+        if t2 > 0.0:
+            split2 = (
+                0.42 * exp_env(t2, 0.0006, 0.008) * snap_hi[i]
+                + 0.30 * exp_env(t2, 0.0007, 0.010) * snap_mid[i]
+                + 0.16 * exp_env(t2, 0.0006, 0.012) * math.sin(2.0 * math.pi * 2180.0 * t2)
+                + 0.11 * exp_env(t2, 0.0006, 0.009) * math.sin(2.0 * math.pi * 3340.0 * t2)
+            )
+        else:
+            split2 = 0.0
+
+        # 3. Subtle dry refractory dust/grit settling under the crackle tail
+        t_grit = t - 0.035
+        grit = 0.075 * exp_env(t_grit, 0.015, 0.16) * grit_noise[i] if t_grit > 0.0 else 0.0
+
+        buf[i] = stone_knock + snap_burst + ring + split2 + grit
+
+    # 4. Dry ceramic micro-crackle & spall tail (crisp brittle ticks decaying over 0.09..0.46s)
+    crackle_events = [
+        (0.092, 0.28, 2850.0, 0.0042),
+        (0.118, 0.22, 3720.0, 0.0036),
+        (0.156, 0.25, 2240.0, 0.0048),
+        (0.189, 0.17, 4290.0, 0.0032),
+        (0.234, 0.19, 3110.0, 0.0040),
+        (0.278, 0.13, 3950.0, 0.0030),
+        (0.326, 0.11, 2680.0, 0.0038),
+        (0.382, 0.08, 3540.0, 0.0032),
+        (0.445, 0.05, 3180.0, 0.0028),
+    ]
+    for ct, amp_c, freq_c, tau_c in crackle_events:
+        start_i = int(ct * SAMPLE_RATE)
+        span = int(0.018 * SAMPLE_RATE)
+        for k in range(span):
+            pos = start_i + k
+            if pos >= n:
+                break
+            kt = k / SAMPLE_RATE
+            env = exp_env(kt, 0.0004, tau_c)
+            tone = math.sin(2.0 * math.pi * freq_c * kt) + 0.45 * math.sin(2.0 * math.pi * (freq_c * 1.47) * kt)
+            buf[pos] += amp_c * env * (0.55 * tone + 0.65 * snap_hi[pos])
+
+    buf = Biquad.lowpass(7600.0, q=0.7071).process(buf)
+    return finalize(buf, fade_in_ms=1.0, fade_out_ms=26.0)
+
+
 SOUNDS: dict[str, Callable[[], list[float]]] = {
     "waterwheel_turn": synth_waterwheel_turn,
     "pump_leak": synth_pump_leak,
     "gasket_seal": synth_gasket_seal,
     "cable_burnout": synth_cable_burnout,
+    "crucible_melt": synth_crucible_melt,
+    "zinc_vaporize": synth_zinc_vaporize,
+    "lining_crack": synth_lining_crack,
 }
 
 

@@ -103,7 +103,11 @@ public final class CopperFurnaceEntity extends BlockEntity {
 
     void inspectOrCollect(ServerPlayer player, BlockState state, boolean atBase) {
         if (furnace.output() != null && atBase) {
+            boolean roaster = furnace.kind() == Furnace.Kind.ROASTER;
             player.getInventory().placeItemBackInInventory(stackOf(furnace.takeOutput()), false);
+            if (roaster) {
+                player.getInventory().placeItemBackInInventory(new ItemStack(ImperfectMaterials.SULFUR.get()), false);
+            }
             setChanged();
             if (level instanceof ServerLevel server) {
                 server.setBlock(worldPosition, state.setValue(CopperFurnaceBlock.READY, false), Block.UPDATE_CLIENTS);

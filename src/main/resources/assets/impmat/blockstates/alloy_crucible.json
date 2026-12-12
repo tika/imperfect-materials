@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "firebrick=false,sealed=false,stage=0": {"model": "impmat:block/alloy_crucible_clay_open_idle"},
+    "firebrick=false,sealed=false,stage=1": {"model": "impmat:block/alloy_crucible_clay_open_molten"},
+    "firebrick=false,sealed=false,stage=2": {"model": "impmat:block/alloy_crucible_clay_open_ready"},
+    "firebrick=false,sealed=false,stage=3": {"model": "impmat:block/alloy_crucible_cracked_open"},
+    "firebrick=false,sealed=true,stage=0": {"model": "impmat:block/alloy_crucible_clay_sealed"},
+    "firebrick=false,sealed=true,stage=1": {"model": "impmat:block/alloy_crucible_clay_sealed"},
+    "firebrick=false,sealed=true,stage=2": {"model": "impmat:block/alloy_crucible_clay_sealed"},
+    "firebrick=false,sealed=true,stage=3": {"model": "impmat:block/alloy_crucible_cracked_sealed"},
+    "firebrick=true,sealed=false,stage=0": {"model": "impmat:block/alloy_crucible_brick_open_idle"},
+    "firebrick=true,sealed=false,stage=1": {"model": "impmat:block/alloy_crucible_brick_open_molten"},
+    "firebrick=true,sealed=false,stage=2": {"model": "impmat:block/alloy_crucible_brick_open_ready"},
+    "firebrick=true,sealed=false,stage=3": {"model": "impmat:block/alloy_crucible_cracked_open"},
+    "firebrick=true,sealed=true,stage=0": {"model": "impmat:block/alloy_crucible_brick_sealed"},
+    "firebrick=true,sealed=true,stage=1": {"model": "impmat:block/alloy_crucible_brick_sealed"},
+    "firebrick=true,sealed=true,stage=2": {"model": "impmat:block/alloy_crucible_brick_sealed"},
+    "firebrick=true,sealed=true,stage=3": {"model": "impmat:block/alloy_crucible_cracked_sealed"}
+  }
+}

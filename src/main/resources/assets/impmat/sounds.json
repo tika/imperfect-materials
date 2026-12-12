@@ -46,5 +46,23 @@
     "sounds": [
       "impmat:block/cable_burnout"
     ]
+  },
+  "block.alloy_crucible.melt": {
+    "subtitle": "subtitles.impmat.crucible_melt",
+    "sounds": [
+      "impmat:block/crucible_melt"
+    ]
+  },
+  "block.alloy_crucible.zinc_vaporize": {
+    "subtitle": "subtitles.impmat.zinc_vaporize",
+    "sounds": [
+      "impmat:block/zinc_vaporize"
+    ]
+  },
+  "block.alloy_crucible.lining_crack": {
+    "subtitle": "subtitles.impmat.lining_crack",
+    "sounds": [
+      "impmat:block/lining_crack"
+    ]
   }
 }

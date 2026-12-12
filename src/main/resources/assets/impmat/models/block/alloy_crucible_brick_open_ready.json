@@ -1,0 +1,9 @@
+{
+  "parent": "impmat:block/alloy_crucible_open_ready_base",
+  "textures": {
+    "wall": "impmat:block/crucible_brick_wall",
+    "interior": "impmat:block/furnace_cold",
+    "molten": "impmat:block/crucible_molten",
+    "particle": "impmat:block/crucible_brick_wall"
+  }
+}

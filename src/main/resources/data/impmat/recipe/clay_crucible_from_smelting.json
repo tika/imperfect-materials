@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "impmat:unfired_crucible",
+  "result": {
+    "id": "impmat:clay_crucible"
+  },
+  "experience": 0.3,
+  "cookingtime": 200
+}

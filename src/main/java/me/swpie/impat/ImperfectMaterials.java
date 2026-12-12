@@ -1,6 +1,8 @@
 package me.swpie.impat;
 
 import me.swpie.impat.foundation.ModDataComponents;
+import me.swpie.impat.foundation.block.AlloyCrucibleBlock;
+import me.swpie.impat.foundation.block.AlloyCrucibleEntity;
 import me.swpie.impat.foundation.block.AssayBlock;
 import me.swpie.impat.foundation.block.CopperCableBlock;
 import me.swpie.impat.foundation.block.CopperCableEntity;
@@ -39,6 +41,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.random.WeightedList;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SaplingBlock;
@@ -102,6 +107,20 @@ public class ImperfectMaterials {
     public static final DeferredHolder<SoundEvent, SoundEvent> PUMP_LEAK = machineSound("water_pump.leak");
     public static final DeferredHolder<SoundEvent, SoundEvent> GASKET_SEAL = machineSound("water_pump.seal");
     public static final DeferredHolder<SoundEvent, SoundEvent> CABLE_BURNOUT = machineSound("copper_cable.burnout");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRUCIBLE_MELT = machineSound("alloy_crucible.melt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ZINC_VAPORIZE = machineSound("alloy_crucible.zinc_vaporize");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LINING_CRACK = machineSound("alloy_crucible.lining_crack");
+
+    public static final DeferredBlock<AlloyCrucibleBlock> ALLOY_CRUCIBLE = BLOCKS.registerBlock(
+            "alloy_crucible", AlloyCrucibleBlock::new, properties -> properties.mapColor(MapColor.TERRACOTTA_ORANGE)
+                    .strength(3.0F).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.BLOCK)
+                    .lightLevel(state -> {
+                        int st = state.getValue(AlloyCrucibleBlock.STAGE);
+                        return (st == 1 || st == 2) ? 13 : 0;
+                    }));
+    public static final DeferredItem<BlockItem> ALLOY_CRUCIBLE_ITEM = ITEMS.registerSimpleBlockItem(ALLOY_CRUCIBLE);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AlloyCrucibleEntity>> ALLOY_CRUCIBLE_ENTITY =
+            BLOCK_ENTITIES.register("alloy_crucible", () -> new BlockEntityType<>(AlloyCrucibleEntity::new, ALLOY_CRUCIBLE.get()));
 
     public static final DeferredBlock<CopperFurnaceBlock> ROASTING_OVEN = registerCopperFurnace("roasting_oven");
     public static final DeferredBlock<CopperFurnaceBlock> BLOOMERY = registerCopperFurnace("bloomery_brick");
@@ -194,6 +213,19 @@ public class ImperfectMaterials {
     public static final DeferredItem<FieldManualItem> FIELD_MANUAL = ITEMS.registerItem(
             "field_manual", FieldManualItem::new, () -> new Item.Properties().stacksTo(1));
 
+    // Age 0-1 Chemistry, Ceramics & Instruments
+    public static final DeferredItem<Item> SULFUR = ITEMS.registerSimpleItem("sulfur");
+    public static final DeferredItem<Item> BONE_ASH = ITEMS.registerSimpleItem("bone_ash");
+    public static final DeferredItem<Item> UNFIRED_CRUCIBLE = ITEMS.registerSimpleItem("unfired_crucible");
+    public static final DeferredItem<Item> CLAY_CRUCIBLE = ITEMS.registerSimpleItem("clay_crucible");
+    public static final DeferredItem<Item> FIREBRICK = ITEMS.registerSimpleItem("firebrick");
+    public static final DeferredItem<Item> PYROMETER = ITEMS.registerItem(
+            "pyrometer", Item::new, () -> new Item.Properties().stacksTo(1));
+    public static final ToolMaterial BRONZE_TOOL_MATERIAL = new ToolMaterial(
+            BlockTags.INCORRECT_FOR_IRON_TOOL, 380, 6.5F, 2.0F, 14, ItemTags.IRON_TOOL_MATERIALS);
+    public static final DeferredItem<Item> BRONZE_PICKAXE = ITEMS.registerItem(
+            "bronze_pickaxe", Item::new, () -> new Item.Properties().pickaxe(BRONZE_TOOL_MATERIAL, 1.0F, -2.8F));
+
     private static DeferredHolder<SoundEvent, SoundEvent> machineSound(String id) {
         return SOUNDS.register("block." + id, SoundEvent::createVariableRangeEvent);
     }
@@ -261,8 +293,11 @@ public class ImperfectMaterials {
             .displayItems((parameters, output) -> {
                 // Guide & machines
                 output.accept(FIELD_MANUAL.get());
+                output.accept(PYROMETER.get());
+                output.accept(BRONZE_PICKAXE.get());
                 output.accept(ROASTING_OVEN_ITEM.get());
                 output.accept(BLOOMERY_ITEM.get());
+                output.accept(ALLOY_CRUCIBLE_ITEM.get());
                 output.accept(TRIP_HAMMER_ITEM.get());
                 output.accept(WATERWHEEL_ITEM.get());
                 output.accept(WATER_PUMP_ITEM.get());
@@ -297,6 +332,11 @@ public class ImperfectMaterials {
                 output.accept(TIN_ORE_ITEM.get());
                 output.accept(RAW_ZINC.get());
                 output.accept(RAW_TIN.get());
+                output.accept(SULFUR.get());
+                output.accept(BONE_ASH.get());
+                output.accept(UNFIRED_CRUCIBLE.get());
+                output.accept(CLAY_CRUCIBLE.get());
+                output.accept(FIREBRICK.get());
                 // All quality variants (Crude -> Electrolytic) for each metal & alloy
                 for (GradedItem ingot : new GradedItem[]{
                         COPPER_INGOT.get(), TIN_INGOT.get(), ZINC_INGOT.get(), BRONZE_INGOT.get(), BRASS_INGOT.get()}) {

@@ -1,0 +1,61 @@
+{
+  "description": "Load 3 Copper Ingots and 1 Tin Ingot into an Alloy Crucible, fire it with Charcoal, measure live temperature with a Brass Pyrometer, save and reload mid-melt, and collect 4 Bronze Ingots.",
+  "max_ticks": 300,
+  "blocks": {
+    "crucible": {
+      "block": "impmat:alloy_crucible",
+      "pos": [2, 1, 1],
+      "place": true,
+      "item_fields": [
+        "in_0",
+        "in_1",
+        "in_2",
+        "in_3",
+        "output"
+      ]
+    }
+  },
+  "inventory": [
+    { "slot": 0, "item": "impmat:copper_ingot", "count": 3 },
+    { "slot": 1, "item": "impmat:tin_ingot", "count": 1 },
+    { "slot": 2, "item": "minecraft:charcoal", "count": 1 },
+    { "slot": 3, "item": "impmat:pyrometer", "count": 1 }
+  ],
+  "actions": [
+    { "at": 1, "type": "use", "target": "crucible", "slot": 0, "label": "load copper 1" },
+    { "at": 2, "type": "use", "target": "crucible", "slot": 0, "label": "load copper 2" },
+    { "at": 3, "type": "use", "target": "crucible", "slot": 0, "label": "load copper 3" },
+    { "at": 4, "type": "use", "target": "crucible", "slot": 1, "label": "load tin" },
+    { "at": 5, "type": "use", "target": "crucible", "slot": 2, "label": "fire crucible with charcoal" },
+    { "at": 100, "type": "use", "target": "crucible", "slot": 3, "label": "measure temp with brass pyrometer" },
+    { "at": 120, "type": "save_reload", "name": "crucible_reload", "target": "crucible", "into": [0, 1, 1], "label": "save and reload hot crucible" },
+    { "type": "wait", "target": "crucible", "properties": { "stage": "2" }, "timeout": 260, "mark": "bronze_ready", "label": "wait for bronze melt to finish" },
+    { "type": "use", "target": "crucible", "slot": 8, "label": "collect 4 bronze ingots" }
+  ],
+  "expectations": [
+    {
+      "name": "bronze_collected",
+      "type": "inventory",
+      "item": "impmat:bronze_ingot",
+      "count": 4
+    },
+    {
+      "name": "pyrometer_kept",
+      "type": "inventory",
+      "item": "impmat:pyrometer",
+      "count": 1
+    }
+  ],
+  "transforms": [
+    {
+      "consume": {
+        "impmat:copper_ingot": 3,
+        "impmat:tin_ingot": 1,
+        "minecraft:charcoal": 1
+      },
+      "produce": {
+        "impmat:bronze_ingot": 4
+      }
+    }
+  ]
+}
