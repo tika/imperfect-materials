@@ -65,6 +65,7 @@
   "block.impmat.fluid_tank": "Workshop Fluid Tank",
   "block.impmat.fluid_pipe": "Brass Fluid Pipe",
   "item.impmat.wrench": "Workshop Wrench",
+  "item.impmat.flux_singularity": "Flux Singularity",
   "machine.impmat.fluid_pipe.mode": "Pipe [%s]: %s",
   "block.impmat.gas_tank": "Pressurized Gas Cylinder",
   "block.impmat.casting_basin": "Ceramic Casting Basin",

@@ -345,6 +345,7 @@ public class ImperfectMaterials {
             "pyrometer", Item::new, () -> new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> WRENCH = ITEMS.registerItem(
             "wrench", Item::new, () -> new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> FLUX_SINGULARITY = ITEMS.registerSimpleItem("flux_singularity");
     public static final ToolMaterial BRONZE_TOOL_MATERIAL = new ToolMaterial(
             BlockTags.INCORRECT_FOR_IRON_TOOL, 380, 6.5F, 2.0F, 14, ItemTags.IRON_TOOL_MATERIALS);
     public static final DeferredItem<Item> BRONZE_PICKAXE = ITEMS.registerItem(
@@ -452,7 +453,7 @@ public class ImperfectMaterials {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.impmat"))
             .withTabsBefore(CreativeModeTabs.COMBAT)
-            .icon(() -> WATERWHEEL_ITEM.get().getDefaultInstance())
+            .icon(() -> FLUX_SINGULARITY.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
                 // Guide & machines
                 output.accept(FIELD_MANUAL.get());
