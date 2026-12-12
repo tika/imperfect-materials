@@ -34,6 +34,8 @@ import me.swpie.impat.foundation.block.PiezoCrystalBlock;
 import me.swpie.impat.foundation.block.QuenchTroughBlock;
 import me.swpie.impat.foundation.block.RomanConcreteBlock;
 import me.swpie.impat.foundation.block.RubberLogBlock;
+import me.swpie.impat.foundation.block.SinteringPressBlock;
+import me.swpie.impat.foundation.block.SinteringPressEntity;
 import me.swpie.impat.foundation.block.SulfurVentBlock;
 import me.swpie.impat.foundation.block.TappedRubberLogBlock;
 import me.swpie.impat.foundation.block.TappedRubberLogEntity;
@@ -45,6 +47,7 @@ import me.swpie.impat.foundation.block.WaterwheelBlock;
 import me.swpie.impat.foundation.block.WaterwheelEntity;
 import me.swpie.impat.foundation.block.WorkshopLampBlock;
 import me.swpie.impat.foundation.block.WorkshopLampEntity;
+import me.swpie.impat.foundation.entity.FerrofluidSlime;
 import me.swpie.impat.foundation.fluid.ModFluids;
 import me.swpie.impat.foundation.item.FieldManualItem;
 import me.swpie.impat.foundation.item.GradeStacks;
@@ -56,7 +59,13 @@ import me.swpie.impat.foundation.loot.PlacedOre;
 import me.swpie.impat.foundation.loot.WorkshopChestLoot;
 import me.swpie.impat.foundation.utils.MaterialGrade;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.item.*;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -128,6 +137,29 @@ public class ImperfectMaterials {
 
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
+    public static final DeferredRegister<EntityType<?>> ENTITIES =
+            DeferredRegister.create(Registries.ENTITY_TYPE, MODID);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<FerrofluidSlime>> FERROFLUID_SLIME =
+            ENTITIES.register("ferrofluid_slime", () -> EntityType.Builder.of(FerrofluidSlime::new, MobCategory.MONSTER)
+                    .sized(0.52F, 0.52F).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(MODID, "ferrofluid_slime"))));
+    public static final DeferredItem<SpawnEggItem> FERROFLUID_SLIME_SPAWN_EGG = ITEMS.registerItem(
+            "ferrofluid_slime_spawn_egg",
+            props -> new SpawnEggItem(props.spawnEgg(FERROFLUID_SLIME.get())),
+            Item.Properties::new);
+
+    public static final DeferredBlock<SinteringPressBlock> SINTERING_PRESS = BLOCKS.registerBlock(
+            "sintering_press", SinteringPressBlock::new, properties -> properties.mapColor(MapColor.METAL)
+                    .strength(3.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().pushReaction(PushReaction.BLOCK)
+                    .lightLevel(state -> state.getValue(SinteringPressBlock.STAGE) == 1 ? 10 : 0));
+    public static final DeferredItem<BlockItem> SINTERING_PRESS_ITEM = ITEMS.registerSimpleBlockItem(SINTERING_PRESS);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SinteringPressEntity>> SINTERING_PRESS_ENTITY =
+            BLOCK_ENTITIES.register("sintering_press", () -> new BlockEntityType<>(SinteringPressEntity::new, SINTERING_PRESS.get()));
+
+    public static final DeferredItem<Item> FERROFLUID = ITEMS.registerSimpleItem("ferrofluid");
+    public static final DeferredItem<Item> CERAMIC_MAGNET = ITEMS.registerSimpleItem("ceramic_magnet");
+    public static final DeferredItem<Item> TUNGSTEN_CARBIDE = ITEMS.registerSimpleItem("tungsten_carbide");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> ROAST_DRAFT = machineSound("roasting_oven.draft");
     public static final DeferredHolder<SoundEvent, SoundEvent> BLOOMERY_DRAFT = machineSound("bloomery.draft");
@@ -508,7 +540,9 @@ public class ImperfectMaterials {
                 output.accept(BIMETALLIC_SWITCH_ITEM.get());
                 output.accept(CRYSTALLIZING_DISH_ITEM.get());
                 output.accept(CVD_CHAMBER_ITEM.get());
+                output.accept(SINTERING_PRESS_ITEM.get());
                 output.accept(FLUX_LEVITATOR_ITEM.get());
+                output.accept(FERROFLUID_SLIME_SPAWN_EGG.get());
                 output.accept(AEROGEL_BLOCK_ITEM.get());
                 output.accept(ROMAN_CONCRETE_ITEM.get());
                 output.accept(BRONZE_DRAWPLATE.get());
@@ -584,6 +618,9 @@ public class ImperfectMaterials {
                 output.accept(PRECISION_COIL.get());
                 output.accept(TURBINE_IMPELLER.get());
                 output.accept(GRAPHENE_SHEET.get());
+                output.accept(FERROFLUID.get());
+                output.accept(CERAMIC_MAGNET.get());
+                output.accept(TUNGSTEN_CARBIDE.get());
                 output.accept(SILICA_AEROGEL.get());
                 output.accept(SPLIT_OCTAHEDRON.get());
                 output.accept(QUASICRYSTAL_CORE.get());
@@ -625,6 +662,9 @@ public class ImperfectMaterials {
         SOUNDS.register(modEventBus);
         BLOCKS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
+        ENTITIES.register(modEventBus);
+        modEventBus.addListener(this::registerEntityAttributes);
+        modEventBus.addListener(this::registerSpawnPlacements);
         LOOT_MODIFIERS.register(modEventBus);
         PlacedOre.register(modEventBus);
         // Register the Deferred Register to the mod event bus so items get registered
@@ -651,6 +691,17 @@ public class ImperfectMaterials {
     private void commonSetup(FMLCommonSetupEvent event) {
         LOGGER.info("Imperfect Materials initialized (technicalTooltips={})",
                 Config.TECHNICAL_TOOLTIPS.getAsBoolean());
+    }
+
+    private void registerEntityAttributes(EntityAttributeCreationEvent event) {
+        event.put(FERROFLUID_SLIME.get(), FerrofluidSlime.createAttributes().build());
+    }
+
+    private void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
+        event.register(FERROFLUID_SLIME.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, rand) -> pos.getY() < 40 && level.getRawBrightness(pos, 0) <= 7,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     private void registerCapabilities(RegisterCapabilitiesEvent event) {

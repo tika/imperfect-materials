@@ -157,6 +157,15 @@ public enum MaterialTrait {
             ".#.#.#.",
             "..#.#..",
             "...#..."
+    }),
+    MAGNETIC("Magnetic", 0xFF58ACD9, 0xFF1A222E, new String[]{
+            ".##.##.",
+            "#.....#",
+            "#.....#",
+            "#.....#",
+            "##...##",
+            ".#####.",
+            "......."
     });
 
     private final String label;

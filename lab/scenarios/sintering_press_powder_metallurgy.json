@@ -1,0 +1,29 @@
+{
+  "description": "Load Magnetic Ferrofluid and an Iron Ingot into a Powder Metallurgy Sintering Press, save and reload mid-sinter, and collect 2x Sintered Ceramic Magnets.",
+  "max_ticks": 100,
+  "blocks": {
+    "press": {
+      "block": "impmat:sintering_press",
+      "pos": [2, 1, 1],
+      "place": true,
+      "item_fields": ["first", "output"]
+    }
+  },
+  "inventory": [
+    { "slot": 0, "item": "impmat:ferrofluid", "count": 1 },
+    { "slot": 1, "item": "minecraft:iron_ingot", "count": 1 }
+  ],
+  "actions": [
+    { "at": 2, "type": "use", "target": "press", "slot": 0, "label": "load magnetic ferrofluid" },
+    { "at": 4, "type": "use", "target": "press", "slot": 1, "label": "load iron ingot and begin sintering" },
+    { "at": 20, "type": "save_reload", "name": "press_reload", "target": "press", "into": [0, 1, 1], "label": "save and reload active sintering press" },
+    { "type": "wait", "target": "press", "properties": { "stage": "2" }, "timeout": 80, "mark": "magnet_ready", "label": "wait for ceramic magnets to finish sintering" },
+    { "type": "use", "target": "press", "slot": 8, "label": "collect 2x sintered ceramic magnets" }
+  ],
+  "expectations": [
+    { "name": "magnets_collected", "type": "inventory", "item": "impmat:ceramic_magnet", "count": 2 }
+  ],
+  "transforms": [
+    { "consume": { "impmat:ferrofluid": 1, "minecraft:iron_ingot": 1 }, "produce": { "impmat:ceramic_magnet": 2 } }
+  ]
+}

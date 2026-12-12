@@ -78,7 +78,10 @@ public final class MaterialProfiles {
                 Map.entry(ImperfectMaterials.SPLIT_OCTAHEDRON.get(), new Profile("Fractured Lattice", List.of(MaterialTrait.METAMATERIAL))),
                 Map.entry(ImperfectMaterials.QUASICRYSTAL_CORE.get(), new Profile("Aperiodic Crystal", List.of(MaterialTrait.METAMATERIAL))),
                 Map.entry(ImperfectMaterials.MOBIUS_RESONATOR.get(), new Profile("Topological Loop", List.of(MaterialTrait.METAMATERIAL, MaterialTrait.SUPERCONDUCTING))),
-                Map.entry(ImperfectMaterials.FLUX_SINGULARITY.get(), new Profile("Stabilized Singularity", List.of(MaterialTrait.METAMATERIAL, MaterialTrait.SUPERCONDUCTING)))
+                Map.entry(ImperfectMaterials.FLUX_SINGULARITY.get(), new Profile("Stabilized Singularity", List.of(MaterialTrait.METAMATERIAL, MaterialTrait.SUPERCONDUCTING))),
+                Map.entry(ImperfectMaterials.FERROFLUID.get(), new Profile("Magnetic Colloid", List.of(MaterialTrait.MAGNETIC))),
+                Map.entry(ImperfectMaterials.CERAMIC_MAGNET.get(), new Profile("Sintered Ferrite", List.of(MaterialTrait.MAGNETIC, MaterialTrait.HARDENED))),
+                Map.entry(ImperfectMaterials.TUNGSTEN_CARBIDE.get(), new Profile("WC · Sintered", List.of(MaterialTrait.HARDENED, MaterialTrait.DENSE)))
         );
         profiles = map;
         return map;

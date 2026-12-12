@@ -28,6 +28,7 @@
     "impmat:roman_concrete",
     "impmat:crystallizing_dish",
     "impmat:cvd_chamber",
-    "impmat:flux_levitator"
+    "impmat:flux_levitator",
+    "impmat:sintering_press"
   ]
 }

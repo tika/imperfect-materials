@@ -1,5 +1,6 @@
 package me.swpie.impat;
 
+import me.swpie.impat.client.FerrofluidSlimeRenderer;
 import me.swpie.impat.client.FieldManualScreen;
 import me.swpie.impat.client.MaterialTooltipRenderer;
 import me.swpie.impat.client.WaterwheelRenderer;
@@ -76,6 +77,7 @@ public class ImperfectMaterialsClient {
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ImperfectMaterials.WATERWHEEL_ENTITY.get(), WaterwheelRenderer::new);
+        event.registerEntityRenderer(ImperfectMaterials.FERROFLUID_SLIME.get(), FerrofluidSlimeRenderer::new);
     }
 
     @SubscribeEvent

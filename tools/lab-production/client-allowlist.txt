@@ -20,3 +20,4 @@ me.swpie.impat.client.WorkshopGuideRenderer$CornerBracketOutline  # CustomBlockO
 me.swpie.impat.client.FieldManualScreen  # Client-only Screen opened via FieldManualItem.setClientOpener from ImperfectMaterialsClient.
 me.swpie.impat.client.FieldManualScreen$Placed  # Record nested in client-only FieldManualScreen.
 me.swpie.impat.client.MaterialTooltipRenderer  # ClientTooltipComponent registered only from client-only ImperfectMaterialsClient.
+me.swpie.impat.client.FerrofluidSlimeRenderer  # EntityRenderer registered only from client-only ImperfectMaterialsClient.

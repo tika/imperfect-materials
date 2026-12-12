@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IBI",
+    "IPI",
+    "IFI"
+  ],
+  "key": {
+    "I": "#c:ingots/iron",
+    "B": "impmat:bronze_ingot",
+    "P": "minecraft:piston",
+    "F": "impmat:firebrick"
+  },
+  "result": {
+    "id": "impmat:sintering_press"
+  }
+}
