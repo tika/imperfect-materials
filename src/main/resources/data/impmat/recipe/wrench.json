@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "B B",
+    " B ",
+    " R "
+  ],
+  "key": {
+    "B": "impmat:bronze_ingot",
+    "R": "impmat:cured_rubber"
+  },
+  "result": {
+    "id": "impmat:wrench"
+  }
+}

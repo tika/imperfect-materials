@@ -343,6 +343,8 @@ public class ImperfectMaterials {
     public static final DeferredItem<Item> FIREBRICK = ITEMS.registerSimpleItem("firebrick");
     public static final DeferredItem<Item> PYROMETER = ITEMS.registerItem(
             "pyrometer", Item::new, () -> new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> WRENCH = ITEMS.registerItem(
+            "wrench", Item::new, () -> new Item.Properties().stacksTo(1));
     public static final ToolMaterial BRONZE_TOOL_MATERIAL = new ToolMaterial(
             BlockTags.INCORRECT_FOR_IRON_TOOL, 380, 6.5F, 2.0F, 14, ItemTags.IRON_TOOL_MATERIALS);
     public static final DeferredItem<Item> BRONZE_PICKAXE = ITEMS.registerItem(
@@ -454,6 +456,7 @@ public class ImperfectMaterials {
             .displayItems((parameters, output) -> {
                 // Guide & machines
                 output.accept(FIELD_MANUAL.get());
+                output.accept(WRENCH.get());
                 output.accept(PYROMETER.get());
                 output.accept(BRONZE_PICKAXE.get());
                 output.accept(NITINOL_PICKAXE.get());

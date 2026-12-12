@@ -5,7 +5,12 @@ import me.swpie.impat.ImperfectMaterials;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -21,6 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -123,5 +129,46 @@ public final class FluidPipeBlock extends BaseEntityBlock {
         if (level.isClientSide()) return null;
         return createTickerHelper(type, ImperfectMaterials.FLUID_PIPE_ENTITY.get(),
                 (lvl, p, st, be) -> be.tick((ServerLevel) lvl, p));
+    }
+
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                          Player player, InteractionHand hand, BlockHitResult hit) {
+        if (stack.is(ImperfectMaterials.WRENCH.get())) {
+            if (level instanceof ServerLevel server && player instanceof ServerPlayer sp
+                    && level.getBlockEntity(pos) instanceof FluidPipeEntity pipe) {
+                Direction side = pickTargetSide(server, pos, hit);
+                pipe.cycleSideMode(sp, side);
+            }
+            return InteractionResult.SUCCESS;
+        }
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+                                               Player player, BlockHitResult hit) {
+        if (player.isShiftKeyDown() && level instanceof ServerLevel server && player instanceof ServerPlayer sp
+                && level.getBlockEntity(pos) instanceof FluidPipeEntity pipe) {
+            Direction side = pickTargetSide(server, pos, hit);
+            pipe.cycleSideMode(sp, side);
+            return InteractionResult.SUCCESS;
+        }
+        return InteractionResult.PASS;
+    }
+
+    /** Picks the clicked arm's direction if aimed near a connected arm, otherwise the clicked face. */
+    private static Direction pickTargetSide(ServerLevel level, BlockPos pos, BlockHitResult hit) {
+        double lx = hit.getLocation().x - pos.getX() - 0.5;
+        double ly = hit.getLocation().y - pos.getY() - 0.5;
+        double lz = hit.getLocation().z - pos.getZ() - 0.5;
+        double ax = Math.abs(lx), ay = Math.abs(ly), az = Math.abs(lz);
+        if (Math.max(ax, Math.max(ay, az)) > 0.18) {
+            Direction arm = (ax >= ay && ax >= az) ? (lx > 0 ? Direction.EAST : Direction.WEST)
+                    : (ay >= az ? (ly > 0 ? Direction.UP : Direction.DOWN)
+                                : (lz > 0 ? Direction.SOUTH : Direction.NORTH));
+            if (connectsTo(level.getBlockState(pos.relative(arm)))) return arm;
+        }
+        return hit.getDirection();
     }
 }
