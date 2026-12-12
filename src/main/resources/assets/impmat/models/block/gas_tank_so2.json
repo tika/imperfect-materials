@@ -1,0 +1,7 @@
+{
+  "parent": "impmat:block/gas_tank_empty",
+  "textures": {
+    "particle": "impmat:block/gas_tank_so2",
+    "body": "impmat:block/gas_tank_so2"
+  }
+}

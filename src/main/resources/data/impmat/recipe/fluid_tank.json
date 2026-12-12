@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IRI",
+    "G G",
+    "IRI"
+  ],
+  "key": {
+    "I": "#c:ingots/iron",
+    "R": "impmat:rubber_gasket",
+    "G": "minecraft:glass"
+  },
+  "result": {
+    "id": "impmat:fluid_tank"
+  }
+}

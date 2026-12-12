@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "R R",
+    "BBB"
+  ],
+  "key": {
+    "B": "impmat:brass_ingot",
+    "R": "impmat:cured_rubber"
+  },
+  "result": {
+    "id": "impmat:fluid_pipe",
+    "count": 6
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "IPI",
+    "IRI"
+  ],
+  "key": {
+    "B": "impmat:brass_ingot",
+    "I": "#c:ingots/iron",
+    "P": "impmat:porcelain",
+    "R": "impmat:rubber_gasket"
+  },
+  "result": {
+    "id": "impmat:gas_tank"
+  }
+}

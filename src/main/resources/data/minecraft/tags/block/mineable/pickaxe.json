@@ -19,6 +19,9 @@
     "impmat:limestone",
     "impmat:oil_shale",
     "impmat:sulfur_vent",
-    "impmat:ceramic_jar"
+    "impmat:ceramic_jar",
+    "impmat:fluid_tank",
+    "impmat:fluid_pipe",
+    "impmat:gas_tank"
   ]
 }

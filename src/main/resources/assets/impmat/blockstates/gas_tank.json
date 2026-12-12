@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "gas=0": { "model": "impmat:block/gas_tank_empty" },
+    "gas=1": { "model": "impmat:block/gas_tank_so2" },
+    "gas=2": { "model": "impmat:block/gas_tank_h2" }
+  }
+}

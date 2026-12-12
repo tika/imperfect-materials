@@ -1,0 +1,48 @@
+{
+  "description": "Fill a Workshop Fluid Tank with 2 Water Buckets, flow water through a 6-way Brass Fluid Pipe to auto-fill an empty Quench Trough, and pressurize and refill SO2 in a Pressurized Gas Cylinder across save/reload.",
+  "max_ticks": 60,
+  "blocks": {
+    "tank": {
+      "block": "impmat:fluid_tank",
+      "pos": [1, 1, 1],
+      "place": true
+    },
+    "pipe": {
+      "block": "impmat:fluid_pipe",
+      "pos": [2, 1, 1],
+      "place": true
+    },
+    "trough": {
+      "block": "impmat:quench_trough",
+      "pos": [3, 1, 1],
+      "place": true
+    },
+    "gas_tank": {
+      "block": "impmat:gas_tank",
+      "pos": [0, 1, 2],
+      "place": true
+    }
+  },
+  "inventory": [
+    { "slot": 0, "item": "minecraft:water_bucket", "count": 1 },
+    { "slot": 1, "item": "minecraft:water_bucket", "count": 1 },
+    { "slot": 2, "item": "impmat:so2_bottle", "count": 1 },
+    { "slot": 3, "item": "impmat:gas_bottle", "count": 1 }
+  ],
+  "actions": [
+    { "at": 1, "type": "use", "target": "tank", "slot": 0, "label": "pour water bucket 1 into fluid tank" },
+    { "at": 2, "type": "use", "target": "tank", "slot": 1, "label": "pour water bucket 2 into fluid tank" },
+    { "at": 4, "type": "use", "target": "gas_tank", "slot": 2, "label": "pressurize gas cylinder with SO2" },
+    { "at": 8, "type": "save_reload", "name": "gas_reload", "target": "gas_tank", "into": [3, 1, 2], "label": "save and reload pressurized gas cylinder" },
+    { "type": "wait", "target": "trough", "properties": { "filled": "true" }, "timeout": 35, "mark": "trough_piped", "label": "wait for brass pipe to fill quench trough from tank" },
+    { "type": "use", "target": "gas_tank", "slot": 3, "label": "refill empty gas bottle from cylinder" }
+  ],
+  "expectations": [
+    { "name": "trough_filled_by_pipe", "type": "block", "target": "trough", "properties": { "filled": "true" } },
+    { "name": "buckets_returned", "type": "inventory", "item": "minecraft:bucket", "count": 2 },
+    { "name": "so2_refilled", "type": "inventory", "item": "impmat:so2_bottle", "count": 1 }
+  ],
+  "transforms": [
+    { "consume": { "minecraft:water_bucket": 2 }, "produce": { "minecraft:bucket": 2 } }
+  ]
+}

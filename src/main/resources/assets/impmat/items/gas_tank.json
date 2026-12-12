@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "impmat:block/gas_tank_empty"
+  }
+}

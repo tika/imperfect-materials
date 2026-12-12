@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Hand-crafted deterministic 16x16 pixel-art generator for graded ingots
-(Tin, Zinc, Bronze, Brass x 5 quality tiers: d, c, b, a, s).
+(Tin, Zinc, Bronze, Brass, Lead, Silver x 5 quality tiers: d, c, b, a, s).
 
 Every pixel is placed deterministically from hue-shifted metallic ramps.
 Zero random RGB noise. Zero #000000. Consistent top-left lighting.
@@ -15,6 +15,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[2]
 TEX_ITEM_DIR = ROOT / "src" / "main" / "resources" / "assets" / "impmat" / "textures" / "item"
 CONTACT_SHEET_PATH = ROOT / "build" / "art" / "ingots_contact_sheet.png"
+LEAD_SILVER_SHEET_PATH = ROOT / "build" / "art" / "lead_silver_ingots_sheet.png"
 
 TRANSPARENT = (0, 0, 0, 0)
 
@@ -446,6 +447,142 @@ METALS: dict[str, dict[str, dict[str, str]]] = {
             "p": "#f2faff",
         },
     },
+    # LEAD: Heavy dark blue-slate metallic (clearly darker and denser than Zinc)
+    "lead": {
+        "d": {
+            "0": "#151822",
+            "1": "#242938",
+            "2": "#1b1f2b",
+            "3": "#2c3242",
+            "4": "#353c4f",
+            "5": "#414a60",
+            "6": "#4e5870",
+            "7": "#5d6882",
+            "8": "#6f7b96",
+            "9": "#8390ab",
+            "p": "#98a8c4",
+        },
+        "c": {
+            "0": "#191d29",
+            "1": "#2a3040",
+            "2": "#212634",
+            "3": "#333b4d",
+            "4": "#3e475c",
+            "5": "#4d5770",
+            "6": "#5c6882",
+            "7": "#6d7a96",
+            "8": "#8493b0",
+            "9": "#9baac7",
+            "p": "#b0c2de",
+        },
+        "b": {
+            "0": "#1e2330",
+            "1": "#30384a",
+            "2": "#272e3d",
+            "3": "#3b4459",
+            "4": "#48536b",
+            "5": "#586580",
+            "6": "#697794",
+            "7": "#7c8ba8",
+            "8": "#99a9c4",
+            "9": "#b8c6de",
+            "p": "#c2d4eb",
+        },
+        "a": {
+            "0": "#202636",
+            "1": "#343e54",
+            "2": "#2a3245",
+            "3": "#424e69",
+            "4": "#515f7d",
+            "5": "#637394",
+            "6": "#7687a8",
+            "7": "#8c9ebf",
+            "8": "#abbad9",
+            "9": "#cbd7f0",
+            "p": "#b8d2f5",
+        },
+        "s": {
+            "0": "#21293b",
+            "1": "#36415c",
+            "2": "#2b354b",
+            "3": "#455373",
+            "4": "#55668a",
+            "5": "#677aa1",
+            "6": "#798db5",
+            "7": "#92a7cf",
+            "8": "#b4c6e6",
+            "9": "#d8e4f7",
+            "p": "#9bc8ff",
+        },
+    },
+    # SILVER: Bright luminous cool mirror-white silver (clearly brighter and purer than Tin)
+    "silver": {
+        "d": {
+            "0": "#394250",
+            "1": "#596578",
+            "2": "#465060",
+            "3": "#6a778c",
+            "4": "#7f8da3",
+            "5": "#99a7bd",
+            "6": "#b2bfd4",
+            "7": "#c8d4e6",
+            "8": "#dce6f5",
+            "9": "#edf3fc",
+            "p": "#f2f8ff",
+        },
+        "c": {
+            "0": "#404b5c",
+            "1": "#637187",
+            "2": "#505d70",
+            "3": "#77879e",
+            "4": "#8f9fb8",
+            "5": "#aabacf",
+            "6": "#c4d3e6",
+            "7": "#d8e4f2",
+            "8": "#eaf2fa",
+            "9": "#f5f9ff",
+            "p": "#f0faff",
+        },
+        "b": {
+            "0": "#465468",
+            "1": "#6c7f99",
+            "2": "#5a6c85",
+            "3": "#8599b5",
+            "4": "#a1b4cf",
+            "5": "#bed0e8",
+            "6": "#d7e5f5",
+            "7": "#eaf3fc",
+            "8": "#f6fbff",
+            "9": "#ffffff",
+            "p": "#dff6ff",
+        },
+        "a": {
+            "0": "#4a5b73",
+            "1": "#7388a6",
+            "2": "#617591",
+            "3": "#8fa6c4",
+            "4": "#adc2de",
+            "5": "#cadcf2",
+            "6": "#e2eefb",
+            "7": "#f2f8ff",
+            "8": "#fafdff",
+            "9": "#ffffff",
+            "p": "#d4f4ff",
+        },
+        "s": {
+            "0": "#4e6380",
+            "1": "#7991b3",
+            "2": "#667d9e",
+            "3": "#96afd1",
+            "4": "#b5cce8",
+            "5": "#cfe2f7",
+            "6": "#e1effc",
+            "7": "#f0f7ff",
+            "8": "#fafdff",
+            "9": "#ffffff",
+            "p": "#a8ebff",
+        },
+    },
 }
 
 
@@ -476,8 +613,12 @@ def generate_ingots() -> dict[tuple[str, str], Image.Image]:
     return generated
 
 
-def generate_contact_sheet(generated: dict[tuple[str, str], Image.Image]) -> None:
-    CONTACT_SHEET_PATH.parent.mkdir(parents=True, exist_ok=True)
+def generate_contact_sheet(
+    generated: dict[tuple[str, str], Image.Image],
+    rows: list[str],
+    out_path: Path,
+) -> None:
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     scale = 4
     cell = 16 * scale  # 64px
     pad_x = 16
@@ -485,7 +626,6 @@ def generate_contact_sheet(generated: dict[tuple[str, str], Image.Image]) -> Non
     label_left = 80
     header_top = 34
 
-    rows = ["copper", "tin", "zinc", "bronze", "brass"]
     cols = list(TIERS)
 
     width = label_left + len(cols) * (cell + pad_x) + pad_x
@@ -522,14 +662,23 @@ def generate_contact_sheet(generated: dict[tuple[str, str], Image.Image]) -> Non
             upscaled = img.resize((cell, cell), Image.Resampling.NEAREST)
             sheet.alpha_composite(upscaled, (cx, ry))
 
-    sheet.save(CONTACT_SHEET_PATH, format="PNG")
-    print(f"wrote {CONTACT_SHEET_PATH.relative_to(ROOT)}")
+    sheet.save(out_path, format="PNG")
+    print(f"wrote {out_path.relative_to(ROOT)}")
 
 
 def main() -> None:
     generated = generate_ingots()
-    generate_contact_sheet(generated)
-    print(f"Done: {len(generated)} graded ingot textures + 4 fallback textures + contact sheet.")
+    generate_contact_sheet(
+        generated,
+        ["copper", "tin", "zinc", "bronze", "brass", "lead", "silver"],
+        CONTACT_SHEET_PATH,
+    )
+    generate_contact_sheet(
+        generated,
+        ["zinc", "lead", "tin", "silver"],
+        LEAD_SILVER_SHEET_PATH,
+    )
+    print(f"Done: {len(generated)} graded ingot textures + {len(METALS)} fallback textures + contact sheets.")
 
 
 if __name__ == "__main__":

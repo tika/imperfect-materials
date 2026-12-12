@@ -4,12 +4,11 @@
   "blocks": {
     "vent": {
       "block": "impmat:sulfur_vent",
-      "pos": [1, 1, 1],
-      "place": true
+      "pos": [0, 1, 0]
     },
     "jar": {
       "block": "impmat:ceramic_jar",
-      "pos": [2, 1, 1],
+      "pos": [2, 1, 2],
       "place": true,
       "item_fields": ["stored"]
     }

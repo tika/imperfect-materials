@@ -86,7 +86,9 @@ public final class WaterPumpEntity extends BlockEntity {
         boolean hasIntake = hasWaterIntake(level, worldPosition, facing);
         BlockPos dischargePos = worldPosition.above();
         BlockState aboveState = level.getBlockState(dischargePos);
-        boolean canDischarge = aboveState.isAir();
+        boolean tankAbove = level.getBlockEntity(dischargePos) instanceof FluidTankEntity tank
+                && tank.waterAmount() + 1000 <= FluidTankEntity.CAPACITY_MB;
+        boolean canDischarge = tankAbove || aboveState.isAir();
 
         WaterPumpSim.Outcome outcome = sim.driveStroke(hasIntake, canDischarge);
         setChanged();
@@ -98,7 +100,11 @@ public final class WaterPumpEntity extends BlockEntity {
                     6, 0.35, 0.1, 0.35, 0.02);
             level.playSound(null, worldPosition, ImperfectMaterials.PUMP_LEAK.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
         } else if (outcome == WaterPumpSim.Outcome.PUMPED) {
-            level.setBlock(dischargePos, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
+            if (level.getBlockEntity(dischargePos) instanceof FluidTankEntity tank) {
+                tank.insertWater(1000);
+            } else {
+                level.setBlock(dischargePos, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
+            }
             level.sendParticles(ParticleTypes.SPLASH,
                     dischargePos.getX() + 0.5, dischargePos.getY() + 0.25, dischargePos.getZ() + 0.5,
                     8, 0.2, 0.1, 0.2, 0.05);

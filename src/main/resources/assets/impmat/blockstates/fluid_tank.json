@@ -1,0 +1,9 @@
+{
+  "variants": {
+    "level=0": { "model": "impmat:block/fluid_tank_0" },
+    "level=1": { "model": "impmat:block/fluid_tank_1" },
+    "level=2": { "model": "impmat:block/fluid_tank_2" },
+    "level=3": { "model": "impmat:block/fluid_tank_3" },
+    "level=4": { "model": "impmat:block/fluid_tank_4" }
+  }
+}

@@ -13,6 +13,12 @@ import me.swpie.impat.foundation.block.CopperFurnaceEntity;
 import me.swpie.impat.foundation.block.DilatantPadBlock;
 import me.swpie.impat.foundation.block.DynamoBlock;
 import me.swpie.impat.foundation.block.DynamoEntity;
+import me.swpie.impat.foundation.block.FluidPipeBlock;
+import me.swpie.impat.foundation.block.FluidPipeEntity;
+import me.swpie.impat.foundation.block.FluidTankBlock;
+import me.swpie.impat.foundation.block.FluidTankEntity;
+import me.swpie.impat.foundation.block.GasTankBlock;
+import me.swpie.impat.foundation.block.GasTankEntity;
 import me.swpie.impat.foundation.block.PiezoCrystalBlock;
 import me.swpie.impat.foundation.block.QuenchTroughBlock;
 import me.swpie.impat.foundation.block.RubberLogBlock;
@@ -135,6 +141,27 @@ public class ImperfectMaterials {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CeramicJarEntity>> CERAMIC_JAR_ENTITY =
             BLOCK_ENTITIES.register("ceramic_jar", () -> new BlockEntityType<>(CeramicJarEntity::new, CERAMIC_JAR.get()));
 
+    public static final DeferredBlock<FluidTankBlock> FLUID_TANK = BLOCKS.registerBlock(
+            "fluid_tank", FluidTankBlock::new, properties -> properties.mapColor(MapColor.METAL)
+                    .strength(2.5F).sound(SoundType.GLASS).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.BLOCK));
+    public static final DeferredItem<BlockItem> FLUID_TANK_ITEM = ITEMS.registerSimpleBlockItem(FLUID_TANK);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidTankEntity>> FLUID_TANK_ENTITY =
+            BLOCK_ENTITIES.register("fluid_tank", () -> new BlockEntityType<>(FluidTankEntity::new, FLUID_TANK.get()));
+
+    public static final DeferredBlock<FluidPipeBlock> FLUID_PIPE = BLOCKS.registerBlock(
+            "fluid_pipe", FluidPipeBlock::new, properties -> properties.mapColor(MapColor.GOLD)
+                    .strength(1.5F).sound(SoundType.COPPER).noOcclusion().pushReaction(PushReaction.BLOCK));
+    public static final DeferredItem<BlockItem> FLUID_PIPE_ITEM = ITEMS.registerSimpleBlockItem(FLUID_PIPE);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidPipeEntity>> FLUID_PIPE_ENTITY =
+            BLOCK_ENTITIES.register("fluid_pipe", () -> new BlockEntityType<>(FluidPipeEntity::new, FLUID_PIPE.get()));
+
+    public static final DeferredBlock<GasTankBlock> GAS_TANK = BLOCKS.registerBlock(
+            "gas_tank", GasTankBlock::new, properties -> properties.mapColor(MapColor.METAL)
+                    .strength(3.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.BLOCK));
+    public static final DeferredItem<BlockItem> GAS_TANK_ITEM = ITEMS.registerSimpleBlockItem(GAS_TANK);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GasTankEntity>> GAS_TANK_ENTITY =
+            BLOCK_ENTITIES.register("gas_tank", () -> new BlockEntityType<>(GasTankEntity::new, GAS_TANK.get()));
+
     public static final DeferredBlock<Block> OIL_SHALE = BLOCKS.registerBlock(
             "oil_shale", Block::new, properties -> properties.mapColor(MapColor.COLOR_BLACK)
                     .strength(2.4F, 4.0F).sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops());
@@ -142,7 +169,7 @@ public class ImperfectMaterials {
 
     public static final DeferredBlock<SulfurVentBlock> SULFUR_VENT = BLOCKS.registerBlock(
             "sulfur_vent", SulfurVentBlock::new, properties -> properties.mapColor(MapColor.COLOR_YELLOW)
-                    .strength(2.5F, 5.0F).sound(SoundType.BASALT).requiresCorrectToolForDrops());
+                    .strength(2.5F, 1200.0F).sound(SoundType.BASALT).requiresCorrectToolForDrops());
     public static final DeferredItem<BlockItem> SULFUR_VENT_ITEM = ITEMS.registerSimpleBlockItem(SULFUR_VENT);
 
     public static final DeferredItem<Item> RAW_BITUMEN = ITEMS.registerSimpleItem("raw_bitumen");
@@ -381,6 +408,9 @@ public class ImperfectMaterials {
                 output.accept(BLOOMERY_ITEM.get());
                 output.accept(ALLOY_CRUCIBLE_ITEM.get());
                 output.accept(CERAMIC_JAR_ITEM.get());
+                output.accept(FLUID_TANK_ITEM.get());
+                output.accept(FLUID_PIPE_ITEM.get());
+                output.accept(GAS_TANK_ITEM.get());
                 output.accept(QUENCH_TROUGH_ITEM.get());
                 output.accept(PIEZO_CRYSTAL_ITEM.get());
                 output.accept(DILATANT_PAD_ITEM.get());
@@ -503,6 +533,7 @@ public class ImperfectMaterials {
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, DYNAMO_ENTITY.get(), (be, side) -> be.energyHandler());
         event.registerBlockEntity(Capabilities.Energy.BLOCK, WORKSHOP_LAMP_ENTITY.get(), (be, side) -> be.energyHandler());
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, FLUID_TANK_ENTITY.get(), (be, side) -> be.fluidHandler());
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
