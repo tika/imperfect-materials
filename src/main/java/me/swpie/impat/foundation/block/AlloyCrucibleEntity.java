@@ -3,6 +3,7 @@ package me.swpie.impat.foundation.block;
 import me.swpie.impat.ImperfectMaterials;
 import me.swpie.impat.foundation.item.GradeStacks;
 import me.swpie.impat.foundation.utils.MaterialGrade;
+import me.swpie.impat.foundation.utils.ThermalColors;
 import me.swpie.impat.sim.CrucibleSim;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -89,7 +90,8 @@ public final class AlloyCrucibleEntity extends BlockEntity {
             server.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
                     worldPosition.getX() + 0.5, worldPosition.getY() + 0.95, worldPosition.getZ() + 0.5,
                     14, 0.18, 0.25, 0.18, 0.05);
-            player.sendOverlayMessage(Component.translatable("machine.impmat.crucible.hydrogen_boost", boosted));
+            player.sendOverlayMessage(Component.translatable(
+                    "machine.impmat.crucible.hydrogen_boost", ThermalColors.format(boosted)));
             return true;
         }
 
@@ -184,9 +186,11 @@ public final class AlloyCrucibleEntity extends BlockEntity {
 
     public void measureWithPyrometer(ServerPlayer player) {
         String lid = sim.isSealed() ? "Sealed" : "Open";
-        String lining = sim.lining() == CrucibleSim.Lining.FIREBRICK ? "Firebrick (1600°C)" : "Clay (1150°C)";
+        Component lining = sim.lining() == CrucibleSim.Lining.FIREBRICK
+                ? Component.literal("Firebrick (").append(ThermalColors.format(1600)).append(")")
+                : Component.literal("Clay (").append(ThermalColors.format(1150)).append(")");
         player.sendOverlayMessage(Component.translatable(
-                "machine.impmat.pyrometer.reading", sim.temperature(), lining, lid, inputs.size()));
+                "machine.impmat.pyrometer.reading", ThermalColors.format(sim.temperature()), lining, lid, inputs.size()));
     }
 
     /** Rapidly cools a hot idle crucible back to ambient when quenched from an adjacent Quench Trough. */

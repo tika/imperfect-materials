@@ -1,6 +1,7 @@
 package me.swpie.impat.foundation.block;
 
 import me.swpie.impat.ImperfectMaterials;
+import me.swpie.impat.foundation.utils.ThermalColors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -33,7 +34,8 @@ public final class BimetallicSwitchEntity extends BlockEntity {
         if (level instanceof ServerLevel server) {
             server.playSound(null, worldPosition, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.65F, 1.15F);
         }
-        player.sendOverlayMessage(Component.translatable("machine.impmat.bimetallic_switch.setpoint", setpoint()));
+        player.sendOverlayMessage(Component.translatable(
+                "machine.impmat.bimetallic_switch.setpoint", ThermalColors.format(setpoint())));
     }
 
     void tick(ServerLevel level, BlockPos pos, BlockState state) {
