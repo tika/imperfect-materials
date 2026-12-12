@@ -1,7 +1,9 @@
 package me.swpie.impat;
 
+import me.swpie.impat.client.FieldManualScreen;
 import me.swpie.impat.client.WaterwheelRenderer;
 import me.swpie.impat.client.WorkshopGuideRenderer;
+import me.swpie.impat.foundation.item.FieldManualItem;
 import me.swpie.impat.foundation.item.GradeStacks;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
@@ -27,6 +29,7 @@ public class ImperfectMaterialsClient {
         // Do not forget to add translations for your config options to the en_us.json file.
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         NeoForge.EVENT_BUS.addListener(WorkshopGuideRenderer::onExtractOutline);
+        FieldManualItem.setClientOpener(FieldManualScreen::open);
     }
 
     @SubscribeEvent

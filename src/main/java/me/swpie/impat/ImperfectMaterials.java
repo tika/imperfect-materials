@@ -19,6 +19,7 @@ import me.swpie.impat.foundation.block.WaterwheelBlock;
 import me.swpie.impat.foundation.block.WaterwheelEntity;
 import me.swpie.impat.foundation.block.WorkshopLampBlock;
 import me.swpie.impat.foundation.block.WorkshopLampEntity;
+import me.swpie.impat.foundation.item.FieldManualItem;
 import me.swpie.impat.foundation.item.GradeStacks;
 import me.swpie.impat.foundation.item.GradedItem;
 import me.swpie.impat.foundation.item.CopperMineralItem;
@@ -190,6 +191,8 @@ public class ImperfectMaterials {
     public static final DeferredItem<Item> RAW_LATEX = ITEMS.registerSimpleItem("raw_latex");
     public static final DeferredItem<Item> CURED_RUBBER = ITEMS.registerSimpleItem("cured_rubber");
     public static final DeferredItem<Item> RUBBER_GASKET = ITEMS.registerSimpleItem("rubber_gasket");
+    public static final DeferredItem<FieldManualItem> FIELD_MANUAL = ITEMS.registerItem(
+            "field_manual", FieldManualItem::new, () -> new Item.Properties().stacksTo(1));
 
     private static DeferredHolder<SoundEvent, SoundEvent> machineSound(String id) {
         return SOUNDS.register("block." + id, SoundEvent::createVariableRangeEvent);
@@ -256,7 +259,8 @@ public class ImperfectMaterials {
             .withTabsBefore(CreativeModeTabs.COMBAT)
             .icon(() -> WATERWHEEL_ITEM.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
-                // Machines & power
+                // Guide & machines
+                output.accept(FIELD_MANUAL.get());
                 output.accept(ROASTING_OVEN_ITEM.get());
                 output.accept(BLOOMERY_ITEM.get());
                 output.accept(TRIP_HAMMER_ITEM.get());

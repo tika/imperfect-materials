@@ -75,6 +75,7 @@
   "item.impmat.raw_latex": "Raw Latex",
   "item.impmat.cured_rubber": "Cured Rubber",
   "item.impmat.rubber_gasket": "Rubber Gasket",
+  "item.impmat.field_manual": "Materials Science Field Manual",
   "machine.impmat.latex_tap.filling": "Latex cup filling · %s%%",
   "machine.impmat.shaft_blocked": "Clear the block above the bloomery",
   "machine.impmat.hammer.incomplete": "The trip hammer needs both halves",
