@@ -16,6 +16,9 @@
     "impmat:tin_ore",
     "impmat:galena_ore",
     "impmat:deepslate_galena_ore",
-    "impmat:limestone"
+    "impmat:limestone",
+    "impmat:oil_shale",
+    "impmat:sulfur_vent",
+    "impmat:ceramic_jar"
   ]
 }

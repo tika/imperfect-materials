@@ -61,7 +61,9 @@ public final class MaterialProfiles {
                 Map.entry(ImperfectMaterials.QUICKLIME.get(), new Profile("CaO", List.of())),
                 Map.entry(ImperfectMaterials.SO2_BOTTLE.get(), new Profile("SO2 Gas", List.of(MaterialTrait.VOLATILE))),
                 Map.entry(ImperfectMaterials.HYDROGEN_BOTTLE.get(), new Profile("H2 Gas", List.of(MaterialTrait.FLAMMABLE))),
-                Map.entry(ImperfectMaterials.SULFURIC_ACID.get(), new Profile("H2SO4", List.of(MaterialTrait.CORROSIVE)))
+                Map.entry(ImperfectMaterials.SULFURIC_ACID.get(), new Profile("H2SO4", List.of(MaterialTrait.CORROSIVE))),
+                Map.entry(ImperfectMaterials.RAW_BITUMEN.get(), new Profile("Hydrocarbon", List.of(MaterialTrait.FLAMMABLE))),
+                Map.entry(ImperfectMaterials.TAR_PITCH.get(), new Profile("Waterproof Pitch", List.of(MaterialTrait.FLAMMABLE, MaterialTrait.INSULATING)))
         );
         profiles = map;
         return map;

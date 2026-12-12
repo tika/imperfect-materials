@@ -1,0 +1,34 @@
+{
+  "description": "Bottle volcanic SO2 gas directly from a natural Sulfur Vent, store it inside a Glazed Ceramic Storage Jar, save and reload the jar, and extract the stored SO2 bottle.",
+  "max_ticks": 50,
+  "blocks": {
+    "vent": {
+      "block": "impmat:sulfur_vent",
+      "pos": [1, 1, 1],
+      "place": true
+    },
+    "jar": {
+      "block": "impmat:ceramic_jar",
+      "pos": [2, 1, 1],
+      "place": true,
+      "item_fields": ["stored"]
+    }
+  },
+  "inventory": [
+    { "slot": 0, "item": "impmat:gas_bottle", "count": 2 }
+  ],
+  "actions": [
+    { "at": 2, "type": "use", "target": "vent", "slot": 0, "label": "bottle volcanic SO2 #1" },
+    { "at": 4, "type": "use", "target": "vent", "slot": 0, "label": "bottle volcanic SO2 #2" },
+    { "at": 8, "type": "use", "target": "jar", "slot": 1, "label": "store SO2 bottle in ceramic jar" },
+    { "at": 12, "type": "save_reload", "name": "jar_reload", "target": "jar", "into": [3, 1, 1], "label": "save and reload ceramic jar" },
+    { "at": 16, "type": "use", "target": "jar", "slot": 8, "label": "extract SO2 bottle from ceramic jar" }
+  ],
+  "expectations": [
+    { "name": "so2_bottles_in_inventory", "type": "inventory", "item": "impmat:so2_bottle", "count": 2 },
+    { "name": "jar_empty_after_extract", "type": "block", "target": "jar", "properties": { "filled": "false" } }
+  ],
+  "transforms": [
+    { "consume": { "impmat:gas_bottle": 2 }, "produce": { "impmat:so2_bottle": 2 } }
+  ]
+}

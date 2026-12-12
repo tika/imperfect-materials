@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "impmat:block/sulfur_vent_top",
+    "side": "impmat:block/sulfur_vent_side",
+    "bottom": "impmat:block/workshop_cast_iron"
+  }
+}

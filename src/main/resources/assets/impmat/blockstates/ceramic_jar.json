@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "filled=false": {
+      "model": "impmat:block/ceramic_jar_empty"
+    },
+    "filled=true": {
+      "model": "impmat:block/ceramic_jar_filled"
+    }
+  }
+}

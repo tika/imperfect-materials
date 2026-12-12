@@ -100,5 +100,17 @@
     "sounds": [
       "impmat:block/hydrogen_pop"
     ]
+  },
+  "block.ceramic_jar.pour": {
+    "subtitle": "subtitles.impmat.jar_pour",
+    "sounds": [
+      "impmat:block/jar_pour"
+    ]
+  },
+  "block.sulfur_vent.hiss": {
+    "subtitle": "subtitles.impmat.vent_hiss",
+    "sounds": [
+      "impmat:block/vent_hiss"
+    ]
   }
 }

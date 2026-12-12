@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "impmat:raw_bitumen",
+  "result": {
+    "id": "impmat:tar_pitch"
+  },
+  "experience": 0.35,
+  "cookingtime": 180
+}

@@ -1006,6 +1006,174 @@ def synth_hydrogen_pop() -> list[float]:
     return finalize(buf, fade_in_ms=1.0, fade_out_ms=26.0)
 
 
+def synth_jar_pour() -> list[float]:
+    """Resonant ceramic-vessel glug & liquid pour: rising hollow cavity glugs + soft splash tail (~0.55s)."""
+    rng = random.Random(95551)
+    dur = 0.55
+    n = int(dur * SAMPLE_RATE)
+    buf = [0.0] * n
+
+    noise_a = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+    noise_b = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+
+    # Liquid pour stream & soft ceramic-rim splash bands
+    pour_lo = Biquad.bandpass(540.0, q=1.2).process(noise_a)
+    pour_mid = Biquad.bandpass(1380.0, q=1.3).process(noise_a)
+    pour_air = Biquad.bandpass(2950.0, q=1.4).process(noise_b)
+    ceramic_air = Biquad.bandpass(920.0, q=2.4).process(noise_b)
+
+    # 1. Continuous liquid pour bed + soft splash bloom in the tail
+    cav_phase = 0.0
+    for i in range(n):
+        t = i / SAMPLE_RATE
+        u = min(1.0, t / dur)
+
+        # Pour envelope swells gently through the glugs, then tapers softly through the splash tail
+        pour_env = smooth_env(t, 0.030, 0.34, dur)
+        # Rhythmic glug pulsing on the liquid stream (~9.5 Hz early, smoothing out toward splash tail)
+        glug_pulse = 0.72 + 0.28 * (1.0 - 0.65 * u) * math.sin(2.0 * math.pi * 9.4 * t - 0.4)
+
+        # Soft splash tail bloom around 0.27..0.52s as the poured liquid lands and settles
+        t_sp = t - 0.25
+        splash_env = smooth_env(t_sp, 0.055, 0.115, dur - 0.25) if t_sp > 0.0 else 0.0
+
+        stream = pour_env * glug_pulse * (
+            0.34 * pour_lo[i]
+            + 0.26 * pour_mid[i]
+            + 0.12 * pour_air[i]
+            + 0.22 * ceramic_air[i]
+        )
+        splash = splash_env * (
+            0.28 * pour_lo[i]
+            + 0.32 * pour_mid[i]
+            + 0.18 * pour_air[i]
+        )
+
+        # Subtle rising hollow ceramic cavity air-column hum (230 Hz -> 430 Hz)
+        f_cav = 230.0 + 200.0 * (u ** 1.15)
+        cav_phase += 2.0 * math.pi * f_cav / SAMPLE_RATE
+        cavity_hum = 0.085 * pour_env * math.sin(cav_phase) * (0.75 + 0.25 * ceramic_air[i])
+
+        buf[i] = stream + splash + cavity_hum
+
+    # 2. Rising hollow ceramic cavity glugs (4 distinct resonant air-bubble gulps + stoneware wall modes)
+    glugs = [
+        # (start_s, dur_s, f_start, f_end, amp)
+        (0.028, 0.105, 195.0, 315.0, 0.56),
+        (0.132, 0.102, 238.0, 385.0, 0.60),
+        (0.236, 0.098, 288.0, 465.0, 0.54),
+        (0.338, 0.090, 342.0, 540.0, 0.40),
+    ]
+    for start_s, gdur, f0, f1, amp in glugs:
+        start_i = int(start_s * SAMPLE_RATE)
+        gn = int(gdur * SAMPLE_RATE)
+        p1 = 0.0
+        p2 = 0.0
+        for k in range(gn):
+            idx = start_i + k
+            if idx >= n:
+                break
+            u = k / max(1, gn - 1)
+            kt = k / SAMPLE_RATE
+            # Smooth upward Helmholtz glug chirp with gentle rounded onset and resonant decay
+            freq = f0 + (f1 - f0) * (u ** 1.25)
+            p1 += 2.0 * math.pi * freq / SAMPLE_RATE
+            p2 += 2.0 * math.pi * (freq * 1.84) / SAMPLE_RATE
+            env = math.sin(math.pi * min(1.0, u / 0.22)) if u < 0.22 else math.exp(-(u - 0.22) * 3.8)
+            hollow = math.sin(p1) + 0.24 * math.sin(p2)
+            # Warm stoneware/ceramic vessel wall knock overtones excited softly by each glug
+            ceramic_wall = (
+                0.14 * exp_env(kt, 0.004, 0.024) * math.sin(2.0 * math.pi * 620.0 * kt)
+                + 0.09 * exp_env(kt, 0.003, 0.018) * math.sin(2.0 * math.pi * 1140.0 * kt)
+                + 0.04 * exp_env(kt, 0.002, 0.012) * math.sin(2.0 * math.pi * 1860.0 * kt)
+            )
+            buf[idx] += amp * (env * hollow + ceramic_wall)
+
+    # 3. Soft liquid splash droplets tucked gently into the settling tail
+    droplets = [
+        (0.285, 0.044, 420.0, 760.0, 0.095),
+        (0.355, 0.040, 510.0, 890.0, 0.085),
+        (0.415, 0.038, 460.0, 810.0, 0.070),
+        (0.468, 0.034, 560.0, 950.0, 0.050),
+    ]
+    for start_s, ddur, f0, f1, amp in droplets:
+        add_droplet(buf, start_s, ddur, f0, f1, amp)
+
+    buf = Biquad.lowpass(5800.0, q=0.7071).process(buf)
+    return finalize(buf, fade_in_ms=3.0, fade_out_ms=26.0)
+
+
+def synth_vent_hiss() -> list[float]:
+    """Low volcanic steam fumarole puff & sulfur vent hiss: warm subterranean rumble + soft filtered steam rush (~0.70s)."""
+    rng = random.Random(96701)
+    dur = 0.70
+    n = int(dur * SAMPLE_RATE)
+    buf = [0.0] * n
+
+    noise_a = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+    noise_b = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+    noise_c = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+
+    # Subterranean volcanic rumble + warm fumarole puff + soft filtered steam rush
+    rumble_sub = Biquad.lowpass(105.0, q=0.85).process(noise_a)
+    rumble_lo = Biquad.lowpass(230.0, q=0.80).process(noise_a)
+    puff_body = Biquad.bandpass(420.0, q=1.0).process(noise_b)
+    puff_mid = Biquad.bandpass(960.0, q=1.1).process(noise_b)
+    steam_mid = Biquad.bandpass(1750.0, q=1.1).process(noise_c)
+    steam_hi = Biquad.bandpass(3200.0, q=1.3).process(noise_c)
+
+    flue_phase = 0.0
+    sub_phase = 0.0
+    for i in range(n):
+        t = i / SAMPLE_RATE
+        u = min(1.0, t / dur)
+
+        # 1. Warm subterranean fumarole rumble (smooth rocky breath underneath the puff)
+        rumble_env = smooth_env(t, 0.065, 0.40, dur)
+        surge = (
+            0.80
+            + 0.13 * math.sin(2.0 * math.pi * 3.2 * t + 0.5 * math.sin(2.0 * math.pi * 1.4 * t))
+            + 0.07 * math.sin(2.0 * math.pi * 7.8 * t + 0.9)
+        )
+        # Subtle deep basalt cavity resonance (~64 Hz drifting gently)
+        f_sub = 64.0 - 8.0 * u + 2.5 * math.sin(2.0 * math.pi * 2.1 * t)
+        sub_phase += 2.0 * math.pi * f_sub / SAMPLE_RATE
+        rock_body = 0.11 * rumble_env * math.sin(sub_phase) * surge
+
+        rumble = rumble_env * surge * (0.76 * rumble_sub[i] + 0.54 * rumble_lo[i]) + rock_body
+
+        # 2. Fumarole puff onset & soft filtered sulfur steam rush
+        puff_env = smooth_env(t, 0.036, 0.24, dur) * (0.38 + 0.62 * math.exp(-t / 0.30))
+        steam_env = smooth_env(t - 0.014, 0.048, 0.32, dur - 0.014) if t > 0.014 else 0.0
+        turb = (
+            0.84
+            + 0.10 * math.sin(2.0 * math.pi * 14.5 * t + 0.6 * math.sin(2.0 * math.pi * 4.8 * t))
+            + 0.06 * math.sin(2.0 * math.pi * 26.0 * t + 1.3)
+        )
+
+        # Spectral relaxation: soft steam brightness peaks early-mid, settles into warm low-mid vent breath
+        hi_decay = 1.0 - 0.62 * (u ** 0.85)
+        puff = puff_env * turb * (
+            0.46 * puff_body[i]
+            + 0.36 * puff_mid[i]
+        )
+        steam = steam_env * turb * (
+            0.44 * steam_mid[i] * (0.45 + 0.55 * hi_decay)
+            + 0.30 * steam_hi[i] * hi_decay
+        )
+
+        # Subtle descending vent-flue air draft resonance (280 Hz -> 175 Hz), noise-textured
+        f_flue = 175.0 + 105.0 * math.exp(-t / 0.26)
+        flue_phase += 2.0 * math.pi * f_flue / SAMPLE_RATE
+        flue = 0.055 * puff_env * math.sin(flue_phase) * (0.65 + 0.35 * puff_body[i])
+
+        buf[i] = rumble + puff + steam + flue
+
+    # Warm roll-off above 4.8 kHz: soft sulfur steam rush without harsh metallic sizzle
+    buf = Biquad.lowpass(4800.0, q=0.7071).process(buf)
+    return finalize(buf, fade_in_ms=10.0, fade_out_ms=40.0)
+
+
 SOUNDS: dict[str, Callable[[], list[float]]] = {
     "waterwheel_turn": synth_waterwheel_turn,
     "pump_leak": synth_pump_leak,
@@ -1020,6 +1188,8 @@ SOUNDS: dict[str, Callable[[], list[float]]] = {
     "gas_capture": synth_gas_capture,
     "acid_bubble": synth_acid_bubble,
     "hydrogen_pop": synth_hydrogen_pop,
+    "jar_pour": synth_jar_pour,
+    "vent_hiss": synth_vent_hiss,
 }
 
 

@@ -1,0 +1,10 @@
+{
+  "values": {
+    "impmat:tar_pitch": {
+      "burn_time": 2400
+    },
+    "impmat:raw_bitumen": {
+      "burn_time": 1200
+    }
+  }
+}

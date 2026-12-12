@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "impmat:oil_shale",
+    "impmat:sulfur_vent"
+  ],
+  "step": "underground_ores"
+}

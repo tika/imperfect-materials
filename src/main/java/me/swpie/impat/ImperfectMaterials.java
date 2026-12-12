@@ -4,6 +4,8 @@ import me.swpie.impat.foundation.ModDataComponents;
 import me.swpie.impat.foundation.block.AlloyCrucibleBlock;
 import me.swpie.impat.foundation.block.AlloyCrucibleEntity;
 import me.swpie.impat.foundation.block.AssayBlock;
+import me.swpie.impat.foundation.block.CeramicJarBlock;
+import me.swpie.impat.foundation.block.CeramicJarEntity;
 import me.swpie.impat.foundation.block.CopperCableBlock;
 import me.swpie.impat.foundation.block.CopperCableEntity;
 import me.swpie.impat.foundation.block.CopperFurnaceBlock;
@@ -14,6 +16,7 @@ import me.swpie.impat.foundation.block.DynamoEntity;
 import me.swpie.impat.foundation.block.PiezoCrystalBlock;
 import me.swpie.impat.foundation.block.QuenchTroughBlock;
 import me.swpie.impat.foundation.block.RubberLogBlock;
+import me.swpie.impat.foundation.block.SulfurVentBlock;
 import me.swpie.impat.foundation.block.TappedRubberLogBlock;
 import me.swpie.impat.foundation.block.TappedRubberLogEntity;
 import me.swpie.impat.foundation.block.TripHammerBlock;
@@ -30,6 +33,7 @@ import me.swpie.impat.foundation.item.GradedItem;
 import me.swpie.impat.foundation.item.CopperMineralItem;
 import me.swpie.impat.foundation.loot.OrePocketLoot;
 import me.swpie.impat.foundation.loot.PlacedOre;
+import me.swpie.impat.foundation.loot.WorkshopChestLoot;
 import me.swpie.impat.foundation.utils.MaterialGrade;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.*;
@@ -99,6 +103,8 @@ public class ImperfectMaterials {
 
     private static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<OrePocketLoot>> ORE_POCKETS =
             LOOT_MODIFIERS.register("copper_samples", () -> OrePocketLoot.CODEC);
+    private static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<WorkshopChestLoot>> WORKSHOP_CHESTS =
+            LOOT_MODIFIERS.register("workshop_chest_loot", () -> WorkshopChestLoot.CODEC);
 
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
@@ -119,6 +125,28 @@ public class ImperfectMaterials {
     public static final DeferredHolder<SoundEvent, SoundEvent> GAS_CAPTURE = machineSound("chemistry.gas_capture");
     public static final DeferredHolder<SoundEvent, SoundEvent> ACID_BUBBLE = machineSound("chemistry.acid_bubble");
     public static final DeferredHolder<SoundEvent, SoundEvent> HYDROGEN_POP = machineSound("chemistry.hydrogen_pop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> JAR_POUR = machineSound("ceramic_jar.pour");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VENT_HISS = machineSound("sulfur_vent.hiss");
+
+    public static final DeferredBlock<CeramicJarBlock> CERAMIC_JAR = BLOCKS.registerBlock(
+            "ceramic_jar", CeramicJarBlock::new, properties -> properties.mapColor(MapColor.TERRACOTTA_ORANGE)
+                    .strength(1.8F).sound(SoundType.DECORATED_POT).noOcclusion().pushReaction(PushReaction.BLOCK));
+    public static final DeferredItem<BlockItem> CERAMIC_JAR_ITEM = ITEMS.registerSimpleBlockItem(CERAMIC_JAR);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CeramicJarEntity>> CERAMIC_JAR_ENTITY =
+            BLOCK_ENTITIES.register("ceramic_jar", () -> new BlockEntityType<>(CeramicJarEntity::new, CERAMIC_JAR.get()));
+
+    public static final DeferredBlock<Block> OIL_SHALE = BLOCKS.registerBlock(
+            "oil_shale", Block::new, properties -> properties.mapColor(MapColor.COLOR_BLACK)
+                    .strength(2.4F, 4.0F).sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops());
+    public static final DeferredItem<BlockItem> OIL_SHALE_ITEM = ITEMS.registerSimpleBlockItem(OIL_SHALE);
+
+    public static final DeferredBlock<SulfurVentBlock> SULFUR_VENT = BLOCKS.registerBlock(
+            "sulfur_vent", SulfurVentBlock::new, properties -> properties.mapColor(MapColor.COLOR_YELLOW)
+                    .strength(2.5F, 5.0F).sound(SoundType.BASALT).requiresCorrectToolForDrops());
+    public static final DeferredItem<BlockItem> SULFUR_VENT_ITEM = ITEMS.registerSimpleBlockItem(SULFUR_VENT);
+
+    public static final DeferredItem<Item> RAW_BITUMEN = ITEMS.registerSimpleItem("raw_bitumen");
+    public static final DeferredItem<Item> TAR_PITCH = ITEMS.registerSimpleItem("tar_pitch");
 
     public static final DeferredBlock<QuenchTroughBlock> QUENCH_TROUGH = BLOCKS.registerBlock(
             "quench_trough", QuenchTroughBlock::new, properties -> properties.mapColor(MapColor.WOOD)
@@ -352,6 +380,7 @@ public class ImperfectMaterials {
                 output.accept(ROASTING_OVEN_ITEM.get());
                 output.accept(BLOOMERY_ITEM.get());
                 output.accept(ALLOY_CRUCIBLE_ITEM.get());
+                output.accept(CERAMIC_JAR_ITEM.get());
                 output.accept(QUENCH_TROUGH_ITEM.get());
                 output.accept(PIEZO_CRYSTAL_ITEM.get());
                 output.accept(DILATANT_PAD_ITEM.get());
@@ -391,9 +420,13 @@ public class ImperfectMaterials {
                 output.accept(DEEPSLATE_GALENA_ORE_ITEM.get());
                 output.accept(KAOLIN_ORE_ITEM.get());
                 output.accept(LIMESTONE_ITEM.get());
+                output.accept(OIL_SHALE_ITEM.get());
+                output.accept(SULFUR_VENT_ITEM.get());
                 output.accept(RAW_ZINC.get());
                 output.accept(RAW_TIN.get());
                 output.accept(RAW_GALENA.get());
+                output.accept(RAW_BITUMEN.get());
+                output.accept(TAR_PITCH.get());
                 output.accept(SULFUR.get());
                 output.accept(BONE_ASH.get());
                 output.accept(QUICKLIME.get());
