@@ -1,5 +1,6 @@
 package me.swpie.impat;
 
+import me.swpie.impat.client.WaterwheelRenderer;
 import me.swpie.impat.foundation.item.GradeStacks;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
@@ -8,6 +9,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -40,6 +42,11 @@ public class ImperfectMaterialsClient {
             graphics.pose().popMatrix();
             return false;
         });
+    }
+
+    @SubscribeEvent
+    static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ImperfectMaterials.WATERWHEEL_ENTITY.get(), WaterwheelRenderer::new);
     }
 
     @SubscribeEvent

@@ -6,7 +6,9 @@
     "iron": "impmat:block/workshop_iron_edge",
     "copper": "impmat:block/furnace_copper",
     "coil": "impmat:block/dynamo_coil",
-    "coil_on": "impmat:block/dynamo_coil_active"
+    "coil_on": "impmat:block/dynamo_coil_active",
+    "port_energy": "impmat:block/port_energy",
+    "port_axle": "impmat:block/port_axle"
   },
   "elements": [
     {
@@ -247,59 +249,118 @@
     },
     {
       "from": [
-        5,
+        4,
         13,
-        5
+        4
       ],
       "to": [
-        11,
+        12,
         16,
-        11
+        12
       ],
       "faces": {
         "north": {
-          "texture": "#copper",
+          "texture": "#iron",
           "uv": [
             0,
             0,
-            6,
+            8,
             3
           ]
         },
         "south": {
-          "texture": "#copper",
+          "texture": "#iron",
           "uv": [
             0,
             0,
-            6,
+            8,
             3
           ]
         },
         "west": {
-          "texture": "#copper",
+          "texture": "#iron",
           "uv": [
             0,
             0,
-            6,
+            8,
             3
           ]
         },
         "east": {
-          "texture": "#copper",
+          "texture": "#iron",
           "uv": [
             0,
             0,
-            6,
+            8,
             3
           ]
         },
         "up": {
-          "texture": "#copper",
+          "texture": "#port_energy",
+          "uv": [
+            4.0,
+            4.0,
+            12.0,
+            12.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        4,
+        0
+      ],
+      "to": [
+        12,
+        12,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#port_energy",
+          "uv": [
+            4.0,
+            4.0,
+            12.0,
+            12.0
+          ]
+        },
+        "west": {
+          "texture": "#iron",
           "uv": [
             0,
             0,
-            6,
-            6
+            2,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#iron",
+          "uv": [
+            0,
+            0,
+            2,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#iron",
+          "uv": [
+            0,
+            0,
+            8,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#iron",
+          "uv": [
+            0,
+            0,
+            8,
+            2
           ]
         }
       }
@@ -335,12 +396,12 @@
           ]
         },
         "west": {
-          "texture": "#iron",
+          "texture": "#port_axle",
           "uv": [
-            0,
-            0,
-            4,
-            4
+            6.0,
+            6.0,
+            10.0,
+            10.0
           ]
         },
         "east": {
@@ -412,12 +473,12 @@
           ]
         },
         "east": {
-          "texture": "#iron",
+          "texture": "#port_axle",
           "uv": [
-            0,
-            0,
-            4,
-            4
+            6.0,
+            6.0,
+            10.0,
+            10.0
           ]
         },
         "up": {

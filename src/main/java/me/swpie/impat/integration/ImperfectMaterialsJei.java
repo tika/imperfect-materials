@@ -37,6 +37,7 @@ public final class ImperfectMaterialsJei implements IModPlugin {
         registration.addIngredientInfo(ImperfectMaterials.RUBBER_SAPLING_ITEM.get(), rubber);
         registration.addIngredientInfo(ImperfectMaterials.LATEX_TAP.get(), rubber);
         registration.addIngredientInfo(ImperfectMaterials.RAW_LATEX.get(), rubber);
+        registration.addIngredientInfo(ImperfectMaterials.CURED_RUBBER.get(), rubber, electrical);
         registration.addIngredientInfo(ImperfectMaterials.RUBBER_GASKET.get(), rubber, waterPump);
         registration.addIngredientInfo(ImperfectMaterials.WATER_PUMP_ITEM.get(), waterPump);
         registration.addIngredientInfo(ImperfectMaterials.DYNAMO_ITEM.get(), electrical);

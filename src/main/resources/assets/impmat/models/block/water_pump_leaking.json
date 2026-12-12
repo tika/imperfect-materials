@@ -6,7 +6,9 @@
     "iron": "impmat:block/workshop_iron_edge",
     "copper": "impmat:block/furnace_copper",
     "seam": "impmat:block/water_pump_seam",
-    "gasket": "impmat:block/rubber_gasket_seal"
+    "gasket": "impmat:block/rubber_gasket_seal",
+    "port_fluid": "impmat:block/port_fluid",
+    "port_axle": "impmat:block/port_axle"
   },
   "elements": [
     {
@@ -247,59 +249,118 @@
     },
     {
       "from": [
-        5,
+        4,
         13,
-        5
+        4
       ],
       "to": [
-        11,
+        12,
         16,
-        11
+        12
       ],
       "faces": {
         "north": {
-          "texture": "#copper",
+          "texture": "#iron",
           "uv": [
             0,
             0,
-            6,
+            8,
             3
           ]
         },
         "south": {
-          "texture": "#copper",
+          "texture": "#iron",
           "uv": [
             0,
             0,
-            6,
+            8,
             3
           ]
         },
         "west": {
-          "texture": "#copper",
+          "texture": "#iron",
           "uv": [
             0,
             0,
-            6,
+            8,
             3
           ]
         },
         "east": {
-          "texture": "#copper",
+          "texture": "#iron",
           "uv": [
             0,
             0,
-            6,
+            8,
             3
           ]
         },
         "up": {
-          "texture": "#copper",
+          "texture": "#port_fluid",
+          "uv": [
+            4.0,
+            4.0,
+            12.0,
+            12.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        3,
+        14
+      ],
+      "to": [
+        12,
+        7,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#port_fluid",
+          "uv": [
+            4.0,
+            6.0,
+            12.0,
+            10.0
+          ]
+        },
+        "west": {
+          "texture": "#iron",
           "uv": [
             0,
             0,
-            6,
-            6
+            2,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#iron",
+          "uv": [
+            0,
+            0,
+            2,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#iron",
+          "uv": [
+            0,
+            0,
+            8,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#iron",
+          "uv": [
+            0,
+            0,
+            8,
+            2
           ]
         }
       }
@@ -335,12 +396,12 @@
           ]
         },
         "west": {
-          "texture": "#iron",
+          "texture": "#port_axle",
           "uv": [
-            0,
-            0,
-            4,
-            4
+            6.0,
+            6.0,
+            10.0,
+            10.0
           ]
         },
         "east": {
@@ -412,12 +473,12 @@
           ]
         },
         "east": {
-          "texture": "#iron",
+          "texture": "#port_axle",
           "uv": [
-            0,
-            0,
-            4,
-            4
+            6.0,
+            6.0,
+            10.0,
+            10.0
           ]
         },
         "up": {
@@ -450,74 +511,6 @@
         10,
         7,
         1
-      ],
-      "faces": {
-        "north": {
-          "texture": "#seam",
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ]
-        },
-        "south": {
-          "texture": "#seam",
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ]
-        },
-        "west": {
-          "texture": "#seam",
-          "uv": [
-            0,
-            0,
-            1,
-            4
-          ]
-        },
-        "east": {
-          "texture": "#seam",
-          "uv": [
-            0,
-            0,
-            1,
-            4
-          ]
-        },
-        "up": {
-          "texture": "#seam",
-          "uv": [
-            0,
-            0,
-            4,
-            1
-          ]
-        },
-        "down": {
-          "texture": "#seam",
-          "uv": [
-            0,
-            0,
-            4,
-            1
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        6,
-        3,
-        15
-      ],
-      "to": [
-        10,
-        7,
-        16
       ],
       "faces": {
         "north": {

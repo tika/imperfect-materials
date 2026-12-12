@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " R ",
+    "R R",
+    " R "
+  ],
+  "key": {
+    "R": "impmat:cured_rubber"
+  },
+  "result": {
+    "id": "impmat:rubber_gasket",
+    "count": 2
+  }
+}

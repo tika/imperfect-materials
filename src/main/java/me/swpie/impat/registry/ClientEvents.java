@@ -29,6 +29,14 @@ public class ClientEvents {
                 event.getToolTip().add(Component.translatable("tooltip.impmat.chalcopyrite"));
             } else if (stack.is(ImperfectMaterials.RAW_NATIVE_COPPER.get())) {
                 event.getToolTip().add(Component.translatable("tooltip.impmat.native_copper"));
+            } else if (stack.is(ImperfectMaterials.ZINC_INGOT.get())) {
+                event.getToolTip().add(Component.translatable("tooltip.impmat.zinc"));
+            } else if (stack.is(ImperfectMaterials.TIN_INGOT.get())) {
+                event.getToolTip().add(Component.translatable("tooltip.impmat.tin"));
+            } else if (stack.is(ImperfectMaterials.BRASS_INGOT.get())) {
+                event.getToolTip().add(Component.translatable("tooltip.impmat.brass"));
+            } else if (stack.is(ImperfectMaterials.BRONZE_INGOT.get())) {
+                event.getToolTip().add(Component.translatable("tooltip.impmat.bronze"));
             }
         }
     }

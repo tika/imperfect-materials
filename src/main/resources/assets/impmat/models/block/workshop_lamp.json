@@ -4,7 +4,8 @@
     "particle": "impmat:block/workshop_iron_edge",
     "iron": "impmat:block/workshop_iron_edge",
     "copper": "impmat:block/furnace_copper",
-    "glass": "impmat:block/lamp_glass_off"
+    "glass": "impmat:block/lamp_glass_off",
+    "port_energy": "impmat:block/port_energy"
   },
   "elements": [
     {
@@ -65,12 +66,248 @@
           ]
         },
         "down": {
-          "texture": "#iron",
+          "texture": "#port_energy",
+          "uv": [
+            3.0,
+            3.0,
+            13.0,
+            13.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        0,
+        2
+      ],
+      "to": [
+        11,
+        3,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#port_energy",
+          "uv": [
+            5.0,
+            6.5,
+            11.0,
+            9.5
+          ]
+        },
+        "west": {
+          "texture": "#port_energy",
           "uv": [
             0,
             0,
-            10,
-            10
+            1,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#port_energy",
+          "uv": [
+            0,
+            0,
+            1,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#port_energy",
+          "uv": [
+            0,
+            0,
+            6,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#port_energy",
+          "uv": [
+            0,
+            0,
+            6,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        0,
+        13
+      ],
+      "to": [
+        11,
+        3,
+        14
+      ],
+      "faces": {
+        "south": {
+          "texture": "#port_energy",
+          "uv": [
+            5.0,
+            6.5,
+            11.0,
+            9.5
+          ]
+        },
+        "west": {
+          "texture": "#port_energy",
+          "uv": [
+            0,
+            0,
+            1,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#port_energy",
+          "uv": [
+            0,
+            0,
+            1,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#port_energy",
+          "uv": [
+            0,
+            0,
+            6,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#port_energy",
+          "uv": [
+            0,
+            0,
+            6,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        5
+      ],
+      "to": [
+        3,
+        3,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#port_energy",
+          "uv": [
+            0,
+            0,
+            1,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#port_energy",
+          "uv": [
+            0,
+            0,
+            1,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#port_energy",
+          "uv": [
+            5.0,
+            6.5,
+            11.0,
+            9.5
+          ]
+        },
+        "up": {
+          "texture": "#port_energy",
+          "uv": [
+            0,
+            0,
+            1,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#port_energy",
+          "uv": [
+            0,
+            0,
+            1,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        0,
+        5
+      ],
+      "to": [
+        14,
+        3,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#port_energy",
+          "uv": [
+            0,
+            0,
+            1,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#port_energy",
+          "uv": [
+            0,
+            0,
+            1,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#port_energy",
+          "uv": [
+            5.0,
+            6.5,
+            11.0,
+            9.5
+          ]
+        },
+        "up": {
+          "texture": "#port_energy",
+          "uv": [
+            0,
+            0,
+            1,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#port_energy",
+          "uv": [
+            0,
+            0,
+            1,
+            6
           ]
         }
       }

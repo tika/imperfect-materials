@@ -7,6 +7,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -44,6 +46,7 @@ public final class WaterwheelEntity extends BlockEntity {
             level.setBlock(pos, state.setValue(WaterwheelBlock.SPINNING, drive.isSpinning()), Block.UPDATE_CLIENTS);
         }
         if (stroke) {
+            level.playSound(null, pos, SoundEvents.BOAT_PADDLE_WATER, SoundSource.BLOCKS, 0.35F, 0.85F);
             driveAdjacentHammer(level, pos, state.getValue(WaterwheelBlock.FACING));
         }
     }

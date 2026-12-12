@@ -184,6 +184,7 @@ public class ImperfectMaterials {
 
     public static final DeferredItem<Item> LATEX_TAP = ITEMS.registerSimpleItem("latex_tap");
     public static final DeferredItem<Item> RAW_LATEX = ITEMS.registerSimpleItem("raw_latex");
+    public static final DeferredItem<Item> CURED_RUBBER = ITEMS.registerSimpleItem("cured_rubber");
     public static final DeferredItem<Item> RUBBER_GASKET = ITEMS.registerSimpleItem("rubber_gasket");
 
     private static DeferredHolder<SoundEvent, SoundEvent> machineSound(String id) {
@@ -246,6 +247,7 @@ public class ImperfectMaterials {
             .withTabsBefore(CreativeModeTabs.COMBAT)
             .icon(() -> COPPER_INGOT.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
+                // Machines & power
                 output.accept(ASSAY_BLOCK_ITEM.get());
                 output.accept(ROASTING_OVEN_ITEM.get());
                 output.accept(BLOOMERY_ITEM.get());
@@ -255,32 +257,36 @@ public class ImperfectMaterials {
                 output.accept(DYNAMO_ITEM.get());
                 output.accept(COPPER_CABLE_ITEM.get());
                 output.accept(WORKSHOP_LAMP_ITEM.get());
+                // Rubber & polymers
                 output.accept(RUBBER_LOG_ITEM.get());
                 output.accept(RUBBER_LEAVES_ITEM.get());
                 output.accept(RUBBER_SAPLING_ITEM.get());
                 output.accept(LATEX_TAP.get());
                 output.accept(RAW_LATEX.get());
+                output.accept(CURED_RUBBER.get());
                 output.accept(RUBBER_GASKET.get());
+                // Ores & raw minerals
                 output.accept(RAW_MALACHITE.get());
                 output.accept(RAW_CHALCOPYRITE.get());
                 output.accept(RAW_NATIVE_COPPER.get());
-                output.accept(ZINC_ORE_ITEM.get());
-                output.accept(TIN_ORE_ITEM.get());
-                output.accept(RAW_ZINC.get());
-                output.accept(RAW_TIN.get());
-                output.accept(ZINC_INGOT.get());
-                output.accept(TIN_INGOT.get());
-                output.accept(BRASS_INGOT.get());
-                output.accept(BRONZE_INGOT.get());
                 output.accept(ROASTED_COPPER_DUST.get());
                 ItemStack bloom = new ItemStack(COPPER_BLOOM.get());
                 bloom.set(ModDataComponents.PURITY.get(), 0.912F);
                 output.accept(bloom);
-                for (MaterialGrade grade : MaterialGrade.values()) {
+                output.accept(ZINC_ORE_ITEM.get());
+                output.accept(TIN_ORE_ITEM.get());
+                output.accept(RAW_ZINC.get());
+                output.accept(RAW_TIN.get());
+                // Metals & alloys (representative Crude/Standard/Pure copper grades + alloying metals)
+                for (MaterialGrade grade : new MaterialGrade[]{MaterialGrade.D, MaterialGrade.B, MaterialGrade.S}) {
                     ItemStack stack = new ItemStack(COPPER_INGOT.get());
-                    GradeStacks.setGrade(stack, grade); // IMPORTANT: sets grade component (and CMD mirror if you do that)
+                    GradeStacks.setGrade(stack, grade);
                     output.accept(stack);
                 }
+                output.accept(ZINC_INGOT.get());
+                output.accept(TIN_INGOT.get());
+                output.accept(BRASS_INGOT.get());
+                output.accept(BRONZE_INGOT.get());
             }).build());
 
     // The constructor for the mod class is the first code that is run when your mod is loaded.

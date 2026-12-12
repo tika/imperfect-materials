@@ -12,3 +12,5 @@
 # A stale entry (class no longer exists) fails the check.
 
 me.swpie.impat.integration.ImperfectMaterialsJei  # Only discovered and instantiated by JEI's @JeiPlugin scan, which JEI runs on the client only; never loaded by the mod itself.
+me.swpie.impat.client.WaterwheelRenderer  # BlockEntityRenderer registered only from client-only ImperfectMaterialsClient.
+me.swpie.impat.client.WaterwheelRenderer$State  # Render state nested in client-only WaterwheelRenderer.
