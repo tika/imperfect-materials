@@ -82,7 +82,9 @@ public final class CrystallizingDishEntity extends BlockEntity {
             return;
         }
         if (remaining > 0) {
-            player.sendOverlayMessage(Component.translatable("machine.impmat.crystallizing_dish.growing"));
+            String issue = environmentIssue(server, worldPosition);
+            player.sendOverlayMessage(Component.translatable(
+                    issue != null ? issue : "machine.impmat.crystallizing_dish.growing"));
         } else if (hasAcid) {
             player.sendOverlayMessage(Component.translatable("machine.impmat.crystallizing_dish.acid_added"));
         } else {
@@ -90,10 +92,35 @@ public final class CrystallizingDishEntity extends BlockEntity {
         }
     }
 
+    private @org.jspecify.annotations.Nullable String environmentIssue(ServerLevel level, BlockPos pos) {
+        if (level.canSeeSky(pos)) {
+            return "machine.impmat.crystallizing_dish.needs_roof";
+        }
+        if (level.getMaxLocalRawBrightness(pos) < 10) {
+            return "machine.impmat.crystallizing_dish.needs_light";
+        }
+        return null;
+    }
+
+    private boolean hasWorkshopLampNearby(ServerLevel level, BlockPos pos) {
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-2, -1, -2), pos.offset(2, 2, 2))) {
+            BlockState st = level.getBlockState(p);
+            if (st.is(ImperfectMaterials.WORKSHOP_LAMP.get()) && st.getValue(WorkshopLampBlock.LIT)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     void tick(ServerLevel level, BlockPos pos, BlockState state) {
         if (remaining > 0) {
-            remaining--;
+            if (environmentIssue(level, pos) != null) return;
+            int step = hasWorkshopLampNearby(level, pos) ? 2 : 1;
+            remaining = Math.max(0, remaining - step);
             if (remaining == 0) {
+                if (output.is(ImperfectMaterials.COPPER_INGOT.get()) && hasWorkshopLampNearby(level, pos)) {
+                    GradeStacks.setGrade(output, MaterialGrade.S);
+                }
                 level.playSound(null, pos, ImperfectMaterials.PIEZO_CHIME.get(), SoundSource.BLOCKS, 0.65F, 1.25F);
                 level.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 0.4, pos.getZ() + 0.5,
                         6, 0.18, 0.12, 0.18, 0.02);

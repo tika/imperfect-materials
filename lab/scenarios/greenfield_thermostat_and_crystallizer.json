@@ -8,6 +8,18 @@
       "place": true,
       "item_fields": ["output"]
     },
+    "lab_roof": {
+      "block": "minecraft:stone_bricks",
+      "pos": [2, 3, 1]
+    },
+    "lab_roof_reload": {
+      "block": "minecraft:stone_bricks",
+      "pos": [3, 3, 0]
+    },
+    "lab_light": {
+      "block": "minecraft:shroomlight",
+      "pos": [2, 2, 0]
+    },
     "concrete": {
       "block": "impmat:roman_concrete",
       "pos": [1, 1, 2],
