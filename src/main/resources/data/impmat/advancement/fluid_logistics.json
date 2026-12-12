@@ -1,0 +1,32 @@
+{
+  "parent": "impmat:sealed_pump",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "impmat:fluid_tank"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "title": {
+      "translate": "advancement.impmat.fluid_logistics.title"
+    },
+    "description": {
+      "translate": "advancement.impmat.fluid_logistics.desc"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "impmat:fluid_tank"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

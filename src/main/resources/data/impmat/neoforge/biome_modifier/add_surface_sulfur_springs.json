@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "minecraft:stony_peaks",
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:badlands"
+  ],
+  "features": "impmat:surface_sulfur_spring",
+  "step": "local_modifications"
+}

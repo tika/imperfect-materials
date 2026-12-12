@@ -38,6 +38,10 @@ public final class ImperfectMaterialsJei implements IModPlugin {
             IRecipeType.create(ImperfectMaterials.MODID, "tapping", ProcessRecipe.class);
     private static final IRecipeType<ProcessRecipe> CRUCIBLE =
             IRecipeType.create(ImperfectMaterials.MODID, "crucible", ProcessRecipe.class);
+    private static final IRecipeType<ProcessRecipe> CASTING =
+            IRecipeType.create(ImperfectMaterials.MODID, "casting", ProcessRecipe.class);
+    private static final IRecipeType<ProcessRecipe> CRYSTALLIZING =
+            IRecipeType.create(ImperfectMaterials.MODID, "crystallizing", ProcessRecipe.class);
 
     @Override
     public Identifier getPluginUid() {
@@ -52,7 +56,9 @@ public final class ImperfectMaterialsJei implements IModPlugin {
                 new ProcessCategory(BLOOMERY, "jei.impmat.category.bloomery", ImperfectMaterials.BLOOMERY_ITEM.get(), gui),
                 new ProcessCategory(FORGING, "jei.impmat.category.forging", ImperfectMaterials.TRIP_HAMMER_ITEM.get(), gui),
                 new ProcessCategory(TAPPING, "jei.impmat.category.tapping", ImperfectMaterials.LATEX_TAP.get(), gui),
-                new ProcessCategory(CRUCIBLE, "jei.impmat.category.crucible", ImperfectMaterials.ALLOY_CRUCIBLE_ITEM.get(), gui)
+                new ProcessCategory(CRUCIBLE, "jei.impmat.category.crucible", ImperfectMaterials.ALLOY_CRUCIBLE_ITEM.get(), gui),
+                new ProcessCategory(CASTING, "jei.impmat.category.casting", ImperfectMaterials.CASTING_BASIN_ITEM.get(), gui),
+                new ProcessCategory(CRYSTALLIZING, "jei.impmat.category.crystallizing", ImperfectMaterials.CRYSTALLIZING_DISH_ITEM.get(), gui)
         );
     }
 
@@ -65,6 +71,8 @@ public final class ImperfectMaterialsJei implements IModPlugin {
         registration.addCraftingStation(TAPPING,
                 ImperfectMaterials.LATEX_TAP.get(), ImperfectMaterials.RUBBER_LOG_ITEM.get());
         registration.addCraftingStation(CRUCIBLE, ImperfectMaterials.ALLOY_CRUCIBLE_ITEM.get());
+        registration.addCraftingStation(CASTING, ImperfectMaterials.CASTING_BASIN_ITEM.get());
+        registration.addCraftingStation(CRYSTALLIZING, ImperfectMaterials.CRYSTALLIZING_DISH_ITEM.get());
     }
 
     @Override
@@ -134,6 +142,38 @@ public final class ImperfectMaterialsJei implements IModPlugin {
                         List.of(new ItemStack(ImperfectMaterials.SULFUR.get())),
                         new ItemStack(ImperfectMaterials.CURED_RUBBER.get(), 2),
                         60, "jei.impmat.note.crucible_vulcanize")
+        ));
+
+        registration.addRecipes(CASTING, List.of(
+                new ProcessRecipe(
+                        List.of(new ItemStack(ImperfectMaterials.BRONZE_INGOT.get(), 2)),
+                        List.of(new ItemStack(ImperfectMaterials.PICKAXE_MOLD.get())),
+                        new ItemStack(ImperfectMaterials.BRONZE_PICKAXE_HEAD.get()),
+                        40, "jei.impmat.note.casting"),
+                new ProcessRecipe(
+                        List.of(new ItemStack(ImperfectMaterials.BRASS_INGOT.get(), 2)),
+                        List.of(new ItemStack(ImperfectMaterials.PICKAXE_MOLD.get())),
+                        new ItemStack(ImperfectMaterials.BRASS_PICKAXE_HEAD.get()),
+                        40, "jei.impmat.note.casting"),
+                new ProcessRecipe(
+                        List.of(new ItemStack(ImperfectMaterials.SILVER_INGOT.get(), 2)),
+                        List.of(new ItemStack(ImperfectMaterials.PICKAXE_MOLD.get())),
+                        new ItemStack(ImperfectMaterials.SILVER_PICKAXE_HEAD.get()),
+                        40, "jei.impmat.note.casting")
+        ));
+
+        ItemStack refinedCu = new ItemStack(ImperfectMaterials.COPPER_INGOT.get(), 1);
+        GradeStacks.setGrade(refinedCu, MaterialGrade.A);
+        registration.addRecipes(CRYSTALLIZING, List.of(
+                new ProcessRecipe(
+                        List.of(new ItemStack(ImperfectMaterials.CRYSTAL_SEED.get())),
+                        List.of(new ItemStack(ImperfectMaterials.SULFURIC_ACID.get())),
+                        new ItemStack(ImperfectMaterials.CRYSTAL_SEED.get(), 3),
+                        80, "jei.impmat.note.crystallizing"),
+                new ProcessRecipe(
+                        List.of(new ItemStack(ImperfectMaterials.ROASTED_COPPER_DUST.get())),
+                        List.of(new ItemStack(ImperfectMaterials.SULFURIC_ACID.get())),
+                        refinedCu, 80, "jei.impmat.note.crystallizing")
         ));
 
         var roasting = Component.translatable("jei.impmat.roasting");

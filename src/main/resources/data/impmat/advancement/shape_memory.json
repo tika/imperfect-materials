@@ -1,0 +1,32 @@
+{
+  "parent": "impmat:first_alloy",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "impmat:nitinol_pickaxe"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "title": {
+      "translate": "advancement.impmat.shape_memory.title"
+    },
+    "description": {
+      "translate": "advancement.impmat.shape_memory.desc"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "impmat:nitinol_pickaxe"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

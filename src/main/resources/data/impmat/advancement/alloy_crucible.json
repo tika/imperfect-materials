@@ -1,0 +1,32 @@
+{
+  "parent": "impmat:forge_copper",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "impmat:alloy_crucible"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "title": {
+      "translate": "advancement.impmat.alloy_crucible.title"
+    },
+    "description": {
+      "translate": "advancement.impmat.alloy_crucible.desc"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "impmat:alloy_crucible"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

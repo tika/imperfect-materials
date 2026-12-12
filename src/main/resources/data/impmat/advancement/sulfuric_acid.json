@@ -1,0 +1,32 @@
+{
+  "parent": "impmat:roast_sulfide",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "impmat:sulfuric_acid"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "title": {
+      "translate": "advancement.impmat.sulfuric_acid.title"
+    },
+    "description": {
+      "translate": "advancement.impmat.sulfuric_acid.desc"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "impmat:sulfuric_acid"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "impmat:first_alloy",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "impmat:bimetallic_switch"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "title": {
+      "translate": "advancement.impmat.greenfield_science.title"
+    },
+    "description": {
+      "translate": "advancement.impmat.greenfield_science.desc"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "impmat:bimetallic_switch"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

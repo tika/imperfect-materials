@@ -1,0 +1,32 @@
+{
+  "parent": "impmat:alloy_crucible",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "impmat:firebrick"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "title": {
+      "translate": "advancement.impmat.firebrick_lining.title"
+    },
+    "description": {
+      "translate": "advancement.impmat.firebrick_lining.desc"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "impmat:firebrick"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}
