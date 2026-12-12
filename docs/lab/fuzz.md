@@ -73,6 +73,7 @@ Blocks (`Kind`), placed anywhere in the 5×4×3 arena where they fit:
 | roaster | `impmat:roasting_oven` | Item fields `charge`, `output` |
 | bloomery | `impmat:bloomery_brick` | Placed with its shaft above; item fields `charge`, `output` |
 | hammer | `impmat:trip_hammer` | Crank at the position, anvil one block south, declared as `<name>_anvil`; item field `workpiece`. Usually gets a campfire next to the anvil |
+| waterwheel | `impmat:waterwheel` | Block entity (`spinning`, `cycle_ticks`); use shows status message, broken with pickaxe, reloaded |
 | chest, barrel | `minecraft:chest`, `minecraft:barrel` | Placed, used (menu opens and closes immediately), broken and reloaded; chests keep the cell above clear so the lid can open |
 | campfire | `minecraft:campfire` | Heat for hammers; never broken |
 | dupe box | `impmat_lab:dupe_box` | Self-test only |

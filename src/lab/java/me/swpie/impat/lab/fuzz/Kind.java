@@ -9,6 +9,7 @@ enum Kind {
     BLOOMERY("impmat:bloomery_brick", true, true, List.of("charge", "output")),
     /** A trip hammer: the crank at the block's position and its anvil one block south, declared as {@code <name>_anvil}. */
     HAMMER("impmat:trip_hammer", true, true, List.of("workpiece")),
+    WATERWHEEL("impmat:waterwheel", true, true, List.of()),
     CHEST("minecraft:chest", true, false, List.of()),
     BARREL("minecraft:barrel", true, false, List.of()),
     /** Heat for trip hammers. Never broken, so a hammer's heat source is fixed for the whole run. */

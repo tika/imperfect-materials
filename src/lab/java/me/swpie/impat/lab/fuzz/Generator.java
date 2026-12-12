@@ -22,8 +22,8 @@ final class Generator {
 
     enum Vocabulary {
         /** The mod's machines and a few vanilla blocks. */
-        MOD(List.of(Kind.ASSAY, Kind.ROASTER, Kind.BLOOMERY, Kind.HAMMER, Kind.CHEST, Kind.BARREL, Kind.CAMPFIRE),
-                List.of(5, 10, 10, 10, 4, 4, 3),
+        MOD(List.of(Kind.ASSAY, Kind.ROASTER, Kind.BLOOMERY, Kind.HAMMER, Kind.WATERWHEEL, Kind.CHEST, Kind.BARREL, Kind.CAMPFIRE),
+                List.of(5, 10, 10, 10, 6, 4, 4, 3),
                 List.of(Items.PICKAXE, Items.CHARCOAL, Items.COAL, Items.MALACHITE, Items.CHALCOPYRITE,
                         Items.NATIVE_COPPER, Items.DUST, Items.BLOOM)),
         /** The planted bug and two harmless neighbours, for the harness self-test. */
