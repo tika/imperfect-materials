@@ -5,14 +5,18 @@ icon: impmat:bronze_ingot
 
 # Materials & Geology
 
-## Ore Depth Zonation
-- **Shallow weathered zone (`Y 24..96`, stone):** **Malachite** (copper carbonate) and **Tin / Cassiterite**.
-- **Hydrothermal sulfide zone (`Y -32..32`, lower stone + upper deepslate):** **Zinc / Sphalerite** (`zinc_ore` + `deepslate_zinc_ore`) and deeper **Chalcopyrite**.
+## Where ores spawn
 
-## Material Traits
-- **Copper (`Cu`)** — `Ductile` · `Conductive`: wires, windings, and alloy base.
-- **Tin (`Sn`)** — `Low-Melting`: melts at `232 C`; hardens copper into **Bronze**.
-- **Zinc (`Zn`)** — `Volatile`: boils at `907 C` (below smelting temp!); alloys sealed with copper into **Brass**.
-- **Bronze (`Cu-Sn`)** — `Hardened`: durable workshop dies and tooling.
-- **Brass (`Cu-Zn`)** — `Corrosion-Proof`: valves, fittings, and analog instruments.
-- **Rubber** — `Elastic` · `Insulating`: pressure gaskets and live cable jackets.
+Ores follow a rough depth split between weathered shallow rock and deeper sulfide veins:
+
+- Shallow stone (`Y 24` to `96`): Malachite and Tin ore (Cassiterite).
+- Lower stone into upper deepslate (`Y -32` to `32`): Zinc ore (Sphalerite), including Deepslate Zinc Ore, along with deeper Chalcopyrite.
+
+## Material traits
+
+- Copper (`Cu`) is ductile and conductive. It is soft on its own, which makes it great for wires and windings and the base metal for early alloys.
+- Tin (`Sn`) melts at a low temperature (232 C) and hardens copper into Bronze.
+- Zinc (`Zn`) is volatile and boils at 907 C, below normal smelting heat. Sealed with copper, it makes Brass.
+- Bronze (`Cu-Sn`) is hardened and holds up well in workshop dies and heavy parts.
+- Brass (`Cu-Zn`) resists corrosion, making it the right pick for water fittings and gauges.
+- Rubber is elastic and insulating, used for pressure gaskets and cable jackets.
