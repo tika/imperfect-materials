@@ -1,57 +1,50 @@
 package me.swpie.impat.registry;
 
+import com.mojang.datafixers.util.Either;
 import me.swpie.impat.Config;
 import me.swpie.impat.ImperfectMaterials;
 import me.swpie.impat.foundation.ModDataComponents;
 import me.swpie.impat.foundation.item.GradeStacks;
+import me.swpie.impat.foundation.material.MaterialProfiles;
 import me.swpie.impat.foundation.utils.MaterialGrade;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.client.event.RenderTooltipEvent;
+
+import java.util.List;
 
 /** Tooltips only exist on the client, so this never loads on a dedicated server. */
 @EventBusSubscriber(modid = ImperfectMaterials.MODID, value = Dist.CLIENT)
 public class ClientEvents {
     @SubscribeEvent
-    public static void onTooltip(ItemTooltipEvent event) {
+    public static void onGatherTooltipComponents(RenderTooltipEvent.GatherComponents event) {
         ItemStack stack = event.getItemStack();
+        boolean gradable = GradeStacks.isGradable(stack);
+        MaterialProfiles.Profile profile = MaterialProfiles.of(stack);
+        if (!gradable && profile == null) return;
 
-        if (GradeStacks.isGradable(stack)) {
+        MaterialGrade grade = null;
+        boolean orHigher = false;
+        if (gradable) {
             boolean hasExplicitGrade = stack.has(ModDataComponents.GRADE.get());
             if (!hasExplicitGrade && isJeiScreenOpen()) {
-                event.getToolTip().add(Component.translatable("tooltip.impmat.grade_or_higher",
-                        MaterialGrade.D.displayName()).withStyle(ChatFormatting.YELLOW));
+                grade = MaterialGrade.D;
+                orHigher = true;
             } else {
-                MaterialGrade grade = GradeStacks.getGrade(stack);
-                event.getToolTip().add(Component.translatable("tooltip.impmat.grade", grade.displayName()));
+                grade = GradeStacks.getGrade(stack);
             }
         }
-        if (Config.TECHNICAL_TOOLTIPS.get()) {
-            if (stack.is(ImperfectMaterials.RAW_MALACHITE.get())) {
-                event.getToolTip().add(Component.translatable("tooltip.impmat.malachite"));
-            } else if (stack.is(ImperfectMaterials.RAW_CHALCOPYRITE.get())) {
-                event.getToolTip().add(Component.translatable("tooltip.impmat.chalcopyrite"));
-            } else if (stack.is(ImperfectMaterials.RAW_NATIVE_COPPER.get())) {
-                event.getToolTip().add(Component.translatable("tooltip.impmat.native_copper"));
-            } else if (stack.is(ImperfectMaterials.COPPER_INGOT.get()) || stack.is(net.minecraft.world.item.Items.COPPER_INGOT)) {
-                event.getToolTip().add(Component.translatable("tooltip.impmat.copper").withColor(0xDFA483));
-            } else if (stack.is(ImperfectMaterials.CURED_RUBBER.get()) || stack.is(ImperfectMaterials.RUBBER_GASKET.get())) {
-                event.getToolTip().add(Component.translatable("tooltip.impmat.rubber").withColor(0x7FA8B8));
-            } else if (stack.is(ImperfectMaterials.ZINC_INGOT.get())) {
-                event.getToolTip().add(Component.translatable("tooltip.impmat.zinc").withColor(0x94B4D8));
-            } else if (stack.is(ImperfectMaterials.TIN_INGOT.get())) {
-                event.getToolTip().add(Component.translatable("tooltip.impmat.tin").withColor(0xC8D4DE));
-            } else if (stack.is(ImperfectMaterials.BRASS_INGOT.get())) {
-                event.getToolTip().add(Component.translatable("tooltip.impmat.brass").withColor(0xF2BE49));
-            } else if (stack.is(ImperfectMaterials.BRONZE_INGOT.get())) {
-                event.getToolTip().add(Component.translatable("tooltip.impmat.bronze").withColor(0xCF9A5E));
-            }
-        }
+
+        String formula = (profile != null && Config.TECHNICAL_TOOLTIPS.get()) ? profile.formula() : null;
+        var traits = profile != null ? profile.traits() : List.<me.swpie.impat.foundation.material.MaterialTrait>of();
+        if (grade == null && formula == null && traits.isEmpty()) return;
+
+        var elements = event.getTooltipElements();
+        int insertAt = Math.min(1, elements.size());
+        elements.add(insertAt, Either.right(new MaterialProfiles.TooltipData(grade, orHigher, formula, traits)));
     }
 
     private static boolean isJeiScreenOpen() {

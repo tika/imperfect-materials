@@ -1,10 +1,12 @@
 package me.swpie.impat;
 
 import me.swpie.impat.client.FieldManualScreen;
+import me.swpie.impat.client.MaterialTooltipRenderer;
 import me.swpie.impat.client.WaterwheelRenderer;
 import me.swpie.impat.client.WorkshopGuideRenderer;
 import me.swpie.impat.foundation.item.FieldManualItem;
 import me.swpie.impat.foundation.item.GradeStacks;
+import me.swpie.impat.foundation.material.MaterialProfiles;
 import me.swpie.impat.foundation.utils.MaterialGrade;
 import me.swpie.impat.integration.ImperfectMaterialsGuide;
 import net.minecraft.client.Minecraft;
@@ -16,6 +18,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -63,6 +66,11 @@ public class ImperfectMaterialsClient {
         event.register(net.minecraft.world.item.Items.IRON_INGOT, gradeBadge);
         event.register(net.minecraft.world.item.Items.COPPER_INGOT, gradeBadge);
         event.register(net.minecraft.world.item.Items.GOLD_INGOT, gradeBadge);
+    }
+
+    @SubscribeEvent
+    static void registerTooltipComponents(RegisterClientTooltipComponentFactoriesEvent event) {
+        event.register(MaterialProfiles.TooltipData.class, MaterialTooltipRenderer::new);
     }
 
     @SubscribeEvent

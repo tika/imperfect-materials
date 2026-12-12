@@ -1,0 +1,52 @@
+package me.swpie.impat.foundation.material;
+
+import me.swpie.impat.ImperfectMaterials;
+import me.swpie.impat.foundation.utils.MaterialGrade;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
+import java.util.Map;
+
+/** Central registry mapping items to their Materials Science profile (formula + traits). */
+public final class MaterialProfiles {
+    public record Profile(@Nullable String formula, List<MaterialTrait> traits) {}
+
+    /** Tooltip payload rendered by {@code MaterialTooltipRenderer} as a quality pip bar + trait pills. */
+    public record TooltipData(@Nullable MaterialGrade grade, boolean orHigher, @Nullable String formula,
+                              List<MaterialTrait> traits) implements TooltipComponent {}
+
+    private static volatile @Nullable Map<Item, Profile> profiles;
+
+    private MaterialProfiles() {
+    }
+
+    public static @Nullable Profile of(ItemStack stack) {
+        return table().get(stack.getItem());
+    }
+
+    private static Map<Item, Profile> table() {
+        Map<Item, Profile> current = profiles;
+        if (current != null) return current;
+        var map = Map.ofEntries(
+                Map.entry(ImperfectMaterials.COPPER_INGOT.get(), new Profile("Cu", List.of(MaterialTrait.DUCTILE, MaterialTrait.CONDUCTIVE))),
+                Map.entry(Items.COPPER_INGOT, new Profile("Cu", List.of(MaterialTrait.DUCTILE, MaterialTrait.CONDUCTIVE))),
+                Map.entry(ImperfectMaterials.TIN_INGOT.get(), new Profile("Sn", List.of(MaterialTrait.LOW_MELTING))),
+                Map.entry(ImperfectMaterials.ZINC_INGOT.get(), new Profile("Zn", List.of(MaterialTrait.VOLATILE))),
+                Map.entry(ImperfectMaterials.BRONZE_INGOT.get(), new Profile("Cu-Sn", List.of(MaterialTrait.HARDENED))),
+                Map.entry(ImperfectMaterials.BRASS_INGOT.get(), new Profile("Cu-Zn", List.of(MaterialTrait.CORROSION_RESISTANT))),
+                Map.entry(Items.IRON_INGOT, new Profile("Fe", List.of())),
+                Map.entry(Items.GOLD_INGOT, new Profile("Au", List.of(MaterialTrait.DUCTILE, MaterialTrait.CONDUCTIVE))),
+                Map.entry(ImperfectMaterials.CURED_RUBBER.get(), new Profile(null, List.of(MaterialTrait.ELASTIC, MaterialTrait.INSULATING))),
+                Map.entry(ImperfectMaterials.RUBBER_GASKET.get(), new Profile(null, List.of(MaterialTrait.ELASTIC))),
+                Map.entry(ImperfectMaterials.RAW_MALACHITE.get(), new Profile("Cu2CO3(OH)2", List.of())),
+                Map.entry(ImperfectMaterials.RAW_CHALCOPYRITE.get(), new Profile("CuFeS2", List.of())),
+                Map.entry(ImperfectMaterials.RAW_NATIVE_COPPER.get(), new Profile("Cu", List.of()))
+        );
+        profiles = map;
+        return map;
+    }
+}

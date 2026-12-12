@@ -1,0 +1,108 @@
+package me.swpie.impat.foundation.material;
+
+/**
+ * First-class Materials Science traits rendered as custom pixel-art tooltip pills.
+ * Each trait carries a clean 7x7 monochrome pixel mask rendered in its accent color.
+ */
+public enum MaterialTrait {
+    DUCTILE("Ductile", 0xFFDFA483, 0xFF2D201B, new String[]{
+            ".......",
+            ".##....",
+            "#..#..#",
+            "....##.",
+            ".##....",
+            "#..#..#",
+            "......."
+    }),
+    CONDUCTIVE("Conductive", 0xFFF2BE49, 0xFF2E2616, new String[]{
+            "...##..",
+            "..##...",
+            ".#####.",
+            "...##..",
+            "..##...",
+            ".##....",
+            "......."
+    }),
+    LOW_MELTING("Low-Melting", 0xFFC8D4DE, 0xFF1F252B, new String[]{
+            "...#...",
+            "..###..",
+            ".#####.",
+            ".##.##.",
+            "..###..",
+            "...#...",
+            "......."
+    }),
+    VOLATILE("Volatile", 0xFF94B4D8, 0xFF1C232E, new String[]{
+            "..#..#.",
+            ".#..#..",
+            "..#..#.",
+            ".#####.",
+            "#######",
+            ".#####.",
+            "......."
+    }),
+    HARDENED("Hardened", 0xFFCF9A5E, 0xFF2B2219, new String[]{
+            "...#...",
+            "..###..",
+            ".#####.",
+            "#######",
+            ".#####.",
+            "..###..",
+            "...#..."
+    }),
+    CORROSION_RESISTANT("Corrosion-Proof", 0xFFF2BE49, 0xFF2B2518, new String[]{
+            ".#####.",
+            "#######",
+            "##.#.##",
+            "##.#.##",
+            ".#####.",
+            "..###..",
+            "...#..."
+    }),
+    ELASTIC("Elastic", 0xFF7FA8B8, 0xFF1B2428, new String[]{
+            "..###..",
+            ".##.##.",
+            "##...##",
+            "##...##",
+            ".##.##.",
+            "..###..",
+            "......."
+    }),
+    INSULATING("Insulating", 0xFF98A6B8, 0xFF1E2228, new String[]{
+            ".#####.",
+            "#.....#",
+            "#..#..#",
+            "#.###.#",
+            "#..#..#",
+            "#.....#",
+            ".#####."
+    });
+
+    private final String label;
+    private final int accentColor;
+    private final int bgColor;
+    private final String[] iconMask;
+
+    MaterialTrait(String label, int accentColor, int bgColor, String[] iconMask) {
+        this.label = label;
+        this.accentColor = accentColor;
+        this.bgColor = bgColor;
+        this.iconMask = iconMask;
+    }
+
+    public String label() {
+        return label;
+    }
+
+    public int accentColor() {
+        return accentColor;
+    }
+
+    public int bgColor() {
+        return bgColor;
+    }
+
+    public String[] iconMask() {
+        return iconMask;
+    }
+}

@@ -11,6 +11,7 @@
   "item.impmat.copper_bloom": "Copper Bloom",
   "tooltip.impmat.grade": "Quality: %s",
   "tooltip.impmat.grade_or_higher": "Quality: %s or higher",
+  "tooltip.impmat.grade_or_higher_short": "%s+",
   "grade.impmat.crude": "Crude",
   "grade.impmat.impure": "Impure",
   "grade.impmat.standard": "Standard",

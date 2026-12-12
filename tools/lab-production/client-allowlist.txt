@@ -19,4 +19,5 @@ me.swpie.impat.client.WorkshopGuideRenderer$GuideBox  # Record nested in client-
 me.swpie.impat.client.WorkshopGuideRenderer$CornerBracketOutline  # CustomBlockOutlineRenderer nested in client-only WorkshopGuideRenderer.
 me.swpie.impat.client.FieldManualScreen  # Client-only Screen opened via FieldManualItem.setClientOpener from ImperfectMaterialsClient.
 me.swpie.impat.client.FieldManualScreen$Chapter  # Record nested in client-only FieldManualScreen.
+me.swpie.impat.client.MaterialTooltipRenderer  # ClientTooltipComponent registered only from client-only ImperfectMaterialsClient.
 me.swpie.impat.integration.ImperfectMaterialsGuide  # Optional GuideME integration loaded only on the client when GuideME is present.
