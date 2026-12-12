@@ -82,6 +82,7 @@
   "machine.impmat.crystallizing_dish.growing": "Crystals nucleating slowly in controlled environment...",
   "machine.impmat.crystallizing_dish.needs_roof": "Growth stalled: enclose under a roof (shielded from open sky)",
   "machine.impmat.crystallizing_dish.needs_light": "Growth stalled: needs steady light >= 10 (place a Lamp or Torch nearby)",
+  "machine.impmat.crystallizing_dish.vibration": "Growth disturbed by Trip Hammer vibration — move away or isolate on a Dilatant Pad",
   "item.impmat.pickaxe_mold": "Fired Pickaxe Mold",
   "item.impmat.bronze_pickaxe_head": "Cast Bronze Pickaxe Head",
   "item.impmat.brass_pickaxe_head": "Cast Brass Pickaxe Head",

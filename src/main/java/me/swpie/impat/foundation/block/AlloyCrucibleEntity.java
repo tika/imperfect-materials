@@ -216,6 +216,17 @@ public final class AlloyCrucibleEntity extends BlockEntity {
         }
 
         if (sim.isBurning() && !sim.isLiningCracked() && output.isEmpty() && !inputs.isEmpty()) {
+            // Rain hitting an open hot crucible cools it down with steam (build a roof or seal the lid!)
+            if (!sim.isSealed() && level.isRainingAt(pos.above()) && (level.getGameTime() & 7L) == 0L) {
+                int cooled = Math.max(CrucibleSim.AMBIENT_TEMP, sim.temperature() - 18);
+                sim.restore(sim.lining(), sim.atmosphere(), sim.draft(), sim.isSealed(),
+                        cooled, sim.fuelTicks(), sim.liningStress(), sim.isLiningCracked());
+                level.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5,
+                        3, 0.16, 0.1, 0.16, 0.02);
+                if ((level.getGameTime() % 40L) == 0L) {
+                    level.playSound(null, pos, ImperfectMaterials.QUENCH_SIZZLE.get(), SoundSource.BLOCKS, 0.4F, 1.3F);
+                }
+            }
             if ((level.getGameTime() & 7L) == 0L) {
                 level.sendParticles(ParticleTypes.FLAME, pos.getX() + 0.5, pos.getY() + 0.85, pos.getZ() + 0.5,
                         2, 0.14, 0.05, 0.14, 0.01);

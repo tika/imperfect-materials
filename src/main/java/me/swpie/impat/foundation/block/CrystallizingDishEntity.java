@@ -99,7 +99,22 @@ public final class CrystallizingDishEntity extends BlockEntity {
         if (level.getMaxLocalRawBrightness(pos) < 10) {
             return "machine.impmat.crystallizing_dish.needs_light";
         }
+        // Pounding Trip Hammers within 3 blocks disturb crystal nucleation unless isolated on a Dilatant Pad!
+        if (!level.getBlockState(pos.below()).is(ImperfectMaterials.DILATANT_PAD.get())
+                && hasActiveTripHammerNearby(level, pos)) {
+            return "machine.impmat.crystallizing_dish.vibration";
+        }
         return null;
+    }
+
+    private boolean hasActiveTripHammerNearby(ServerLevel level, BlockPos pos) {
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-3, -1, -3), pos.offset(3, 1, 3))) {
+            BlockState st = level.getBlockState(p);
+            if (st.is(ImperfectMaterials.TRIP_HAMMER.get()) && st.getValue(TripHammerBlock.STAGE) >= 2) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean hasWorkshopLampNearby(ServerLevel level, BlockPos pos) {
