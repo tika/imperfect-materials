@@ -5,6 +5,7 @@ import me.swpie.impat.client.WaterwheelRenderer;
 import me.swpie.impat.client.WorkshopGuideRenderer;
 import me.swpie.impat.foundation.item.FieldManualItem;
 import me.swpie.impat.foundation.item.GradeStacks;
+import me.swpie.impat.foundation.utils.MaterialGrade;
 import me.swpie.impat.integration.ImperfectMaterialsGuide;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
@@ -46,11 +47,11 @@ public class ImperfectMaterialsClient {
             if (minecraft.gui.screen() == null || !minecraft.hasShiftDown()) {
                 return false;
             }
-            // Fit the grade to the left of the vanilla stack count.
+            MaterialGrade grade = GradeStacks.getGrade(stack);
             graphics.pose().pushMatrix();
             graphics.pose().translate(x, y + 10);
             graphics.pose().scale(0.625F, 0.625F);
-            graphics.text(font, GradeStacks.getGrade(stack).badge(), 0, 0, 0xFFFFFFFF);
+            graphics.text(font, grade.badge(), 0, 0, grade.color());
             graphics.pose().popMatrix();
             return false;
         };

@@ -4,18 +4,20 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 
 public enum MaterialGrade implements StringRepresentable {
-    D("crude", "I"),
-    C("impure", "II"),
-    B("standard", "III"),
-    A("refined", "IV"),
-    S("electrolytic", "V");
+    D("crude", "I", 0xFF9E8E80),
+    C("impure", "II", 0xFFC4A77D),
+    B("standard", "III", 0xFFECE8DF),
+    A("refined", "IV", 0xFFF2BE49),
+    S("electrolytic", "V", 0xFF7CE0F5);
 
     private final String labelKey;
     private final String badge;
+    private final int color;
 
-    MaterialGrade(String labelKey, String badge) {
+    MaterialGrade(String labelKey, String badge, int color) {
         this.labelKey = labelKey;
         this.badge = badge;
+        this.color = color;
     }
 
     @Override
@@ -25,11 +27,15 @@ public enum MaterialGrade implements StringRepresentable {
     }
 
     public Component displayName() {
-        return Component.translatable("grade.impmat." + labelKey);
+        return Component.translatable("grade.impmat." + labelKey).withColor(color & 0xFFFFFF);
     }
 
     public String badge() {
         return badge;
+    }
+
+    public int color() {
+        return color;
     }
 
     public static MaterialGrade fromPurity(float purity) {

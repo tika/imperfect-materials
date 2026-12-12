@@ -39,17 +39,17 @@ public class ClientEvents {
             } else if (stack.is(ImperfectMaterials.RAW_NATIVE_COPPER.get())) {
                 event.getToolTip().add(Component.translatable("tooltip.impmat.native_copper"));
             } else if (stack.is(ImperfectMaterials.COPPER_INGOT.get()) || stack.is(net.minecraft.world.item.Items.COPPER_INGOT)) {
-                event.getToolTip().add(Component.translatable("tooltip.impmat.copper").withStyle(ChatFormatting.GRAY));
+                event.getToolTip().add(Component.translatable("tooltip.impmat.copper").withColor(0xDFA483));
             } else if (stack.is(ImperfectMaterials.CURED_RUBBER.get()) || stack.is(ImperfectMaterials.RUBBER_GASKET.get())) {
-                event.getToolTip().add(Component.translatable("tooltip.impmat.rubber").withStyle(ChatFormatting.GRAY));
+                event.getToolTip().add(Component.translatable("tooltip.impmat.rubber").withColor(0x7FA8B8));
             } else if (stack.is(ImperfectMaterials.ZINC_INGOT.get())) {
-                event.getToolTip().add(Component.translatable("tooltip.impmat.zinc").withStyle(ChatFormatting.GRAY));
+                event.getToolTip().add(Component.translatable("tooltip.impmat.zinc").withColor(0x94B4D8));
             } else if (stack.is(ImperfectMaterials.TIN_INGOT.get())) {
-                event.getToolTip().add(Component.translatable("tooltip.impmat.tin").withStyle(ChatFormatting.GRAY));
+                event.getToolTip().add(Component.translatable("tooltip.impmat.tin").withColor(0xC8D4DE));
             } else if (stack.is(ImperfectMaterials.BRASS_INGOT.get())) {
-                event.getToolTip().add(Component.translatable("tooltip.impmat.brass").withStyle(ChatFormatting.GRAY));
+                event.getToolTip().add(Component.translatable("tooltip.impmat.brass").withColor(0xF2BE49));
             } else if (stack.is(ImperfectMaterials.BRONZE_INGOT.get())) {
-                event.getToolTip().add(Component.translatable("tooltip.impmat.bronze").withStyle(ChatFormatting.GRAY));
+                event.getToolTip().add(Component.translatable("tooltip.impmat.bronze").withColor(0xCF9A5E));
             }
         }
     }
