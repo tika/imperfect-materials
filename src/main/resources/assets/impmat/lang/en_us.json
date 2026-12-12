@@ -91,6 +91,7 @@
   "jei.impmat.water_pump": "Place above or beside a water source and align a spinning Waterwheel to its side axle. The pump leaks until fitted with a Rubber Gasket; once sealed, it pumps water upward into a tank or channel.",
   "jei.impmat.electrical": "Align a Dynamo to a spinning Waterwheel to generate 120 FE/t (NeoForge Energy). Connect Workshop Lamps (45 FE/t each) with Insulated Copper Cable. Overloaded or long runs overheat and burn out low-grade copper; right-click a cable with a higher-grade Copper Ingot to upgrade its conductor in place (returning the old ingot), or right-click a burned-out cable to splice it.",
   "block.impmat.zinc_ore": "Zinc Ore",
+  "block.impmat.deepslate_zinc_ore": "Deepslate Zinc Ore",
   "block.impmat.tin_ore": "Tin Ore",
   "item.impmat.raw_zinc": "Raw Zinc",
   "item.impmat.raw_tin": "Raw Tin",

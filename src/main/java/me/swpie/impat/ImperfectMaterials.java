@@ -218,8 +218,13 @@ public class ImperfectMaterials {
 
 
     public static final DeferredBlock<Block> ZINC_ORE = registerOre("zinc_ore");
+    public static final DeferredBlock<Block> DEEPSLATE_ZINC_ORE = BLOCKS.registerBlock(
+            "deepslate_zinc_ore", Block::new,
+            properties -> properties.mapColor(MapColor.DEEPSLATE).strength(4.5F, 3.0F)
+                    .sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> TIN_ORE = registerOre("tin_ore");
     public static final DeferredItem<BlockItem> ZINC_ORE_ITEM = ITEMS.registerSimpleBlockItem(ZINC_ORE);
+    public static final DeferredItem<BlockItem> DEEPSLATE_ZINC_ORE_ITEM = ITEMS.registerSimpleBlockItem(DEEPSLATE_ZINC_ORE);
     public static final DeferredItem<BlockItem> TIN_ORE_ITEM = ITEMS.registerSimpleBlockItem(TIN_ORE);
     public static final DeferredItem<Item> RAW_ZINC = ITEMS.registerSimpleItem("raw_zinc");
     public static final DeferredItem<Item> RAW_TIN = ITEMS.registerSimpleItem("raw_tin");
@@ -284,6 +289,7 @@ public class ImperfectMaterials {
                 bloom.set(ModDataComponents.PURITY.get(), 0.912F);
                 output.accept(bloom);
                 output.accept(ZINC_ORE_ITEM.get());
+                output.accept(DEEPSLATE_ZINC_ORE_ITEM.get());
                 output.accept(TIN_ORE_ITEM.get());
                 output.accept(RAW_ZINC.get());
                 output.accept(RAW_TIN.get());

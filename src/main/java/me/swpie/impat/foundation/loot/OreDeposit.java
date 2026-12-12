@@ -48,7 +48,7 @@ public final class OreDeposit {
         if (state.is(Blocks.COPPER_ORE) || state.is(Blocks.DEEPSLATE_COPPER_ORE)) return Type.COPPER;
         if (state.is(Blocks.IRON_ORE) || state.is(Blocks.DEEPSLATE_IRON_ORE)) return Type.IRON;
         if (state.is(Blocks.GOLD_ORE) || state.is(Blocks.DEEPSLATE_GOLD_ORE)) return Type.GOLD;
-        if (state.is(ImperfectMaterials.ZINC_ORE.get())) return Type.ZINC;
+        if (state.is(ImperfectMaterials.ZINC_ORE.get()) || state.is(ImperfectMaterials.DEEPSLATE_ZINC_ORE.get())) return Type.ZINC;
         if (state.is(ImperfectMaterials.TIN_ORE.get())) return Type.TIN;
         return null;
     }

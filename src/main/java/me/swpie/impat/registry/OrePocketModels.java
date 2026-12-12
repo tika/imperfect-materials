@@ -42,6 +42,7 @@ public final class OrePocketModels extends DelegateBlockStateModel {
             new OreModel(() -> Blocks.GOLD_ORE, "gold_ore"),
             new OreModel(() -> Blocks.DEEPSLATE_GOLD_ORE, "deepslate_gold_ore"),
             new OreModel(ImperfectMaterials.ZINC_ORE, "zinc_ore"),
+            new OreModel(ImperfectMaterials.DEEPSLATE_ZINC_ORE, "deepslate_zinc_ore"),
             new OreModel(ImperfectMaterials.TIN_ORE, "tin_ore"));
 
     private final BlockStateModel rich;
