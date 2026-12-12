@@ -26,8 +26,8 @@ import java.util.TreeSet;
 public final class AssetChecks {
     public static final List<String> CHECK_IDS = List.of(
             "json-valid", "blockstate-model", "item-definition-model", "model-parent", "model-texture",
-            "uv-density", "registration", "sound-file", "sound-mono", "sound-registered", "sound-subtitle",
-            "texture-png", "texture-size", "texture-animation");
+            "uv-density", "coplanar-faces", "registration", "sound-file", "sound-mono", "sound-registered",
+            "sound-subtitle", "texture-png", "texture-size", "texture-animation");
 
     private static final double EPS = 1e-4;
 
@@ -54,6 +54,7 @@ public final class AssetChecks {
             case "model-parent" -> modelParents();
             case "model-texture" -> modelTextures();
             case "uv-density" -> uvDensity();
+            case "coplanar-faces" -> coplanarFaces();
             case "registration" -> registrations();
             case "sound-file", "sound-mono", "sound-registered", "sound-subtitle" ->
                     sounds().stream().filter(f -> f.check().equals(check)).toList();
@@ -237,6 +238,78 @@ public final class AssetChecks {
             }
         }
         return out;
+    }
+
+    // ---- Coplanar overlapping faces (Z-fighting) ----------------------------------------------------------
+
+    List<Finding> coplanarFaces() {
+        List<Finding> out = new ArrayList<>();
+        for (ResourceId id : index.modModelIds()) {
+            Optional<Models.Model> m = models.load(id);
+            if (m.isEmpty() || !m.get().json().has("elements")) continue;
+            List<String> problems = coplanarFaceProblems(m.get().json().getAsJsonArray("elements"));
+            if (!problems.isEmpty()) {
+                out.add(new Finding("coplanar-faces", id.toString(), index.ctx.rel(m.get().file()) + ": "
+                        + problems.size() + " overlapping coplanar face pair(s):\n      " + String.join("\n      ", problems)));
+            }
+        }
+        return out;
+    }
+
+    private record FaceRect(int element, String rotKey, String dir, double plane, double u1, double v1, double u2, double v2) {}
+
+    private static String rotationKey(JsonObject el) {
+        if (!el.has("rotation")) return "";
+        JsonObject rot = el.getAsJsonObject("rotation");
+        double angle = rot.has("angle") ? rot.get("angle").getAsDouble() : 0.0;
+        if (Math.abs(angle) <= EPS) return "";
+        String axis = rot.has("axis") ? rot.get("axis").getAsString() : "";
+        double[] origin = rot.has("origin") ? vec(rot.getAsJsonArray("origin")) : new double[]{0, 0, 0};
+        return String.format(Locale.ROOT, "%s:%.4f:%.4f,%.4f,%.4f", axis, angle, origin[0], origin[1], origin[2]);
+    }
+
+    public static List<String> coplanarFaceProblems(JsonArray elements) {
+        List<FaceRect> rects = new ArrayList<>();
+        for (int i = 0; i < elements.size(); i++) {
+            JsonObject el = elements.get(i).getAsJsonObject();
+            String rotKey = rotationKey(el);
+            double[] from = vec(el.getAsJsonArray("from"));
+            double[] to = vec(el.getAsJsonArray("to"));
+            double x1 = Math.min(from[0], to[0]), x2 = Math.max(from[0], to[0]);
+            double y1 = Math.min(from[1], to[1]), y2 = Math.max(from[1], to[1]);
+            double z1 = Math.min(from[2], to[2]), z2 = Math.max(from[2], to[2]);
+            JsonObject faces = el.getAsJsonObject("faces");
+            if (faces == null) continue;
+            for (String dir : faces.keySet()) {
+                FaceRect r = switch (dir) {
+                    case "north" -> new FaceRect(i, rotKey, dir, z1, x1, y1, x2, y2);
+                    case "south" -> new FaceRect(i, rotKey, dir, z2, x1, y1, x2, y2);
+                    case "west"  -> new FaceRect(i, rotKey, dir, x1, z1, y1, z2, y2);
+                    case "east"  -> new FaceRect(i, rotKey, dir, x2, z1, y1, z2, y2);
+                    case "down"  -> new FaceRect(i, rotKey, dir, y1, x1, z1, x2, z2);
+                    case "up"    -> new FaceRect(i, rotKey, dir, y2, x1, z1, x2, z2);
+                    default -> null;
+                };
+                if (r != null) rects.add(r);
+            }
+        }
+        List<String> problems = new ArrayList<>();
+        for (int a = 0; a < rects.size(); a++) {
+            FaceRect fa = rects.get(a);
+            for (int b = a + 1; b < rects.size(); b++) {
+                FaceRect fb = rects.get(b);
+                if (fa.element() == fb.element() || !fa.rotKey().equals(fb.rotKey()) || !fa.dir().equals(fb.dir())) continue;
+                if (Math.abs(fa.plane() - fb.plane()) > EPS) continue;
+                double ou = Math.min(fa.u2(), fb.u2()) - Math.max(fa.u1(), fb.u1());
+                double ov = Math.min(fa.v2(), fb.v2()) - Math.max(fa.v1(), fb.v1());
+                if (ou > EPS && ov > EPS) {
+                    problems.add(String.format(Locale.ROOT,
+                            "elements[%d] and elements[%d] share %s face at %.2f (overlap %.2f x %.2f)",
+                            fa.element(), fb.element(), fa.dir(), fa.plane(), ou, ov));
+                }
+            }
+        }
+        return problems;
     }
 
     public static List<String> uvProblems(JsonArray elements) {

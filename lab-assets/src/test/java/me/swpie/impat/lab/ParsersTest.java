@@ -75,4 +75,17 @@ class ParsersTest {
         assertEquals("odd_block", r.items.get("odd_item").blockId());
         assertEquals(List.of("block.oven.hum", "block.tap"), r.sounds.keySet().stream().sorted().toList());
     }
+
+    @Test
+    void detectsCoplanarOverlappingFaces() {
+        var elements = com.google.gson.JsonParser.parseString("""
+                [
+                  {"from":[0,0,0],"to":[4,4,4],"faces":{"north":{"texture":"#a"},"east":{"texture":"#a"}}},
+                  {"from":[2,2,0],"to":[6,6,4],"faces":{"north":{"texture":"#b"}}},
+                  {"from":[4,0,0],"to":[8,4,4],"faces":{"west":{"texture":"#c"}}}
+                ]""").getAsJsonArray();
+        List<String> problems = AssetChecks.coplanarFaceProblems(elements);
+        assertEquals(1, problems.size());
+        assertTrue(problems.get(0).contains("elements[0] and elements[1] share north face"));
+    }
 }
