@@ -129,7 +129,28 @@ public final class CrystallizingDishEntity extends BlockEntity {
 
     void tick(ServerLevel level, BlockPos pos, BlockState state) {
         if (remaining > 0) {
-            if (environmentIssue(level, pos) != null) return;
+            String issue = environmentIssue(level, pos);
+            if (issue != null) {
+                // Show environmental disturbance visually in-world (no text wall required!)
+                if ((level.getGameTime() % 20L) == 0L) {
+                    if (issue.endsWith("vibration")) {
+                        level.sendParticles(ParticleTypes.CRIT, pos.getX() + 0.5, pos.getY() + 0.35, pos.getZ() + 0.5,
+                                4, 0.18, 0.08, 0.18, 0.05);
+                        level.playSound(null, pos, SoundEvents.GLASS_HIT, SoundSource.BLOCKS, 0.35F, 1.6F);
+                    } else if (issue.endsWith("needs_roof")) {
+                        level.sendParticles(ParticleTypes.ASH, pos.getX() + 0.5, pos.getY() + 0.55, pos.getZ() + 0.5,
+                                5, 0.18, 0.15, 0.18, 0.01);
+                    } else {
+                        level.sendParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 0.35, pos.getZ() + 0.5,
+                                2, 0.12, 0.05, 0.12, 0.01);
+                    }
+                }
+                return;
+            }
+            if ((level.getGameTime() % 20L) == 0L) {
+                level.sendParticles(ParticleTypes.WAX_ON, pos.getX() + 0.5, pos.getY() + 0.35, pos.getZ() + 0.5,
+                        1, 0.12, 0.05, 0.12, 0.01);
+            }
             int step = hasWorkshopLampNearby(level, pos) ? 2 : 1;
             remaining = Math.max(0, remaining - step);
             if (remaining == 0) {
