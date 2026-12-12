@@ -16,4 +16,4 @@ me.swpie.impat.client.WaterwheelRenderer  # BlockEntityRenderer registered only 
 me.swpie.impat.client.WaterwheelRenderer$State  # Render state nested in client-only WaterwheelRenderer.
 me.swpie.impat.client.WorkshopGuideRenderer  # Client-only world guide outline renderer registered from ImperfectMaterialsClient.
 me.swpie.impat.client.WorkshopGuideRenderer$GuideBox  # Record nested in client-only WorkshopGuideRenderer.
-me.swpie.impat.client.WorkshopGuideRenderer$DottedGuideOutline  # CustomBlockOutlineRenderer nested in client-only WorkshopGuideRenderer.
+me.swpie.impat.client.WorkshopGuideRenderer$CornerBracketOutline  # CustomBlockOutlineRenderer nested in client-only WorkshopGuideRenderer.

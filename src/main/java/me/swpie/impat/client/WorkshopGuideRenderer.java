@@ -3,7 +3,6 @@ package me.swpie.impat.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import me.swpie.impat.ImperfectMaterials;
-import me.swpie.impat.foundation.block.CopperCableBlock;
 import me.swpie.impat.foundation.block.DynamoBlock;
 import me.swpie.impat.foundation.block.TripHammerBlock;
 import me.swpie.impat.foundation.block.WaterPumpBlock;
@@ -26,8 +25,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Renders soft, pulsing, mystical dotted 3D guide outlines around incomplete or idle workshop machines
- * when targeted, showing visually where water, heat, mechanical drive, gaskets, or cables belong.
+ * Renders delicate, softly pulsing corner-bracket guides on the exact missing neighbor slot
+ * when targeting an incomplete or idle workshop machine.
  */
 public final class WorkshopGuideRenderer {
     private static final int COLOR_WATER = 0x58ACD9;
@@ -48,11 +47,10 @@ public final class WorkshopGuideRenderer {
         if (guides.isEmpty()) return;
 
         float phase = (level.getGameTime() % 60L) / 60.0F;
-        float pulse = 0.45F + 0.45F * (float) (0.5 + 0.5 * Math.sin(phase * Math.PI * 2.0));
-        int alpha = Math.clamp((int) (pulse * 230.0F), 70, 235);
-        float dashScroll = (level.getGameTime() % 40L) / 40.0F;
+        float pulse = 0.38F + 0.48F * (float) (0.5 + 0.5 * Math.sin(phase * Math.PI * 2.0));
+        int alpha = Math.clamp((int) (pulse * 220.0F), 60, 215);
 
-        event.addCustomRenderer(new DottedGuideOutline(guides, alpha, dashScroll));
+        event.addCustomRenderer(new CornerBracketOutline(guides, alpha));
     }
 
     private static List<GuideBox> collectGuides(ClientLevel level, BlockPos pos, BlockState state) {
@@ -61,40 +59,32 @@ public final class WorkshopGuideRenderer {
         if (state.is(ImperfectMaterials.WATERWHEEL.get())) {
             Direction facing = state.getValue(WaterwheelBlock.FACING);
             if (!state.getValue(WaterwheelBlock.SPINNING)) {
-                // Show glowing blue water guide above or beside the wheel (perpendicular to axle)
                 BlockPos above = pos.above();
                 if (level.getBlockState(above).isAir()) {
-                    guides.add(blockBox(above, 0.08, COLOR_WATER));
+                    guides.add(insetBox(above, 0.16, COLOR_WATER));
                 }
-                Direction sideA = facing.getClockWise();
-                if (level.getBlockState(pos.relative(sideA)).isAir()) {
-                    guides.add(blockBox(pos.relative(sideA), 0.12, COLOR_WATER));
-                }
-            }
-            if (!hasAdjacentDrivenMachine(level, pos, facing)) {
-                BlockPos axleA = pos.relative(facing);
-                if (level.getBlockState(axleA).isAir()) {
-                    guides.add(blockBox(axleA, 0.10, COLOR_DRIVE));
+            } else if (!hasAdjacentDrivenMachine(level, pos, facing)) {
+                BlockPos axle = pos.relative(facing);
+                if (level.getBlockState(axle).isAir()) {
+                    guides.add(insetBox(axle, 0.18, COLOR_DRIVE));
                 }
             }
         } else if (state.is(ImperfectMaterials.WATER_PUMP.get())) {
             Direction facing = state.getValue(WaterPumpBlock.FACING);
             if (!state.getValue(WaterPumpBlock.SEALED)) {
-                // Pulsing highlight right around the pump's unsealed center flange seam
+                // Delicate ring around the pump's unsealed flange seam
                 guides.add(new GuideBox(
-                        pos.getX() + 0.04, pos.getY() + 0.42, pos.getZ() + 0.04,
-                        pos.getX() + 0.96, pos.getY() + 0.58, pos.getZ() + 0.96, COLOR_SEAL));
-            }
-            if (!hasWaterIntake(level, pos, facing)) {
+                        pos.getX() + 0.05, pos.getY() + 0.43, pos.getZ() + 0.05,
+                        pos.getX() + 0.95, pos.getY() + 0.57, pos.getZ() + 0.95, COLOR_SEAL));
+            } else if (!hasWaterIntake(level, pos, facing)) {
                 BlockPos back = pos.relative(facing.getOpposite());
                 if (level.getBlockState(back).isAir()) {
-                    guides.add(blockBox(back, 0.10, COLOR_WATER));
+                    guides.add(insetBox(back, 0.18, COLOR_WATER));
                 }
-            }
-            if (!hasAdjacentWaterwheel(level, pos)) {
+            } else if (!hasAdjacentWaterwheel(level, pos)) {
                 BlockPos side = pos.relative(facing.getClockWise());
                 if (level.getBlockState(side).isAir()) {
-                    guides.add(blockBox(side, 0.10, COLOR_DRIVE));
+                    guides.add(insetBox(side, 0.18, COLOR_DRIVE));
                 }
             }
         } else if (state.is(ImperfectMaterials.DYNAMO.get())) {
@@ -102,31 +92,38 @@ public final class WorkshopGuideRenderer {
             if (!state.getValue(DynamoBlock.GENERATING) && !hasAdjacentWaterwheel(level, pos)) {
                 BlockPos side = pos.relative(facing.getClockWise());
                 if (level.getBlockState(side).isAir()) {
-                    guides.add(blockBox(side, 0.10, COLOR_DRIVE));
+                    guides.add(insetBox(side, 0.18, COLOR_DRIVE));
                 }
-            }
-            if (!hasAdjacentCable(level, pos)) {
+            } else if (!hasAdjacentCable(level, pos)) {
                 BlockPos top = pos.above();
                 if (level.getBlockState(top).isAir()) {
                     guides.add(new GuideBox(
-                            top.getX() + 0.30, top.getY() + 0.04, top.getZ() + 0.30,
-                            top.getX() + 0.70, top.getY() + 0.44, top.getZ() + 0.70, COLOR_HEAT));
+                            top.getX() + 0.34, top.getY() + 0.04, top.getZ() + 0.34,
+                            top.getX() + 0.66, top.getY() + 0.36, top.getZ() + 0.66, COLOR_HEAT));
                 }
             }
         } else if (state.is(ImperfectMaterials.TRIP_HAMMER.get())) {
             Direction facing = state.getValue(TripHammerBlock.FACING);
             BlockPos anvilPos = state.getValue(TripHammerBlock.EXTENSION) ? pos : pos.relative(facing.getOpposite());
             if (!hasCampfireHeat(level, anvilPos)) {
-                BlockPos beside = anvilPos.relative(facing.getOpposite());
-                if (level.getBlockState(beside).isAir()) {
-                    guides.add(blockBox(beside, 0.10, COLOR_HEAT));
+                // Prefer subtle under-anvil hearth hint if open, otherwise beside anvil
+                BlockPos below = anvilPos.below();
+                if (level.getBlockState(below).isAir()) {
+                    guides.add(insetBox(below, 0.18, COLOR_HEAT));
+                } else {
+                    BlockPos beside = anvilPos.relative(facing.getOpposite());
+                    if (level.getBlockState(beside).isAir()) {
+                        guides.add(new GuideBox(
+                                beside.getX() + 0.18, beside.getY() + 0.04, beside.getZ() + 0.18,
+                                beside.getX() + 0.82, beside.getY() + 0.42, beside.getZ() + 0.82, COLOR_HEAT));
+                    }
                 }
             }
         }
         return guides;
     }
 
-    private static GuideBox blockBox(BlockPos p, double inset, int rgb) {
+    private static GuideBox insetBox(BlockPos p, double inset, int rgb) {
         return new GuideBox(
                 p.getX() + inset, p.getY() + inset, p.getZ() + inset,
                 p.getX() + 1.0 - inset, p.getY() + 1.0 - inset, p.getZ() + 1.0 - inset, rgb);
@@ -171,7 +168,7 @@ public final class WorkshopGuideRenderer {
         return false;
     }
 
-    private record DottedGuideOutline(List<GuideBox> boxes, int alpha, float scroll) implements CustomBlockOutlineRenderer {
+    private record CornerBracketOutline(List<GuideBox> boxes, int alpha) implements CustomBlockOutlineRenderer {
         @Override
         public boolean render(
                 BlockOutlineRenderState outlineState, SubmitNodeCollector collector,
@@ -182,57 +179,51 @@ public final class WorkshopGuideRenderer {
                     int r = (box.rgb >> 16) & 0xFF;
                     int g = (box.rgb >> 8) & 0xFF;
                     int b = box.rgb & 0xFF;
-                    drawDottedBox(pose, consumer,
+                    drawCornerBrackets(pose, consumer,
                             (float) (box.minX - cam.x), (float) (box.minY - cam.y), (float) (box.minZ - cam.z),
                             (float) (box.maxX - cam.x), (float) (box.maxY - cam.y), (float) (box.maxZ - cam.z),
-                            r, g, b, alpha, scroll);
+                            r, g, b, alpha);
                 }
             });
-            // Return false so vanilla still renders the normal block selection outline on the targeted machine.
             return false;
         }
 
-        private static void drawDottedBox(
+        private static void drawCornerBrackets(
                 PoseStack.Pose pose, VertexConsumer vc,
                 float x1, float y1, float z1, float x2, float y2, float z2,
-                int r, int g, int b, int a, float scroll) {
-            // 12 edges of the box drawn as softly scrolling mystical dotted dashes
-            drawDottedEdge(pose, vc, x1, y1, z1, x2, y1, z1, r, g, b, a, scroll);
-            drawDottedEdge(pose, vc, x1, y2, z1, x2, y2, z1, r, g, b, a, scroll);
-            drawDottedEdge(pose, vc, x1, y1, z2, x2, y1, z2, r, g, b, a, scroll);
-            drawDottedEdge(pose, vc, x1, y2, z2, x2, y2, z2, r, g, b, a, scroll);
+                int r, int g, int b, int a) {
+            float tx = Math.min(0.16F, (x2 - x1) * 0.28F);
+            float ty = Math.min(0.16F, (y2 - y1) * 0.28F);
+            float tz = Math.min(0.16F, (z2 - z1) * 0.28F);
 
-            drawDottedEdge(pose, vc, x1, y1, z1, x1, y2, z1, r, g, b, a, scroll);
-            drawDottedEdge(pose, vc, x2, y1, z1, x2, y2, z1, r, g, b, a, scroll);
-            drawDottedEdge(pose, vc, x1, y1, z2, x1, y2, z2, r, g, b, a, scroll);
-            drawDottedEdge(pose, vc, x2, y1, z2, x2, y2, z2, r, g, b, a, scroll);
-
-            drawDottedEdge(pose, vc, x1, y1, z1, x1, y1, z2, r, g, b, a, scroll);
-            drawDottedEdge(pose, vc, x2, y1, z1, x2, y1, z2, r, g, b, a, scroll);
-            drawDottedEdge(pose, vc, x1, y2, z1, x1, y2, z2, r, g, b, a, scroll);
-            drawDottedEdge(pose, vc, x2, y2, z1, x2, y2, z2, r, g, b, a, scroll);
+            float[] xs = {x1, x2};
+            float[] ys = {y1, y2};
+            float[] zs = {z1, z2};
+            for (int ix = 0; ix < 2; ix++) {
+                float sx = ix == 0 ? tx : -tx;
+                for (int iy = 0; iy < 2; iy++) {
+                    float sy = iy == 0 ? ty : -ty;
+                    for (int iz = 0; iz < 2; iz++) {
+                        float sz = iz == 0 ? tz : -tz;
+                        float cx = xs[ix], cy = ys[iy], cz = zs[iz];
+                        line(pose, vc, cx, cy, cz, cx + sx, cy, cz, r, g, b, a);
+                        line(pose, vc, cx, cy, cz, cx, cy + sy, cz, r, g, b, a);
+                        line(pose, vc, cx, cy, cz, cx, cy, cz + sz, r, g, b, a);
+                    }
+                }
+            }
         }
 
-        private static void drawDottedEdge(
+        private static void line(
                 PoseStack.Pose pose, VertexConsumer vc,
                 float x1, float y1, float z1, float x2, float y2, float z2,
-                int r, int g, int b, int a, float scroll) {
+                int r, int g, int b, int a) {
             float dx = x2 - x1, dy = y2 - y1, dz = z2 - z1;
             float len = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
             if (len < 1e-4F) return;
             float nx = dx / len, ny = dy / len, nz = dz / len;
-            int segments = Math.max(3, Math.round(len * 6.0F));
-            float step = 1.0F / segments;
-            float dash = step * 0.48F;
-            for (int i = 0; i < segments; i++) {
-                float t0 = (i * step + scroll * step) % 1.0F;
-                float t1 = Math.min(1.0F, t0 + dash);
-                if (t1 <= t0) continue;
-                vc.addVertex(pose, x1 + dx * t0, y1 + dy * t0, z1 + dz * t0)
-                        .setColor(r, g, b, a).setNormal(pose, nx, ny, nz).setLineWidth(2.5F);
-                vc.addVertex(pose, x1 + dx * t1, y1 + dy * t1, z1 + dz * t1)
-                        .setColor(r, g, b, a).setNormal(pose, nx, ny, nz).setLineWidth(2.5F);
-            }
+            vc.addVertex(pose, x1, y1, z1).setColor(r, g, b, a).setNormal(pose, nx, ny, nz).setLineWidth(2.0F);
+            vc.addVertex(pose, x2, y2, z2).setColor(r, g, b, a).setNormal(pose, nx, ny, nz).setLineWidth(2.0F);
         }
     }
 }
