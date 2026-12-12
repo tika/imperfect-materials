@@ -178,6 +178,10 @@ public final class AlloyCrucibleEntity extends BlockEntity {
         }
     }
 
+    public int temperature() {
+        return sim.temperature();
+    }
+
     public void measureWithPyrometer(ServerPlayer player) {
         String lid = sim.isSealed() ? "Sealed" : "Open";
         String lining = sim.lining() == CrucibleSim.Lining.FIREBRICK ? "Firebrick (1600°C)" : "Clay (1150°C)";

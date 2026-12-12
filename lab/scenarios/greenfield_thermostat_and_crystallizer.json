@@ -1,0 +1,42 @@
+{
+  "description": "Test greenfield Materials Science blocks: pour Sulfuric Acid + Quartz Crystal Seed into a Lab Glass Crystallizing Dish to grow 3x Crystal Seeds across save/reload, and watch cracked Self-Healing Roman Concrete seal itself when touching water.",
+  "max_ticks": 120,
+  "blocks": {
+    "dish": {
+      "block": "impmat:crystallizing_dish",
+      "pos": [2, 1, 1],
+      "place": true,
+      "item_fields": ["output"]
+    },
+    "concrete": {
+      "block": "impmat:roman_concrete",
+      "pos": [1, 1, 2],
+      "properties": { "cracked": "true" }
+    },
+    "water": {
+      "block": "minecraft:water",
+      "pos": [0, 1, 2]
+    }
+  },
+  "inventory": [
+    { "slot": 0, "item": "impmat:sulfuric_acid", "count": 1 },
+    { "slot": 1, "item": "impmat:crystal_seed", "count": 1 }
+  ],
+  "actions": [
+    { "at": 2, "type": "use", "target": "dish", "slot": 0, "label": "pour sulfuric acid into crystallizing dish" },
+    { "at": 4, "type": "use", "target": "dish", "slot": 1, "label": "seed dish with quartz crystal seed" },
+    { "at": 6, "type": "use", "target": "concrete", "slot": 8, "label": "trigger water-activated self-healing on cracked roman concrete" },
+    { "at": 30, "type": "save_reload", "name": "dish_reload", "target": "dish", "into": [3, 1, 0], "label": "save and reload growing crystals" },
+    { "type": "wait", "target": "dish", "properties": { "stage": "2" }, "timeout": 100, "mark": "crystals_ready", "label": "wait for pure crystals to grow" },
+    { "type": "use", "target": "dish", "slot": 8, "label": "harvest 3x grown quartz crystal seeds" }
+  ],
+  "expectations": [
+    { "name": "crystals_harvested", "type": "inventory", "item": "impmat:crystal_seed", "count": 3 },
+    { "name": "bottle_returned", "type": "inventory", "item": "impmat:gas_bottle", "count": 1 },
+    { "name": "concrete_healed", "type": "block", "target": "concrete", "properties": { "cracked": "false" } }
+  ],
+  "transforms": [
+    { "consume": { "impmat:sulfuric_acid": 1 }, "produce": { "impmat:gas_bottle": 1 } },
+    { "consume": { "impmat:crystal_seed": 1 }, "produce": { "impmat:crystal_seed": 3 } }
+  ]
+}

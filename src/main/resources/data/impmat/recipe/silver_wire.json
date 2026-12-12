@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "impmat:bronze_drawplate",
+    "impmat:silver_ingot"
+  ],
+  "result": {
+    "id": "impmat:silver_wire",
+    "count": 4
+  }
+}

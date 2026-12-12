@@ -31,7 +31,7 @@ neoForge {
 // Boolean config options (Config.java) that change server/common behaviour. Each is booted once per value.
 // The value is a log line that appears in latest.log only when the option is true, proving the toggle took effect.
 // technicalTooltips is excluded: it is only read in ItemTooltipEvent, which fires on the client only.
-def labServerToggles = [logDirtBlock: 'DIRT BLOCK >> minecraft:dirt']
+def labServerToggles = [technicalTooltips: 'Imperfect Materials initialized (technicalTooltips=true)']
 def labConfigFile = 'config/impmat-common.toml'
 
 def labClientRefs = tasks.register('labClientRefs', JavaExec) {

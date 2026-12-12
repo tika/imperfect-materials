@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "tripped=false": { "model": "impmat:block/bimetallic_switch_idle" },
+    "tripped=true": { "model": "impmat:block/bimetallic_switch_tripped" }
+  }
+}

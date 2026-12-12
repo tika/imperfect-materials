@@ -65,7 +65,12 @@ public final class MaterialProfiles {
                 Map.entry(ImperfectMaterials.RAW_BITUMEN.get(), new Profile("Hydrocarbon", List.of(MaterialTrait.FLAMMABLE))),
                 Map.entry(ImperfectMaterials.TAR_PITCH.get(), new Profile("Waterproof Pitch", List.of(MaterialTrait.FLAMMABLE, MaterialTrait.INSULATING))),
                 Map.entry(ImperfectMaterials.NITINOL_INGOT.get(), new Profile("Ni-Ti", List.of(MaterialTrait.SHAPE_MEMORY, MaterialTrait.ELASTIC))),
-                Map.entry(ImperfectMaterials.NITINOL_PICKAXE.get(), new Profile("Ni-Ti · Heat to Repair", List.of(MaterialTrait.SHAPE_MEMORY)))
+                Map.entry(ImperfectMaterials.NITINOL_PICKAXE.get(), new Profile("Ni-Ti · Heat to Repair", List.of(MaterialTrait.SHAPE_MEMORY))),
+                Map.entry(ImperfectMaterials.COPPER_WIRE.get(), new Profile("Drawn Cu", List.of(MaterialTrait.DUCTILE, MaterialTrait.CONDUCTIVE))),
+                Map.entry(ImperfectMaterials.SILVER_WIRE.get(), new Profile("Drawn Ag", List.of(MaterialTrait.DUCTILE, MaterialTrait.CONDUCTIVE))),
+                Map.entry(ImperfectMaterials.COAL_COKE.get(), new Profile("Pure Carbon · 3200t", List.of(MaterialTrait.FLAMMABLE))),
+                Map.entry(ImperfectMaterials.LAB_GLASS.get(), new Profile("Annealed Borosilicate", List.of(MaterialTrait.HARDENED))),
+                Map.entry(ImperfectMaterials.ROMAN_CONCRETE_ITEM.get(), new Profile("Self-Healing when Wet", List.of(MaterialTrait.HARDENED)))
         );
         profiles = map;
         return map;

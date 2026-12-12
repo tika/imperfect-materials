@@ -75,8 +75,5 @@ public class ImperfectMaterialsClient {
 
     @SubscribeEvent
     static void onClientSetup(FMLClientSetupEvent event) {
-        // Some client setup code
-        ImperfectMaterials.LOGGER.info("HELLO FROM CLIENT SETUP");
-        ImperfectMaterials.LOGGER.info("MINECRAFT NAME >> {}", Minecraft.getInstance().getUser().getName());
     }
 }

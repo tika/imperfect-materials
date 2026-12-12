@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "CI ",
+    " B ",
+    "III"
+  ],
+  "key": {
+    "C": "impmat:copper_wire",
+    "I": "#c:ingots/iron",
+    "B": "impmat:brass_ingot"
+  },
+  "result": {
+    "id": "impmat:bimetallic_switch"
+  }
+}

@@ -4,6 +4,8 @@ import me.swpie.impat.foundation.ModDataComponents;
 import me.swpie.impat.foundation.block.AlloyCrucibleBlock;
 import me.swpie.impat.foundation.block.AlloyCrucibleEntity;
 import me.swpie.impat.foundation.block.AssayBlock;
+import me.swpie.impat.foundation.block.BimetallicSwitchBlock;
+import me.swpie.impat.foundation.block.BimetallicSwitchEntity;
 import me.swpie.impat.foundation.block.CastingBasinBlock;
 import me.swpie.impat.foundation.block.CastingBasinEntity;
 import me.swpie.impat.foundation.block.CeramicJarBlock;
@@ -12,6 +14,8 @@ import me.swpie.impat.foundation.block.CopperCableBlock;
 import me.swpie.impat.foundation.block.CopperCableEntity;
 import me.swpie.impat.foundation.block.CopperFurnaceBlock;
 import me.swpie.impat.foundation.block.CopperFurnaceEntity;
+import me.swpie.impat.foundation.block.CrystallizingDishBlock;
+import me.swpie.impat.foundation.block.CrystallizingDishEntity;
 import me.swpie.impat.foundation.block.DilatantPadBlock;
 import me.swpie.impat.foundation.block.DynamoBlock;
 import me.swpie.impat.foundation.block.DynamoEntity;
@@ -23,6 +27,7 @@ import me.swpie.impat.foundation.block.GasTankBlock;
 import me.swpie.impat.foundation.block.GasTankEntity;
 import me.swpie.impat.foundation.block.PiezoCrystalBlock;
 import me.swpie.impat.foundation.block.QuenchTroughBlock;
+import me.swpie.impat.foundation.block.RomanConcreteBlock;
 import me.swpie.impat.foundation.block.RubberLogBlock;
 import me.swpie.impat.foundation.block.SulfurVentBlock;
 import me.swpie.impat.foundation.block.TappedRubberLogBlock;
@@ -172,6 +177,31 @@ public class ImperfectMaterials {
     public static final DeferredItem<BlockItem> CASTING_BASIN_ITEM = ITEMS.registerSimpleBlockItem(CASTING_BASIN);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CastingBasinEntity>> CASTING_BASIN_ENTITY =
             BLOCK_ENTITIES.register("casting_basin", () -> new BlockEntityType<>(CastingBasinEntity::new, CASTING_BASIN.get()));
+
+    public static final DeferredBlock<BimetallicSwitchBlock> BIMETALLIC_SWITCH = BLOCKS.registerBlock(
+            "bimetallic_switch", BimetallicSwitchBlock::new, properties -> properties.mapColor(MapColor.METAL)
+                    .strength(1.8F).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.BLOCK));
+    public static final DeferredItem<BlockItem> BIMETALLIC_SWITCH_ITEM = ITEMS.registerSimpleBlockItem(BIMETALLIC_SWITCH);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BimetallicSwitchEntity>> BIMETALLIC_SWITCH_ENTITY =
+            BLOCK_ENTITIES.register("bimetallic_switch", () -> new BlockEntityType<>(BimetallicSwitchEntity::new, BIMETALLIC_SWITCH.get()));
+
+    public static final DeferredBlock<RomanConcreteBlock> ROMAN_CONCRETE = BLOCKS.registerBlock(
+            "roman_concrete", RomanConcreteBlock::new, properties -> properties.mapColor(MapColor.SAND)
+                    .strength(3.0F, 18.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredItem<BlockItem> ROMAN_CONCRETE_ITEM = ITEMS.registerSimpleBlockItem(ROMAN_CONCRETE);
+
+    public static final DeferredBlock<CrystallizingDishBlock> CRYSTALLIZING_DISH = BLOCKS.registerBlock(
+            "crystallizing_dish", CrystallizingDishBlock::new, properties -> properties.mapColor(MapColor.QUARTZ)
+                    .strength(1.2F).sound(SoundType.GLASS).noOcclusion().pushReaction(PushReaction.BLOCK));
+    public static final DeferredItem<BlockItem> CRYSTALLIZING_DISH_ITEM = ITEMS.registerSimpleBlockItem(CRYSTALLIZING_DISH);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CrystallizingDishEntity>> CRYSTALLIZING_DISH_ENTITY =
+            BLOCK_ENTITIES.register("crystallizing_dish", () -> new BlockEntityType<>(CrystallizingDishEntity::new, CRYSTALLIZING_DISH.get()));
+
+    public static final DeferredItem<Item> BRONZE_DRAWPLATE = ITEMS.registerSimpleItem("bronze_drawplate");
+    public static final DeferredItem<Item> COPPER_WIRE = ITEMS.registerSimpleItem("copper_wire");
+    public static final DeferredItem<Item> SILVER_WIRE = ITEMS.registerSimpleItem("silver_wire");
+    public static final DeferredItem<Item> COAL_COKE = ITEMS.registerSimpleItem("coal_coke");
+    public static final DeferredItem<Item> LAB_GLASS = ITEMS.registerSimpleItem("lab_glass");
 
     public static final DeferredBlock<Block> OIL_SHALE = BLOCKS.registerBlock(
             "oil_shale", Block::new, properties -> properties.mapColor(MapColor.COLOR_BLACK)
@@ -431,6 +461,10 @@ public class ImperfectMaterials {
                 output.accept(BLOOMERY_ITEM.get());
                 output.accept(ALLOY_CRUCIBLE_ITEM.get());
                 output.accept(CASTING_BASIN_ITEM.get());
+                output.accept(BIMETALLIC_SWITCH_ITEM.get());
+                output.accept(CRYSTALLIZING_DISH_ITEM.get());
+                output.accept(ROMAN_CONCRETE_ITEM.get());
+                output.accept(BRONZE_DRAWPLATE.get());
                 output.accept(CERAMIC_JAR_ITEM.get());
                 output.accept(FLUID_TANK_ITEM.get());
                 output.accept(FLUID_PIPE_ITEM.get());
@@ -493,6 +527,10 @@ public class ImperfectMaterials {
                 output.accept(CRYSTAL_SEED.get());
                 output.accept(SOLDER_INGOT.get());
                 output.accept(NITINOL_INGOT.get());
+                output.accept(COPPER_WIRE.get());
+                output.accept(SILVER_WIRE.get());
+                output.accept(COAL_COKE.get());
+                output.accept(LAB_GLASS.get());
                 output.accept(PICKAXE_MOLD.get());
                 output.accept(BRONZE_PICKAXE_HEAD.get());
                 output.accept(BRASS_PICKAXE_HEAD.get());
@@ -547,16 +585,8 @@ public class ImperfectMaterials {
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
-        // Some common setup code
-        LOGGER.info("HELLO FROM COMMON SETUP");
-
-        if (Config.LOG_DIRT_BLOCK.getAsBoolean()) {
-            LOGGER.info("DIRT BLOCK >> {}", BuiltInRegistries.BLOCK.getKey(Blocks.DIRT));
-        }
-
-        LOGGER.info("{}{}", Config.MAGIC_NUMBER_INTRODUCTION.get(), Config.MAGIC_NUMBER.getAsInt());
-
-        Config.ITEM_STRINGS.get().forEach((item) -> LOGGER.info("ITEM >> {}", item));
+        LOGGER.info("Imperfect Materials initialized (technicalTooltips={})",
+                Config.TECHNICAL_TOOLTIPS.getAsBoolean());
     }
 
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
@@ -571,7 +601,5 @@ public class ImperfectMaterials {
     // You can use SubscribeEvent and let the Event Bus discover methods to call
     @SubscribeEvent
     public void onServerStarting(ServerStartingEvent event) {
-        // Do something when the server starts
-        LOGGER.info("HELLO from server starting");
     }
 }

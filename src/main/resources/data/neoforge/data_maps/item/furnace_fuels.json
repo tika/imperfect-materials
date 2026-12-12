@@ -1,5 +1,8 @@
 {
   "values": {
+    "impmat:coal_coke": {
+      "burn_time": 3200
+    },
     "impmat:tar_pitch": {
       "burn_time": 2400
     },

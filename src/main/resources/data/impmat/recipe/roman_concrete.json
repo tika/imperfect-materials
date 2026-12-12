@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LSL",
+    "SBS",
+    "LSL"
+  ],
+  "key": {
+    "L": "impmat:quicklime",
+    "S": "minecraft:sand",
+    "B": "impmat:sulfur"
+  },
+  "result": {
+    "id": "impmat:roman_concrete",
+    "count": 4
+  }
+}

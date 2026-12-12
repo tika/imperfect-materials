@@ -23,6 +23,9 @@
     "impmat:fluid_tank",
     "impmat:fluid_pipe",
     "impmat:gas_tank",
-    "impmat:casting_basin"
+    "impmat:casting_basin",
+    "impmat:bimetallic_switch",
+    "impmat:roman_concrete",
+    "impmat:crystallizing_dish"
   ]
 }

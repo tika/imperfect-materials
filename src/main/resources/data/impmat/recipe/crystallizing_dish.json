@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "G G",
+    "GGG"
+  ],
+  "key": {
+    "G": "impmat:lab_glass"
+  },
+  "result": {
+    "id": "impmat:crystallizing_dish"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "base": "impmat:block/workshop_cast_iron",
+    "edge": "impmat:block/workshop_iron_edge",
+    "strip": "impmat:block/bimetallic_strip",
+    "brass": "impmat:block/fluid_pipe_brass",
+    "particle": "impmat:block/workshop_cast_iron"
+  },
+  "elements": [
+    {
+      "from": [2, 0, 3],
+      "to": [14, 2, 13],
+      "faces": {
+        "north": {"texture": "#edge", "uv": [2, 14, 14, 16]},
+        "south": {"texture": "#edge", "uv": [2, 14, 14, 16]},
+        "west": {"texture": "#edge", "uv": [3, 14, 13, 16]},
+        "east": {"texture": "#edge", "uv": [3, 14, 13, 16]},
+        "up": {"texture": "#base", "uv": [2, 3, 14, 13]},
+        "down": {"texture": "#base", "uv": [2, 3, 14, 13]}
+      }
+    },
+    {
+      "from": [2, 2, 5],
+      "to": [4, 5, 11],
+      "faces": {
+        "north": {"texture": "#edge", "uv": [2, 11, 4, 14]},
+        "south": {"texture": "#edge", "uv": [2, 11, 4, 14]},
+        "west": {"texture": "#edge", "uv": [5, 11, 11, 14]},
+        "east": {"texture": "#edge", "uv": [5, 11, 11, 14]},
+        "up": {"texture": "#base", "uv": [2, 5, 4, 11]}
+      }
+    },
+    {
+      "from": [4, 2, 6],
+      "to": [11, 4, 10],
+      "faces": {
+        "north": {"texture": "#strip", "uv": [4, 7, 11, 9]},
+        "south": {"texture": "#strip", "uv": [4, 7, 11, 9]},
+        "east": {"texture": "#strip", "uv": [6, 7, 10, 9]},
+        "up": {"texture": "#strip", "uv": [4, 2, 11, 6]}
+      }
+    },
+    {
+      "from": [12, 2, 6],
+      "to": [14, 6, 10],
+      "faces": {
+        "north": {"texture": "#brass", "uv": [12, 10, 14, 14]},
+        "south": {"texture": "#brass", "uv": [12, 10, 14, 14]},
+        "west": {"texture": "#brass", "uv": [6, 10, 10, 14]},
+        "east": {"texture": "#brass", "uv": [6, 10, 10, 14]},
+        "up": {"texture": "#brass", "uv": [12, 6, 14, 10]}
+      }
+    }
+  ]
+}

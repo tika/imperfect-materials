@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "cracked=false": { "model": "impmat:block/roman_concrete" },
+    "cracked=true": { "model": "impmat:block/roman_concrete_cracked" }
+  }
+}

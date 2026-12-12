@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": "minecraft:coal",
+  "result": {
+    "id": "impmat:coal_coke"
+  },
+  "experience": 0.4,
+  "cookingtime": 160
+}
