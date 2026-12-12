@@ -1,20 +1,75 @@
 {
-  "parent": "minecraft:block/block",
   "textures": {
-    "particle": "impmat:block/fluid_pipe_brass",
-    "brass": "impmat:block/fluid_pipe_brass"
+    "pipe": "impmat:block/fluid_pipe_brass",
+    "particle": "impmat:block/fluid_pipe_brass"
   },
   "elements": [
     {
-      "from": [6, 6, 6],
-      "to": [10, 10, 10],
+      "from": [
+        6,
+        6,
+        6
+      ],
+      "to": [
+        10,
+        10,
+        10
+      ],
       "faces": {
-        "north": { "texture": "#brass", "uv": [0, 0, 4, 4] },
-        "south": { "texture": "#brass", "uv": [0, 0, 4, 4] },
-        "west": { "texture": "#brass", "uv": [0, 0, 4, 4] },
-        "east": { "texture": "#brass", "uv": [0, 0, 4, 4] },
-        "up": { "texture": "#brass", "uv": [0, 0, 4, 4] },
-        "down": { "texture": "#brass", "uv": [0, 0, 4, 4] }
+        "north": {
+          "uv": [
+            4,
+            4,
+            8,
+            8
+          ],
+          "texture": "#pipe"
+        },
+        "south": {
+          "uv": [
+            4,
+            4,
+            8,
+            8
+          ],
+          "texture": "#pipe"
+        },
+        "west": {
+          "uv": [
+            4,
+            4,
+            8,
+            8
+          ],
+          "texture": "#pipe"
+        },
+        "east": {
+          "uv": [
+            4,
+            4,
+            8,
+            8
+          ],
+          "texture": "#pipe"
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            8,
+            8
+          ],
+          "texture": "#pipe"
+        },
+        "down": {
+          "uv": [
+            4,
+            4,
+            8,
+            8
+          ],
+          "texture": "#pipe"
+        }
       }
     }
   ]
