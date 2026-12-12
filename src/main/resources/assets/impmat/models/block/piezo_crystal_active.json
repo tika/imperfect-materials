@@ -1,0 +1,7 @@
+{
+  "parent": "impmat:block/piezo_crystal_idle",
+  "textures": {
+    "particle": "impmat:block/piezo_crystal_active",
+    "crystal": "impmat:block/piezo_crystal_active"
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "impmat:block/piezo_crystal_idle",
+    "iron": "impmat:block/workshop_cast_iron",
+    "iron_edge": "impmat:block/workshop_iron_edge",
+    "brass": "impmat:block/assay_rim",
+    "brass_edge": "impmat:block/assay_rim_edge",
+    "crystal": "impmat:block/piezo_crystal_idle"
+  },
+  "elements": [
+    {
+      "from": [3, 0, 3],
+      "to": [13, 2, 13],
+      "faces": {
+        "north": { "texture": "#iron_edge", "uv": [3, 0, 13, 2] },
+        "south": { "texture": "#iron_edge", "uv": [3, 0, 13, 2] },
+        "east":  { "texture": "#iron_edge", "uv": [3, 0, 13, 2] },
+        "west":  { "texture": "#iron_edge", "uv": [3, 0, 13, 2] },
+        "down":  { "texture": "#iron",      "uv": [3, 3, 13, 13] }
+      }
+    },
+    {
+      "from": [3, 2, 3],
+      "to": [13, 3, 13],
+      "faces": {
+        "north": { "texture": "#brass_edge", "uv": [3, 0, 13, 1] },
+        "south": { "texture": "#brass_edge", "uv": [3, 0, 13, 1] },
+        "east":  { "texture": "#brass_edge", "uv": [3, 0, 13, 1] },
+        "west":  { "texture": "#brass_edge", "uv": [3, 0, 13, 1] },
+        "up":    { "texture": "#brass",      "uv": [3, 3, 13, 13] }
+      }
+    },
+    {
+      "from": [5, 3, 5],
+      "to": [11, 14, 11],
+      "faces": {
+        "north": { "texture": "#crystal", "uv": [5, 2, 11, 13] },
+        "south": { "texture": "#crystal", "uv": [5, 2, 11, 13] },
+        "east":  { "texture": "#crystal", "uv": [5, 2, 11, 13] },
+        "west":  { "texture": "#crystal", "uv": [5, 2, 11, 13] },
+        "up":    { "texture": "#crystal", "uv": [5, 5, 11, 11] }
+      }
+    },
+    {
+      "from": [6, 14, 6],
+      "to": [10, 16, 10],
+      "faces": {
+        "north": { "texture": "#crystal", "uv": [6, 0, 10, 2] },
+        "south": { "texture": "#crystal", "uv": [6, 0, 10, 2] },
+        "east":  { "texture": "#crystal", "uv": [6, 0, 10, 2] },
+        "west":  { "texture": "#crystal", "uv": [6, 0, 10, 2] },
+        "up":    { "texture": "#crystal", "uv": [6, 6, 10, 10] }
+      }
+    },
+    {
+      "from": [3, 3, 6],
+      "to": [5, 9, 10],
+      "rotation": { "origin": [5, 3, 8], "axis": "z", "angle": 22.5 },
+      "faces": {
+        "north": { "texture": "#crystal", "uv": [3, 4, 5, 10] },
+        "south": { "texture": "#crystal", "uv": [3, 4, 5, 10] },
+        "west":  { "texture": "#crystal", "uv": [6, 4, 10, 10] },
+        "east":  { "texture": "#crystal", "uv": [6, 4, 10, 10] },
+        "up":    { "texture": "#crystal", "uv": [3, 6, 5, 10] }
+      }
+    },
+    {
+      "from": [11, 3, 5],
+      "to": [13, 8, 9],
+      "rotation": { "origin": [11, 3, 7], "axis": "z", "angle": -22.5 },
+      "faces": {
+        "north": { "texture": "#crystal", "uv": [11, 5, 13, 10] },
+        "south": { "texture": "#crystal", "uv": [11, 5, 13, 10] },
+        "west":  { "texture": "#crystal", "uv": [6, 5, 10, 10] },
+        "east":  { "texture": "#crystal", "uv": [6, 5, 10, 10] },
+        "up":    { "texture": "#crystal", "uv": [11, 5, 13, 9] }
+      }
+    }
+  ]
+}

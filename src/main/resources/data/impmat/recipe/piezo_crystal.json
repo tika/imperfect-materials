@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " S ",
+    "SQS",
+    "B B"
+  ],
+  "key": {
+    "S": "impmat:crystal_seed",
+    "Q": "minecraft:quartz",
+    "B": "impmat:brass_ingot"
+  },
+  "result": {
+    "id": "impmat:piezo_crystal"
+  }
+}

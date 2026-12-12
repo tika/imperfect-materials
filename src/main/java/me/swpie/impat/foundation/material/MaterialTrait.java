@@ -76,6 +76,15 @@ public enum MaterialTrait {
             "#..#..#",
             "#.....#",
             ".#####."
+    }),
+    PIEZOELECTRIC("Piezoelectric", 0xFF7CE0F5, 0xFF172730, new String[]{
+            "...#...",
+            "..###..",
+            ".##.##.",
+            "##.#.##",
+            ".##.##.",
+            "..###..",
+            "...#..."
     });
 
     private final String label;

@@ -119,6 +119,13 @@ public final class TripHammerEntity extends BlockEntity {
                 SoundSource.BLOCKS, 0.48F, hot ? 1.38F : 0.75F);
         level.sendParticles(hot ? ParticleTypes.LAVA : ParticleTypes.SMOKE, bed.getX() + 0.5,
                 bed.getY() + 0.70, bed.getZ() + 0.5, hot ? 5 : 3, 0.13, 0.05, 0.13, 0.04);
+        for (Direction d : Direction.values()) {
+            BlockPos adj = bed.relative(d);
+            BlockState adjState = level.getBlockState(adj);
+            if (adjState.is(ImperfectMaterials.PIEZO_CRYSTAL.get())) {
+                PiezoCrystalBlock.triggerPulse(level, adj, adjState);
+            }
+        }
         if (strikes == STRIKES) {
             Float purity = workpiece.get(ModDataComponents.PURITY.get());
             MaterialGrade baseline = purity == null ? MaterialGrade.D : MaterialGrade.fromPurity(purity);

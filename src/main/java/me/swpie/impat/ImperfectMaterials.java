@@ -10,6 +10,7 @@ import me.swpie.impat.foundation.block.CopperFurnaceBlock;
 import me.swpie.impat.foundation.block.CopperFurnaceEntity;
 import me.swpie.impat.foundation.block.DynamoBlock;
 import me.swpie.impat.foundation.block.DynamoEntity;
+import me.swpie.impat.foundation.block.PiezoCrystalBlock;
 import me.swpie.impat.foundation.block.RubberLogBlock;
 import me.swpie.impat.foundation.block.TappedRubberLogBlock;
 import me.swpie.impat.foundation.block.TappedRubberLogEntity;
@@ -110,6 +111,14 @@ public class ImperfectMaterials {
     public static final DeferredHolder<SoundEvent, SoundEvent> CRUCIBLE_MELT = machineSound("alloy_crucible.melt");
     public static final DeferredHolder<SoundEvent, SoundEvent> ZINC_VAPORIZE = machineSound("alloy_crucible.zinc_vaporize");
     public static final DeferredHolder<SoundEvent, SoundEvent> LINING_CRACK = machineSound("alloy_crucible.lining_crack");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PIEZO_CHIME = machineSound("piezo_crystal.chime");
+
+    public static final DeferredBlock<PiezoCrystalBlock> PIEZO_CRYSTAL = BLOCKS.registerBlock(
+            "piezo_crystal", PiezoCrystalBlock::new, properties -> properties.mapColor(MapColor.QUARTZ)
+                    .strength(2.0F).sound(SoundType.AMETHYST).noOcclusion().requiresCorrectToolForDrops()
+                    .lightLevel(state -> state.getValue(PiezoCrystalBlock.PULSING) ? 12 : 0));
+    public static final DeferredItem<BlockItem> PIEZO_CRYSTAL_ITEM = ITEMS.registerSimpleBlockItem(PIEZO_CRYSTAL);
+    public static final DeferredItem<Item> CRYSTAL_SEED = ITEMS.registerSimpleItem("crystal_seed");
 
     public static final DeferredBlock<AlloyCrucibleBlock> ALLOY_CRUCIBLE = BLOCKS.registerBlock(
             "alloy_crucible", AlloyCrucibleBlock::new, properties -> properties.mapColor(MapColor.TERRACOTTA_ORANGE)
@@ -298,6 +307,7 @@ public class ImperfectMaterials {
                 output.accept(ROASTING_OVEN_ITEM.get());
                 output.accept(BLOOMERY_ITEM.get());
                 output.accept(ALLOY_CRUCIBLE_ITEM.get());
+                output.accept(PIEZO_CRYSTAL_ITEM.get());
                 output.accept(TRIP_HAMMER_ITEM.get());
                 output.accept(WATERWHEEL_ITEM.get());
                 output.accept(WATER_PUMP_ITEM.get());
@@ -337,6 +347,7 @@ public class ImperfectMaterials {
                 output.accept(UNFIRED_CRUCIBLE.get());
                 output.accept(CLAY_CRUCIBLE.get());
                 output.accept(FIREBRICK.get());
+                output.accept(CRYSTAL_SEED.get());
                 // All quality variants (Crude -> Electrolytic) for each metal & alloy
                 for (GradedItem ingot : new GradedItem[]{
                         COPPER_INGOT.get(), TIN_INGOT.get(), ZINC_INGOT.get(), BRONZE_INGOT.get(), BRASS_INGOT.get()}) {

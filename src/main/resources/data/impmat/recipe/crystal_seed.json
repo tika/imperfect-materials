@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:quartz",
+    "impmat:bone_ash"
+  ],
+  "result": {
+    "id": "impmat:crystal_seed",
+    "count": 2
+  }
+}

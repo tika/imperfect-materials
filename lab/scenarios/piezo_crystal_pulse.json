@@ -1,0 +1,40 @@
+{
+  "description": "Tap a lab-grown Piezoelectric Quartz Crystal to trigger a bright cyan pulse, chime, and 15-strength Redstone signal that lights an adjacent Redstone Lamp, then verify it resets cleanly after 10 ticks.",
+  "max_ticks": 40,
+  "blocks": {
+    "crystal": {
+      "block": "impmat:piezo_crystal",
+      "pos": [1, 1, 1],
+      "place": true
+    },
+    "lamp": {
+      "block": "minecraft:redstone_lamp",
+      "pos": [2, 1, 1]
+    }
+  },
+  "actions": [
+    { "at": 2, "type": "use", "target": "crystal", "slot": 8, "label": "strike piezoelectric crystal" },
+    { "type": "wait", "target": "lamp", "properties": { "lit": "true" }, "timeout": 10, "mark": "lamp_lit", "label": "verify redstone lamp lights from crystal pulse" },
+    { "type": "wait", "target": "crystal", "properties": { "pulsing": "false" }, "timeout": 20, "mark": "pulse_ended", "label": "verify crystal pulse ends cleanly" }
+  ],
+  "expectations": [
+    {
+      "name": "chime_played",
+      "type": "event",
+      "target": "crystal",
+      "match": {
+        "type": "sound",
+        "sound": "impmat:block.piezo_crystal.chime"
+      },
+      "count": 1
+    },
+    {
+      "name": "crystal_reset",
+      "type": "block",
+      "target": "crystal",
+      "properties": {
+        "pulsing": "false"
+      }
+    }
+  ]
+}

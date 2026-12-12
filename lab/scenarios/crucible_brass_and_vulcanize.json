@@ -1,0 +1,63 @@
+{
+  "description": "Seal an Alloy Crucible with sneak-click to cement 3 Copper + 1 Zinc into 4 Brass Ingots without Zinc vaporization, then fire 1 Raw Latex + 1 Sulfur gently to vulcanize 2 Cured Rubber.",
+  "max_ticks": 360,
+  "blocks": {
+    "crucible": {
+      "block": "impmat:alloy_crucible",
+      "pos": [2, 1, 1],
+      "place": true,
+      "item_fields": [
+        "in_0",
+        "in_1",
+        "in_2",
+        "in_3",
+        "output"
+      ]
+    }
+  },
+  "inventory": [
+    { "slot": 0, "item": "impmat:copper_ingot", "count": 3 },
+    { "slot": 1, "item": "impmat:zinc_ingot", "count": 1 },
+    { "slot": 2, "item": "minecraft:charcoal", "count": 2 },
+    { "slot": 3, "item": "impmat:raw_latex", "count": 1 },
+    { "slot": 4, "item": "impmat:sulfur", "count": 1 }
+  ],
+  "actions": [
+    { "at": 1, "type": "use", "target": "crucible", "slot": 0, "label": "load copper 1" },
+    { "at": 2, "type": "use", "target": "crucible", "slot": 0, "label": "load copper 2" },
+    { "at": 3, "type": "use", "target": "crucible", "slot": 0, "label": "load copper 3" },
+    { "at": 4, "type": "use", "target": "crucible", "slot": 1, "label": "load zinc" },
+    { "at": 5, "type": "sneak_use", "target": "crucible", "slot": 8, "label": "seal cast-iron lid for brass cementation" },
+    { "at": 6, "type": "use", "target": "crucible", "slot": 2, "label": "fire sealed crucible" },
+    { "type": "wait", "target": "crucible", "properties": { "stage": "2" }, "timeout": 260, "mark": "brass_ready", "label": "wait for sealed brass melt" },
+    { "type": "use", "target": "crucible", "slot": 8, "label": "collect 4 brass ingots" }
+  ],
+  "expectations": [
+    {
+      "name": "brass_collected",
+      "type": "inventory",
+      "item": "impmat:brass_ingot",
+      "count": 4
+    },
+    {
+      "name": "crucible_sealed",
+      "type": "block",
+      "target": "crucible",
+      "properties": {
+        "sealed": "true"
+      }
+    }
+  ],
+  "transforms": [
+    {
+      "consume": {
+        "impmat:copper_ingot": 3,
+        "impmat:zinc_ingot": 1,
+        "minecraft:charcoal": 1
+      },
+      "produce": {
+        "impmat:brass_ingot": 4
+      }
+    }
+  ]
+}

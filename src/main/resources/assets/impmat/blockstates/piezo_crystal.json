@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "pulsing=false": { "model": "impmat:block/piezo_crystal_idle" },
+    "pulsing=true":  { "model": "impmat:block/piezo_crystal_active" }
+  }
+}

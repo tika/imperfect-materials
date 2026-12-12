@@ -582,6 +582,49 @@ def synth_lining_crack() -> list[float]:
     return finalize(buf, fade_in_ms=1.0, fade_out_ms=26.0)
 
 
+def synth_piezo_chime() -> list[float]:
+    """Crisp piezoelectric quartz crystal harmonic ping (~1760/2637/3520 Hz) with electric spark transient."""
+    dur = 0.65
+    n = int(dur * SAMPLE_RATE)
+    rng = random.Random(8842)
+    raw = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+
+    # Subtle piezoelectric spark transient (bandpassed crisp micro-discharge)
+    spark_hi = Biquad.bandpass(5200.0, q=2.6).process(raw)
+    spark_air = Biquad.highpass(3400.0, q=0.8).process(raw)
+
+    buf = [0.0] * n
+    for i in range(n):
+        t = i / SAMPLE_RATE
+
+        # 1. Subtle electric spark transient at strike onset + tiny secondary snap at 7ms
+        spark = (
+            0.22 * exp_env(t, 0.0004, 0.0065) * spark_hi[i]
+            + 0.09 * exp_env(t, 0.0005, 0.011) * spark_air[i]
+        )
+        t_snap = t - 0.007
+        if t_snap > 0.0:
+            spark += 0.10 * exp_env(t_snap, 0.0004, 0.0045) * spark_hi[i]
+
+        # 2. Clean quartz crystal harmonic bell stack (1760 / 2637 / 3520 Hz + warm body & air sparkle)
+        body = 0.12 * exp_env(t, 0.0018, 0.090) * math.sin(2.0 * math.pi * 880.0 * t)
+        f1 = 0.56 * exp_env(t, 0.0012, 0.210) * math.sin(2.0 * math.pi * 1760.0 * t)
+        f2 = (
+            0.30 * math.sin(2.0 * math.pi * 2637.0 * t)
+            + 0.08 * math.sin(2.0 * math.pi * 2638.6 * t)
+        ) * exp_env(t, 0.0010, 0.155)
+        f3 = (
+            0.20 * math.sin(2.0 * math.pi * 3520.0 * t)
+            + 0.05 * math.sin(2.0 * math.pi * 3522.2 * t)
+        ) * exp_env(t, 0.0008, 0.115)
+        f4 = 0.08 * exp_env(t, 0.0006, 0.055) * math.sin(2.0 * math.pi * 5274.0 * t)
+
+        buf[i] = spark + body + f1 + f2 + f3 + f4
+
+    buf = Biquad.lowpass(9200.0, q=0.7071).process(buf)
+    return finalize(buf, fade_in_ms=1.2, fade_out_ms=28.0)
+
+
 SOUNDS: dict[str, Callable[[], list[float]]] = {
     "waterwheel_turn": synth_waterwheel_turn,
     "pump_leak": synth_pump_leak,
@@ -590,6 +633,7 @@ SOUNDS: dict[str, Callable[[], list[float]]] = {
     "crucible_melt": synth_crucible_melt,
     "zinc_vaporize": synth_zinc_vaporize,
     "lining_crack": synth_lining_crack,
+    "piezo_chime": synth_piezo_chime,
 }
 
 

@@ -64,5 +64,11 @@
     "sounds": [
       "impmat:block/lining_crack"
     ]
+  },
+  "block.piezo_crystal.chime": {
+    "subtitle": "subtitles.impmat.piezo_chime",
+    "sounds": [
+      "impmat:block/piezo_chime"
+    ]
   }
 }

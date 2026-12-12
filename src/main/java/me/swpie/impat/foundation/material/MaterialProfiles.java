@@ -48,7 +48,9 @@ public final class MaterialProfiles {
                 Map.entry(ImperfectMaterials.SULFUR.get(), new Profile("S", List.of(MaterialTrait.VOLATILE))),
                 Map.entry(ImperfectMaterials.BONE_ASH.get(), new Profile("Ca3(PO4)2", List.of())),
                 Map.entry(ImperfectMaterials.CLAY_CRUCIBLE.get(), new Profile("1150 C max", List.of())),
-                Map.entry(ImperfectMaterials.FIREBRICK.get(), new Profile("1600 C max", List.of(MaterialTrait.HARDENED)))
+                Map.entry(ImperfectMaterials.FIREBRICK.get(), new Profile("1600 C max", List.of(MaterialTrait.HARDENED))),
+                Map.entry(ImperfectMaterials.CRYSTAL_SEED.get(), new Profile("SiO2", List.of(MaterialTrait.PIEZOELECTRIC))),
+                Map.entry(ImperfectMaterials.PIEZO_CRYSTAL_ITEM.get(), new Profile("SiO2", List.of(MaterialTrait.PIEZOELECTRIC)))
         );
         profiles = map;
         return map;
