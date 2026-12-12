@@ -38,14 +38,18 @@ public class ClientEvents {
                 event.getToolTip().add(Component.translatable("tooltip.impmat.chalcopyrite"));
             } else if (stack.is(ImperfectMaterials.RAW_NATIVE_COPPER.get())) {
                 event.getToolTip().add(Component.translatable("tooltip.impmat.native_copper"));
+            } else if (stack.is(ImperfectMaterials.COPPER_INGOT.get()) || stack.is(net.minecraft.world.item.Items.COPPER_INGOT)) {
+                event.getToolTip().add(Component.translatable("tooltip.impmat.copper").withStyle(ChatFormatting.GRAY));
+            } else if (stack.is(ImperfectMaterials.CURED_RUBBER.get()) || stack.is(ImperfectMaterials.RUBBER_GASKET.get())) {
+                event.getToolTip().add(Component.translatable("tooltip.impmat.rubber").withStyle(ChatFormatting.GRAY));
             } else if (stack.is(ImperfectMaterials.ZINC_INGOT.get())) {
-                event.getToolTip().add(Component.translatable("tooltip.impmat.zinc"));
+                event.getToolTip().add(Component.translatable("tooltip.impmat.zinc").withStyle(ChatFormatting.GRAY));
             } else if (stack.is(ImperfectMaterials.TIN_INGOT.get())) {
-                event.getToolTip().add(Component.translatable("tooltip.impmat.tin"));
+                event.getToolTip().add(Component.translatable("tooltip.impmat.tin").withStyle(ChatFormatting.GRAY));
             } else if (stack.is(ImperfectMaterials.BRASS_INGOT.get())) {
-                event.getToolTip().add(Component.translatable("tooltip.impmat.brass"));
+                event.getToolTip().add(Component.translatable("tooltip.impmat.brass").withStyle(ChatFormatting.GRAY));
             } else if (stack.is(ImperfectMaterials.BRONZE_INGOT.get())) {
-                event.getToolTip().add(Component.translatable("tooltip.impmat.bronze"));
+                event.getToolTip().add(Component.translatable("tooltip.impmat.bronze").withStyle(ChatFormatting.GRAY));
             }
         }
     }
