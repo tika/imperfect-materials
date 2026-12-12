@@ -14,98 +14,122 @@ import net.minecraft.world.item.Items;
 
 import java.util.List;
 
-/** Clean, illustrated in-game Materials Science Field Manual with chapter tabs and rendered item icons. */
+/**
+ * Minecraft-native two-page leather-and-parchment Field Manual.
+ * Left page shows a clear vanilla-slot visual chain (hover any slot for real item tooltips);
+ * right page gives concise plain-language steps and the signature failure/fix rule.
+ */
 public final class FieldManualScreen extends Screen {
-    private static final int PANEL_W = 336;
-    private static final int PANEL_H = 216;
-    private static final int SIDEBAR_W = 104;
+    private static final int BOOK_W = 288;
+    private static final int BOOK_H = 186;
+    private static final int HALF_W = BOOK_W / 2;
 
-    private record Chapter(String tabLabel, String title, List<ItemStack> icons, List<String> lines) {}
+    // Palette locked to tools/art/palette.json (warm leather, copper clasps, high-contrast parchment)
+    private static final int COL_OUTLINE = 0xFF3E261E;
+    private static final int COL_LEATHER = 0xFF704739;
+    private static final int COL_LEATHER_HI = 0xFFAE7354;
+    private static final int COL_COPPER = 0xFFC17759;
+    private static final int COL_PAGE_L = 0xFFF2EAD9;
+    private static final int COL_PAGE_R = 0xFFECE2CE;
+    private static final int COL_SPINE = 0xFFC9B99B;
+    private static final int COL_RULE = 0xFFC4B395;
+    private static final int COL_INK = 0xFF2B1E17;
+    private static final int COL_INK_MUTED = 0xFF6B5648;
+    private static final int COL_WARN_BG = 0xFFE5D2BE;
+    private static final int COL_WARN_BAR = 0xFFB84A24;
 
-    private final List<Chapter> chapters;
-    private int current;
+    private record Step(ItemStack item, String caption) {}
+
+    private record Spread(String bookmark, String title, String subtitle,
+                          List<Step> flow, String howTo, String watchOut) {}
+
+    private final List<Spread> spreads;
+    private int page;
 
     public FieldManualScreen() {
         super(Component.translatable("item.impmat.field_manual"));
-        ItemStack copperB = new ItemStack(ImperfectMaterials.COPPER_INGOT.get());
-        GradeStacks.setGrade(copperB, MaterialGrade.B);
-        ItemStack copperS = new ItemStack(ImperfectMaterials.COPPER_INGOT.get());
-        GradeStacks.setGrade(copperS, MaterialGrade.S);
-        ItemStack bronze = new ItemStack(ImperfectMaterials.BRONZE_INGOT.get());
-        GradeStacks.setGrade(bronze, MaterialGrade.B);
-        ItemStack brass = new ItemStack(ImperfectMaterials.BRASS_INGOT.get());
-        GradeStacks.setGrade(brass, MaterialGrade.B);
+        ItemStack copperStd = graded(ImperfectMaterials.COPPER_INGOT.get(), MaterialGrade.B);
+        ItemStack copperRef = graded(ImperfectMaterials.COPPER_INGOT.get(), MaterialGrade.A);
+        ItemStack bronze = graded(ImperfectMaterials.BRONZE_INGOT.get(), MaterialGrade.B);
+        ItemStack brass = graded(ImperfectMaterials.BRASS_INGOT.get(), MaterialGrade.B);
 
-        this.chapters = List.of(
-                new Chapter(
-                        "Overview",
-                        "Materials & Quality",
-                        List.of(copperB, bronze, brass, copperS),
-                        List.of(
-                                "Core Loop: Prospect the vein, choose the right process, and verify the result.",
-                                "Quality Tiers (Hold SHIFT for badges I-V):",
-                                "  I Crude -> II Impure -> III Standard -> IV Refined -> V Electrolytic",
-                                "Vanilla-smelted Iron, Copper, and Gold default to Crude quality.",
-                                "Hover any recipe in JEI to see exact machine inputs and minimum quality."
-                        )),
-                new Chapter(
+        this.spreads = List.of(
+                new Spread(
+                        "0",
                         "Age 0: Copper",
-                        "Age 0 - Prospecting & Forging",
+                        "Smelt ore & forge hot blooms",
                         List.of(
-                                new ItemStack(ImperfectMaterials.RAW_MALACHITE.get()),
-                                new ItemStack(ImperfectMaterials.BLOOMERY_ITEM.get()),
-                                new ItemStack(ImperfectMaterials.COPPER_BLOOM.get()),
-                                new ItemStack(ImperfectMaterials.TRIP_HAMMER_ITEM.get())),
-                        List.of(
-                                "1. Mine rich copper pockets for Malachite, Chalcopyrite, or Native Copper.",
-                                "2. Load ore + Charcoal into the Bloomery. Sneak-click with an empty hand to pump the bellows.",
-                                "3. Place the Copper Bloom on the Trip Hammer anvil with a lit Campfire underneath (or beside) the anvil.",
-                                "4. Once glowing, turn the copper crank 4 times. Cold strikes crack the bloom and lower quality!"
-                        )),
-                new Chapter(
+                                new Step(new ItemStack(ImperfectMaterials.RAW_MALACHITE.get()), "Ore"),
+                                new Step(new ItemStack(ImperfectMaterials.BLOOMERY_ITEM.get()), "Bloomery"),
+                                new Step(new ItemStack(ImperfectMaterials.COPPER_BLOOM.get()), "Bloom"),
+                                new Step(new ItemStack(ImperfectMaterials.TRIP_HAMMER_ITEM.get()), "Hammer"),
+                                new Step(copperStd, "Ingot")
+                        ),
+                        "Load ore + Charcoal in the Bloomery (sneak-click to pump bellows). Place the bloom on the Trip Hammer over a lit Campfire and crank 4 times.",
+                        "Cold strikes crack the bloom and lower ingot quality. Wait until it glows!"
+                ),
+                new Spread(
+                        "1",
                         "Age 1: Rubber",
-                        "Age 1 - Roasting, Ores & Rubber",
+                        "Roast sulfides & tap latex",
                         List.of(
-                                new ItemStack(ImperfectMaterials.RAW_CHALCOPYRITE.get()),
-                                new ItemStack(ImperfectMaterials.ROASTING_OVEN_ITEM.get()),
-                                new ItemStack(ImperfectMaterials.LATEX_TAP.get()),
-                                new ItemStack(ImperfectMaterials.CURED_RUBBER.get()),
-                                new ItemStack(ImperfectMaterials.RUBBER_GASKET.get())),
+                                new Step(new ItemStack(ImperfectMaterials.RAW_CHALCOPYRITE.get()), "Sulfide"),
+                                new Step(new ItemStack(ImperfectMaterials.ROASTING_OVEN_ITEM.get()), "Roaster"),
+                                new Step(new ItemStack(ImperfectMaterials.RUBBER_LOG_ITEM.get()), "Rubber"),
+                                new Step(new ItemStack(ImperfectMaterials.LATEX_TAP.get()), "Tap"),
+                                new Step(new ItemStack(ImperfectMaterials.RUBBER_GASKET.get()), "Gasket")
+                        ),
+                        "Roast Chalcopyrite first to remove sulfur. Fit a Latex Tap on a Rubber Log (jungles/swamps), cure Raw Latex into Cured Rubber, then shape Rubber Gaskets.",
+                        "Smelting raw Chalcopyrite directly loses 15% purity to trapped sulfur."
+                ),
+                new Spread(
+                        "2",
+                        "Age 2: Water",
+                        "Mechanical power & pumping",
                         List.of(
-                                "Roasting: Chalcopyrite contains sulfur (-15% purity if smelted raw). Roast it first in the Roasting Oven.",
-                                "Geology: Tin spawns shallow (Y 24..96). Zinc straddles stone & deepslate (Y -32..32).",
-                                "Rubber Trees: Found in jungles and swamps. Fit a Latex Tap onto a vertical Rubber Log and collect Raw Latex when full.",
-                                "Cure Raw Latex in a furnace or campfire into Cured Rubber, then shape into Rubber Gaskets or cable jackets."
-                        )),
-                new Chapter(
-                        "Age 2: Power",
-                        "Age 2 - Mechanical Power",
+                                new Step(new ItemStack(Items.WATER_BUCKET), "Flow"),
+                                new Step(new ItemStack(ImperfectMaterials.WATERWHEEL_ITEM.get()), "Wheel"),
+                                new Step(new ItemStack(ImperfectMaterials.WATER_PUMP_ITEM.get()), "Pump"),
+                                new Step(new ItemStack(ImperfectMaterials.RUBBER_GASKET.get()), "Seal")
+                        ),
+                        "Place a Waterwheel beside flowing water and align its axle to a Trip Hammer, Water Pump, or Dynamo. Blue ports mark water intake (back) and outlet (top).",
+                        "An unsealed Water Pump visibly leaks under drive. Right-click with a Rubber Gasket to seal it."
+                ),
+                new Spread(
+                        "3",
+                        "Age 3: Power",
+                        "Dynamos, cables & lamps",
                         List.of(
-                                new ItemStack(ImperfectMaterials.WATERWHEEL_ITEM.get()),
-                                new ItemStack(ImperfectMaterials.WATER_PUMP_ITEM.get()),
-                                new ItemStack(ImperfectMaterials.RUBBER_GASKET.get()),
-                                new ItemStack(Items.WATER_BUCKET)),
+                                new Step(new ItemStack(ImperfectMaterials.WATERWHEEL_ITEM.get()), "Wheel"),
+                                new Step(new ItemStack(ImperfectMaterials.DYNAMO_ITEM.get()), "Dynamo"),
+                                new Step(new ItemStack(ImperfectMaterials.COPPER_CABLE_ITEM.get()), "Cable"),
+                                new Step(new ItemStack(ImperfectMaterials.WORKSHOP_LAMP_ITEM.get()), "Lamps"),
+                                new Step(copperRef, "Upgrade")
+                        ),
+                        "Couple a Dynamo to a spinning Waterwheel (120 FE/t, amber ports). Connect Workshop Lamps (45 FE/t each) with Insulated Copper Cable.",
+                        "Crude cable burns out at 50 FE/t. Right-click to splice, or use Refined Copper to upgrade in-place (0 loss)."
+                ),
+                new Spread(
+                        "M",
+                        "Materials",
+                        "Quality tiers & alloys",
                         List.of(
-                                "Waterwheel: Place beside flowing water (falling or sloped). Its axle automatically drives an adjacent Trip Hammer, Water Pump, or Dynamo.",
-                                "Water Pump: Blue ports mark water intake (back/bottom) and discharge (top).",
-                                "Breakage & Sealing: An unsealed pump visibly leaks under drive. Right-click with a Rubber Gasket to seal it and lift water upward.",
-                                "Look at any idle machine to see subtle corner-bracket guides for missing connections."
-                        )),
-                new Chapter(
-                        "Age 3: Electric",
-                        "Age 3 - The Electrical Age",
-                        List.of(
-                                new ItemStack(ImperfectMaterials.DYNAMO_ITEM.get()),
-                                new ItemStack(ImperfectMaterials.COPPER_CABLE_ITEM.get()),
-                                new ItemStack(ImperfectMaterials.WORKSHOP_LAMP_ITEM.get()),
-                                copperS),
-                        List.of(
-                                "Dynamo: Coupled to a spinning Waterwheel to generate 120 FE/t (amber ports, NeoForge Energy compatible).",
-                                "Thermal Overload: Cable current limit depends on copper quality (Crude 50 -> Electrolytic 200 FE/t) minus 6 FE/t per block of distance.",
-                                "Overloaded cables glow hot, smoke, and burn out! Right-click to splice, or right-click with a higher-quality Copper Ingot to upgrade in-place (reclaiming the old ingot).",
-                                "Workshop Lamps draw 45 FE/t each (2 lamps = 90 FE/t)."
-                        ))
+                                new Step(copperStd, "Copper"),
+                                new Step(graded(ImperfectMaterials.TIN_INGOT.get(), MaterialGrade.B), "Tin"),
+                                new Step(graded(ImperfectMaterials.ZINC_INGOT.get(), MaterialGrade.B), "Zinc"),
+                                new Step(bronze, "Bronze"),
+                                new Step(brass, "Brass")
+                        ),
+                        "Hold SHIFT in inventories to see colored Quality badges (I Crude -> V Electrolytic). Hover any slot on the left page to inspect its traits.",
+                        "Tin spawns shallow (Y 24..96). Zinc straddles stone & deepslate (Y -32..32)."
+                )
         );
+    }
+
+    private static ItemStack graded(net.minecraft.world.level.ItemLike item, MaterialGrade grade) {
+        ItemStack stack = new ItemStack(item);
+        GradeStacks.setGrade(stack, grade);
+        return stack;
     }
 
     public static void open() {
@@ -114,79 +138,129 @@ public final class FieldManualScreen extends Screen {
 
     @Override
     protected void init() {
-        int left = (this.width - PANEL_W) / 2;
-        int top = (this.height - PANEL_H) / 2;
+        int left = (this.width - BOOK_W) / 2;
+        int top = (this.height - BOOK_H) / 2;
 
-        for (int i = 0; i < chapters.size(); i++) {
-            final int index = i;
-            addRenderableWidget(Button.builder(Component.literal(chapters.get(i).tabLabel()), b -> current = index)
-                    .bounds(left + 8, top + 28 + i * 26, SIDEBAR_W - 14, 20)
+        // Bookmark tabs along the left spine edge
+        for (int i = 0; i < spreads.size(); i++) {
+            final int idx = i;
+            addRenderableWidget(Button.builder(Component.literal(spreads.get(i).bookmark()), b -> page = idx)
+                    .bounds(left - 22, top + 14 + i * 24, 20, 20)
                     .build());
         }
 
-        int contentLeft = left + SIDEBAR_W + 10;
-        int bottomY = top + PANEL_H - 26;
-        addRenderableWidget(Button.builder(Component.literal("< Prev"), b -> current = Math.max(0, current - 1))
-                .bounds(contentLeft, bottomY, 56, 18)
+        // Clean Prev / Next page buttons
+        addRenderableWidget(Button.builder(Component.literal("<"), b -> page = Math.max(0, page - 1))
+                .bounds(left + 12, top + BOOK_H - 26, 22, 16)
                 .build());
-        addRenderableWidget(Button.builder(Component.literal("Next >"), b -> current = Math.min(chapters.size() - 1, current + 1))
-                .bounds(left + PANEL_W - 66, bottomY, 56, 18)
+        addRenderableWidget(Button.builder(Component.literal(">"), b -> page = Math.min(spreads.size() - 1, page + 1))
+                .bounds(left + BOOK_W - 34, top + BOOK_H - 26, 22, 16)
                 .build());
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        int left = (this.width - PANEL_W) / 2;
-        int top = (this.height - PANEL_H) / 2;
+        int left = (this.width - BOOK_W) / 2;
+        int top = (this.height - BOOK_H) / 2;
 
-        // Outer cast-iron bezel + copper accent border
-        graphics.fill(left - 2, top - 2, left + PANEL_W + 2, top + PANEL_H + 2, 0xFF262B2E);
-        graphics.fill(left - 1, top - 1, left + PANEL_W + 1, top + PANEL_H + 1, 0xFFAA6240);
-        // Dark slate sidebar
-        graphics.fill(left, top, left + SIDEBAR_W, top + PANEL_H, 0xFF33383A);
-        // Warm parchment content page
-        graphics.fill(left + SIDEBAR_W, top, left + PANEL_W, top + PANEL_H, 0xFFEEE8D8);
-        // Divider line
-        graphics.fill(left + SIDEBAR_W, top, left + SIDEBAR_W + 1, top + PANEL_H, 0xFF613A32);
+        // Leather book cover with pixel bevel & copper corner rivets
+        graphics.fill(left - 5, top - 5, left + BOOK_W + 5, top + BOOK_H + 5, COL_OUTLINE);
+        graphics.fill(left - 4, top - 4, left + BOOK_W + 4, top + BOOK_H + 4, COL_LEATHER);
+        graphics.fill(left - 4, top - 4, left + BOOK_W + 4, top - 3, COL_LEATHER_HI);
+        graphics.fill(left - 4, top - 4, left - 3, top + BOOK_H + 4, COL_LEATHER_HI);
+        // Copper corner clasps
+        graphics.fill(left - 4, top - 4, left + 2, top + 2, COL_COPPER);
+        graphics.fill(left + BOOK_W - 2, top - 4, left + BOOK_W + 4, top + 2, COL_COPPER);
+        graphics.fill(left - 4, top + BOOK_H - 2, left + 2, top + BOOK_H + 4, COL_COPPER);
+        graphics.fill(left + BOOK_W - 2, top + BOOK_H - 2, left + BOOK_W + 4, top + BOOK_H + 4, COL_COPPER);
 
-        // Sidebar header
-        graphics.text(this.font, "Field Manual", left + 10, top + 10, 0xFFDFA483, true);
+        // Two warm parchment pages + center spine crease
+        graphics.fill(left, top, left + HALF_W, top + BOOK_H, COL_PAGE_L);
+        graphics.fill(left + HALF_W, top, left + BOOK_W, top + BOOK_H, COL_PAGE_R);
+        graphics.fill(left + HALF_W - 1, top, left + HALF_W + 1, top + BOOK_H, COL_SPINE);
 
-        Chapter ch = chapters.get(current);
-        int cx = left + SIDEBAR_W + 12;
-        int cy = top + 12;
-        int textWidth = PANEL_W - SIDEBAR_W - 24;
+        Spread s = spreads.get(page);
 
-        // Chapter title
-        graphics.text(this.font, ch.title(), cx, cy, 0xFF3A241C, false);
-        graphics.fill(cx, cy + 11, cx + textWidth, cy + 12, 0xFFAE7354);
+        // ---- LEFT PAGE: Title + Vanilla-Slot Visual Flow ----
+        int lx = left + 12;
+        int ly = top + 12;
+        graphics.text(this.font, s.title(), lx, ly, COL_INK, false);
+        graphics.text(this.font, s.subtitle(), lx, ly + 11, COL_INK_MUTED, false);
+        graphics.fill(lx, ly + 23, left + HALF_W - 10, ly + 24, COL_RULE);
 
-        // Featured item icon strip
-        int ix = cx;
-        int iy = cy + 16;
-        for (ItemStack icon : ch.icons()) {
-            graphics.fill(ix - 1, iy - 1, ix + 17, iy + 17, 0xFFD6CBB6);
-            graphics.item(icon, ix, iy);
-            ix += 22;
-        }
+        // Render flow steps in a crisp 2-row vanilla-slot grid with arrows
+        ItemStack hovered = ItemStack.EMPTY;
+        List<Step> flow = s.flow();
+        for (int i = 0; i < flow.size(); i++) {
+            Step step = flow.get(i);
+            int col = i % 3;
+            int row = i / 3;
+            int sx = lx + col * 42;
+            int sy = ly + 34 + row * 48;
 
-        // Body paragraphs
-        int y = iy + 24;
-        for (String paragraph : ch.lines()) {
-            List<FormattedCharSequence> wrapped = this.font.split(Component.literal(paragraph), textWidth);
-            for (FormattedCharSequence line : wrapped) {
-                if (y > top + PANEL_H - 36) break;
-                graphics.text(this.font, line, cx, y, 0xFF2B2420, false);
-                y += 10;
+            // Classic vanilla 18x18 recessed item slot
+            drawVanillaSlot(graphics, sx, sy);
+            graphics.item(step.item(), sx + 1, sy + 1);
+            graphics.centeredText(this.font, step.caption(), sx + 9, sy + 21, COL_INK_MUTED);
+
+            // Pixel arrow to next step in the same row
+            if (i + 1 < flow.size() && col < 2) {
+                int ax = sx + 22;
+                int ay = sy + 8;
+                graphics.fill(ax, ay, ax + 12, ay + 2, COL_COPPER);
+                graphics.fill(ax + 9, ay - 2, ax + 11, ay + 4, COL_COPPER);
+                graphics.fill(ax + 11, ay - 1, ax + 13, ay + 3, COL_COPPER);
             }
-            y += 4;
+
+            if (mouseX >= sx && mouseX < sx + 18 && mouseY >= sy && mouseY < sy + 18) {
+                hovered = step.item();
+            }
         }
 
-        // Page indicator
-        String pageStr = (current + 1) + " / " + chapters.size();
-        graphics.centeredText(this.font, pageStr, left + SIDEBAR_W + (PANEL_W - SIDEBAR_W) / 2, top + PANEL_H - 21, 0xFF613A32);
+        // ---- RIGHT PAGE: Plain-language How To + Watch Out ----
+        int rx = left + HALF_W + 12;
+        int ry = top + 12;
+        int rw = HALF_W - 24;
+
+        graphics.text(this.font, "How to Build", rx, ry, COL_INK, false);
+        graphics.fill(rx, ry + 10, rx + rw, ry + 11, COL_RULE);
+
+        int y = ry + 16;
+        for (FormattedCharSequence line : this.font.split(Component.literal(s.howTo()), rw)) {
+            graphics.text(this.font, line, rx, y, COL_INK, false);
+            y += 10;
+        }
+
+        // Watch Out callout box (clear terracotta accent bar + label)
+        int wy = Math.max(y + 10, top + 98);
+        List<FormattedCharSequence> warnLines = this.font.split(Component.literal(s.watchOut()), rw - 10);
+        int wh = 16 + warnLines.size() * 10;
+        graphics.fill(rx, wy, rx + rw, wy + wh, COL_WARN_BG);
+        graphics.fill(rx, wy, rx + 2, wy + wh, COL_WARN_BAR);
+        graphics.text(this.font, "Watch Out", rx + 6, wy + 4, COL_WARN_BAR, false);
+        int wyText = wy + 15;
+        for (FormattedCharSequence line : warnLines) {
+            graphics.text(this.font, line, rx + 6, wyText, COL_INK, false);
+            wyText += 10;
+        }
+
+        // Page counter at bottom center of right page
+        graphics.centeredText(this.font, (page + 1) + " / " + spreads.size(),
+                left + HALF_W + HALF_W / 2, top + BOOK_H - 21, COL_INK_MUTED);
 
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+
+        if (!hovered.isEmpty()) {
+            graphics.setTooltipForNextFrame(this.font, hovered, mouseX, mouseY);
+        }
+    }
+
+    private static void drawVanillaSlot(GuiGraphicsExtractor g, int x, int y) {
+        g.fill(x, y, x + 18, y + 18, 0xFF8B8B8B);
+        g.fill(x, y, x + 17, y + 1, 0xFF373737);
+        g.fill(x, y, x + 1, y + 17, 0xFF373737);
+        g.fill(x + 1, y + 17, x + 18, y + 18, 0xFFFFFFFF);
+        g.fill(x + 17, y + 1, x + 18, y + 18, 0xFFFFFFFF);
     }
 
     @Override

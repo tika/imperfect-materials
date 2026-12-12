@@ -8,12 +8,10 @@ import me.swpie.impat.foundation.item.FieldManualItem;
 import me.swpie.impat.foundation.item.GradeStacks;
 import me.swpie.impat.foundation.material.MaterialProfiles;
 import me.swpie.impat.foundation.utils.MaterialGrade;
-import me.swpie.impat.integration.ImperfectMaterialsGuide;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
@@ -35,12 +33,7 @@ public class ImperfectMaterialsClient {
         // Do not forget to add translations for your config options to the en_us.json file.
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         NeoForge.EVENT_BUS.addListener(WorkshopGuideRenderer::onExtractOutline);
-        if (ModList.get().isLoaded("guideme")) {
-            ImperfectMaterialsGuide.register();
-            FieldManualItem.setClientOpener(ImperfectMaterialsGuide::open);
-        } else {
-            FieldManualItem.setClientOpener(player -> FieldManualScreen.open());
-        }
+        FieldManualItem.setClientOpener(player -> FieldManualScreen.open());
     }
 
     @SubscribeEvent
